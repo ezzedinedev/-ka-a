@@ -2,39 +2,37 @@
 
 import Image, { type StaticImageData } from "next/image";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import esplanade from "../../../public/projets/aerogare-fada-ngourma/esplanade-zoom.jpg";
-import perspective from "../../../public/projets/aerogare-fada-ngourma/perspective-crepuscule-entree.jpg";
-import piste from "../../../public/projets/aerogare-fada-ngourma/arriere-zoom.jpg";
-import aerienne from "../../../public/projets/aerogare-fada-ngourma/vue-oiseau-entree.jpg";
+import villa from "../../../public/images/accueil/villa-tropicale.jpg";
+import esquisse from "../../../public/images/accueil/esquisse.jpg";
+import structure from "../../../public/images/accueil/structure-beton.jpg";
+import releves from "../../../public/images/accueil/suivi-releves.jpg";
 import styles from "./galerie.module.css";
 
 type Vue = { label: string; src: StaticImageData; alt: string; position: string };
 
-/** Quatre vues de l'aérogare (images de synthèse, planches APS). La première est celle du splash. */
+/**
+ * Les quatre métiers de KAÏA, un par vue (photos d'illustration, sources dans docs/sources-photos.md).
+ * La première est celle du splash.
+ */
 export const VUES: readonly Vue[] = [
+  { label: "Développement immobilier", src: villa, alt: "", position: "" },
   {
-    label: "Perspective d’entrée",
-    src: perspective,
-    alt: "",
-    position: "",
-  },
-  {
-    label: "Façade côté ville",
-    src: esplanade,
-    alt: "Façade principale de l’aérogare, image de synthèse : grande toiture et paroi ajourée ornée de motifs dorés, parvis et voie d’accès.",
-    position: "object-[50%_55%]",
-  },
-  {
-    label: "Vue aérienne",
-    src: aerienne,
-    alt: "Vue aérienne de l’aérogare, image de synthèse : toiture en coque, deux ailes, parvis et parkings côté ville.",
+    label: "Conception architecturale",
+    src: esquisse,
+    alt: "Mains esquissant au crayon la perspective d’une maison sur une table à dessin.",
     position: "object-[50%_40%]",
   },
   {
-    label: "Façade côté piste",
-    src: piste,
-    alt: "Façade côté piste de l’aérogare, image de synthèse : auvent ajouré, véhicules de piste devant le hall.",
-    position: "object-[55%_50%]",
+    label: "Réalisation",
+    src: structure,
+    alt: "Grue à tour au-dessus d’une structure en béton en cours de construction.",
+    position: "object-[50%_45%]",
+  },
+  {
+    label: "Suivi de chantier",
+    src: releves,
+    alt: "Mains annotant un carnet au milieu de plans et de photos de chantier.",
+    position: "object-[50%_50%]",
   },
 ];
 
@@ -96,12 +94,30 @@ export function GalerieVues({ premier }: { premier: ReactNode }) {
   );
 }
 
-/** Le nom de la vue affichée, dans la carte posée sur le cadre. */
+/** Le métier affiché, dans la carte posée sur le cadre. */
 export function GalerieLegende() {
   const { index } = useGalerie();
   return (
     <span key={index} className={styles.legende} aria-live="polite">
-      {VUES[index].label}
+      <span className={styles.metier}>{VUES[index].label}</span>
+    </span>
+  );
+}
+
+/** Le repère de l'encoche : « Nos métiers », le numéro de la vue et un trait par vue, l'actif allongé. */
+export function GalerieRepere() {
+  const { index } = useGalerie();
+  return (
+    <span className={styles.repere}>
+      <span>Nos métiers</span>
+      <span className={styles.numero} aria-hidden="true">
+        {String(index + 1).padStart(2, "0")}/{String(VUES.length).padStart(2, "0")}
+      </span>
+      <span className={styles.traits} aria-hidden="true">
+        {VUES.map((vue, i) => (
+          <span key={vue.label} className={styles.trait} data-active={i === index ? "" : undefined} />
+        ))}
+      </span>
     </span>
   );
 }

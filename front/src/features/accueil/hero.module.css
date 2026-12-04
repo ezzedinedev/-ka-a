@@ -184,16 +184,6 @@
   }
 }
 
-.synthese {
-  --verre-teinte: rgb(10 18 40 / 0.22);
-  --verre-opaque: rgb(10 18 40 / 0.9);
-  --verre-flou: 14px;
-  position: absolute;
-  z-index: 2;
-  top: 1rem;
-  right: 1rem;
-}
-
 /* ---------- Bouton principal ---------- */
 
 .action {
@@ -250,8 +240,7 @@
   transition: transform 700ms var(--ease-kaia) 250ms;
 }
 
-.carte,
-.synthese {
+.carte {
   transition:
     opacity 700ms ease 450ms,
     transform 900ms var(--ease-kaia) 450ms;
@@ -268,8 +257,7 @@
   transition: none;
 }
 
-:global(html[data-splash-ctrl]) .carte,
-:global(html[data-splash-ctrl]) .synthese {
+:global(html[data-splash-ctrl]) .carte {
   opacity: 0;
   transform: translateY(1rem);
   transition: none;
@@ -283,8 +271,7 @@
   animation: h-encoche 700ms var(--ease-kaia) 450ms both;
 }
 
-:global(html[data-splash="none"]) .carte,
-:global(html[data-splash="none"]) .synthese {
+:global(html[data-splash="none"]) .carte {
   animation: h-entree 900ms var(--ease-kaia) 600ms both;
 }
 
@@ -319,7 +306,6 @@
   .entree,
   .encoche,
   .carte,
-  .synthese,
   .pastille,
   .rond,
   .rond svg {
@@ -329,7 +315,6 @@
   :global(html[data-splash="none"]) .entree,
   :global(html[data-splash="none"]) .encoche,
   :global(html[data-splash="none"]) .carte,
-  :global(html[data-splash="none"]) .synthese,
   :global(html[data-splash="none"]) .cadre {
     animation: none;
   }

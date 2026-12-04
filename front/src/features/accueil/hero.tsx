@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { GalerieLegende, GalerieProvider, GalerieVignettes, GalerieVues } from "./galerie";
+import { GalerieLegende, GalerieProvider, GalerieRepere, GalerieVignettes, GalerieVues } from "./galerie";
 import { HeroPicture } from "./hero-picture";
 import { ProfilAction, ProfilChoix, ProfilProvider } from "./profil";
 import styles from "./hero.module.css";
@@ -55,8 +55,7 @@ export function Hero() {
 
         <div className={`${styles.entree} mt-10 border-t border-filet pt-5 lg:mt-auto`} style={d(5)}>
           <p className="mb-3 flex items-baseline justify-between text-[0.8125rem] text-gris">
-            <span>Aérogare de Fada N’Gourma, quatre vues</span>
-            <span>Images de synthèse</span>
+            <span>De la conception à la réalisation</span>
           </p>
           <GalerieVignettes />
         </div>
@@ -68,36 +67,15 @@ export function Hero() {
         </div>
 
         <div className={`${styles.encoche} ${styles.hautGauche}`}>
-          <span className="inline-flex h-10 items-center gap-2 rounded-full border border-filet px-4 text-[0.8125rem] text-marine">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-kaia-vert" />
-            Projet à l’étude
-          </span>
+          <GalerieRepere />
         </div>
 
-        <span
-          className={`verre ${styles.synthese} rounded-full px-3.5 py-1.5 text-[0.75rem] font-medium text-white`}
-        >
-          Image de synthèse · APS 2026
-        </span>
-
         <div className={styles.carte}>
-          <p className="text-[0.9375rem] leading-tight font-semibold tracking-[-0.01em] text-marine sm:text-[1.0625rem] lg:text-[1.1875rem]">
-            Aérogare de Fada N’Gourma
-          </p>
-          <p className="mt-1 text-[0.75rem] leading-snug text-gris sm:text-[0.8125rem]">
-            <GalerieLegende /> · Burkina Faso
-          </p>
-          <p className="mt-0.5 hidden text-[0.75rem] leading-snug text-gris sm:block sm:text-[0.8125rem]">
-            Groupement Ateliers 3 Architectes / KAÏA
-          </p>
+          <GalerieLegende />
         </div>
 
         <div className={`${styles.encoche} ${styles.basDroite}`}>
-          <Link
-            href="/projets/aerogare-fada-ngourma"
-            className={styles.rond}
-            aria-label="Voir le projet de l’aérogare de Fada N’Gourma"
-          >
+          <Link href="/projets" className={styles.rond} aria-label="Voir nos projets">
             <Fleche size={20} />
           </Link>
         </div>

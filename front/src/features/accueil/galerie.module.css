@@ -35,8 +35,63 @@
 }
 
 .legende {
-  display: inline-block;
+  display: block;
   animation: g-legende 500ms var(--ease-kaia) both;
+}
+
+/* ---------- Repère de l'encoche ---------- */
+
+.repere {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 2.5rem;
+  padding-inline: 1rem 1.125rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-filet);
+  font-size: 0.8125rem;
+  color: var(--color-marine);
+}
+
+.numero {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-gris);
+}
+
+.traits {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.trait {
+  width: 0.5rem;
+  height: 0.25rem;
+  border-radius: 2px;
+  background: var(--color-filet);
+  transition:
+    width 500ms var(--ease-kaia),
+    background-color 300ms ease;
+}
+
+.trait[data-active] {
+  width: 1.5rem;
+  background: var(--color-kaia-bleu);
+}
+
+.metier {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  color: var(--color-marine);
+}
+
+@media (min-width: 1024px) {
+  .metier {
+    font-size: 1.25rem;
+  }
 }
 
 /* ---------- Vignettes ---------- */
