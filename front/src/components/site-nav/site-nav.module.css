@@ -1,0 +1,323 @@
+/*
+ * Barre de navigation.
+ * L'onglet actif est une goutte bleue : au survol, elle s'étire jusqu'au lien visé puis se rétracte
+ * sur lui, comme un liquide (site-nav.tsx). Sans JavaScript, le lien actif porte lui-même le bleu.
+ */
+
+.barre {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  height: 5rem;
+  padding-inline: 1.25rem;
+  transition:
+    opacity 600ms ease 200ms,
+    transform 800ms var(--ease-kaia) 200ms;
+}
+
+@media (min-width: 768px) {
+  .barre {
+    height: 5.5rem;
+    padding-inline: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .barre {
+    padding-inline: 3rem;
+  }
+}
+
+/* Sous le splash, la barre attend ; elle descend quand le splash se termine. */
+:global(html[data-splash-ctrl]) .barre {
+  opacity: 0;
+  transform: translateY(-0.75rem);
+  transition: none;
+}
+
+:global(html[data-splash="none"]) .barre {
+  animation: n-descend 700ms var(--ease-kaia) 100ms both;
+}
+
+.logo img {
+  display: block;
+  height: 2.75rem;
+  width: auto;
+}
+
+@media (min-width: 768px) {
+  .logo img {
+    height: 3.25rem;
+  }
+}
+
+/* ---------- Les onglets ---------- */
+
+.onglets {
+  position: relative;
+  display: none;
+  align-items: center;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0.375rem;
+  list-style: none;
+  border-radius: 999px;
+  background: var(--color-papier);
+  box-shadow: inset 0 0 0 1px rgb(14 21 37 / 0.05);
+}
+
+@media (min-width: 1024px) {
+  .onglets {
+    display: flex;
+  }
+}
+
+.goutte {
+  position: absolute;
+  top: 0.375rem;
+  bottom: 0.375rem;
+  left: 0;
+  width: 0;
+  border-radius: 999px;
+  background: var(--color-kaia-bleu);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 6px 16px -6px rgb(15 51 165 / 0.65);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.onglets[data-pret] .goutte {
+  opacity: 1;
+}
+
+.onglet {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.5rem;
+  padding-inline: 1.25rem;
+  border-radius: 999px;
+  color: var(--color-encre);
+  font-size: 0.9375rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 220ms ease;
+}
+
+/* Sans JavaScript (ou avant qu'il ne place la goutte), le lien actif porte le bleu. */
+.onglets:not([data-pret]) .onglet[aria-current="page"] {
+  background: var(--color-kaia-bleu);
+  color: #fff;
+}
+
+.onglet[data-sous-goutte] {
+  color: #fff;
+}
+
+.point {
+  width: 0.3125rem;
+  height: 0.3125rem;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.onglet[aria-current="page"] .point {
+  opacity: 1;
+}
+
+/* ---------- À droite ---------- */
+
+.droite {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.discret {
+  display: none;
+  align-items: center;
+  height: 2.75rem;
+  padding-inline: 1rem;
+  color: var(--color-encre);
+  font-size: 0.9375rem;
+  text-decoration: none;
+  border-radius: 999px;
+  transition: background-color 200ms ease;
+}
+
+.discret:hover {
+  background: var(--color-papier);
+}
+
+@media (min-width: 1024px) {
+  .discret {
+    display: inline-flex;
+  }
+}
+
+/* Bouton principal : pilule bleue et pastille blanche à flèche. */
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.875rem;
+  height: 3rem;
+  padding: 0.3125rem 0.3125rem 0.3125rem 1.375rem;
+  border-radius: 999px;
+  background: var(--color-kaia-bleu);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 200ms ease;
+}
+
+.action:hover {
+  background: var(--color-kaia-bleu-nuit);
+}
+
+.pastille {
+  display: grid;
+  place-items: center;
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-kaia-bleu);
+  transition: transform 320ms var(--ease-kaia);
+}
+
+.action:hover .pastille {
+  transform: rotate(45deg);
+}
+
+.actionTexte {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .actionTexte {
+    display: inline;
+  }
+}
+
+@media (max-width: 639px) {
+  .action {
+    padding: 0.3125rem;
+  }
+}
+
+/* ---------- Menu mobile ---------- */
+
+.menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 3rem;
+  padding-inline: 1.125rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-papier);
+  color: var(--color-encre);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+@media (min-width: 1024px) {
+  .menu {
+    display: none;
+  }
+}
+
+.traits {
+  display: grid;
+  gap: 4px;
+  width: 1rem;
+}
+
+.traits span {
+  display: block;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform 260ms var(--ease-kaia);
+}
+
+.menu[aria-expanded="true"] .traits span:first-child {
+  transform: translateY(2.75px) rotate(45deg);
+}
+
+.menu[aria-expanded="true"] .traits span:last-child {
+  transform: translateY(-2.75px) rotate(-45deg);
+}
+
+.feuille {
+  position: absolute;
+  top: calc(100% - 0.25rem);
+  left: 0.75rem;
+  right: 0.75rem;
+  padding: 0.5rem;
+  border-radius: 1.5rem;
+  background: #fff;
+  box-shadow: 0 24px 60px -24px rgb(11 26 74 / 0.35), 0 0 0 1px rgb(14 21 37 / 0.06);
+  animation: n-deplie 380ms var(--ease-kaia) both;
+}
+
+.feuille[hidden] {
+  display: none;
+}
+
+.feuille a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.5rem;
+  padding-inline: 1.25rem;
+  border-radius: 1rem;
+  color: var(--color-marine);
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.feuille a[aria-current="page"] {
+  background: var(--color-kaia-bleu);
+  color: #fff;
+}
+
+@keyframes n-descend {
+  from {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+}
+
+@keyframes n-deplie {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barre,
+  .pastille,
+  .traits span {
+    transition-duration: 1ms;
+    transition-delay: 0ms;
+  }
+  :global(html[data-splash="none"]) .barre,
+  .feuille {
+    animation: none;
+  }
+}
