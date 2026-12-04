@@ -1,0 +1,72 @@
+/*
+ * Entrée du premier écran.
+ * Tant que le splash tourne (html[data-splash-ctrl]), le panneau et l'en-tête attendent, cachés sous le splash.
+ * Quand il se termine, le panneau se découvre de bas en haut, puis le texte arrive ligne à ligne.
+ * Sans splash (déjà vu dans la session), la même entrée se joue au chargement.
+ */
+
+.panneau {
+  clip-path: inset(0);
+  transition: clip-path 900ms var(--ease-kaia);
+}
+
+.entree {
+  transition:
+    opacity 700ms var(--ease-kaia) calc(300ms + var(--d, 0) * 90ms),
+    transform 900ms var(--ease-kaia) calc(300ms + var(--d, 0) * 90ms);
+}
+
+.entete {
+  transition: opacity 600ms ease 500ms, transform 700ms var(--ease-kaia) 500ms;
+}
+
+:global(html[data-splash-ctrl]) .panneau {
+  clip-path: inset(100% 0 0 0);
+  transition: none;
+}
+
+:global(html[data-splash-ctrl]) .entree {
+  opacity: 0;
+  transform: translateY(1.25rem);
+  transition: none;
+}
+
+:global(html[data-splash-ctrl]) .entete {
+  opacity: 0;
+  transform: translateY(-0.75rem);
+  transition: none;
+}
+
+:global(html[data-splash="none"]) .panneau {
+  animation: h-panneau 900ms var(--ease-kaia) both;
+}
+
+:global(html[data-splash="none"]) .entree {
+  animation: h-entree 800ms var(--ease-kaia) calc(300ms + var(--d, 0) * 90ms) both;
+}
+
+@keyframes h-panneau {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+
+@keyframes h-entree {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panneau,
+  .entree,
+  .entete {
+    transition-duration: 1ms;
+    transition-delay: 0ms;
+  }
+  :global(html[data-splash="none"]) .panneau,
+  :global(html[data-splash="none"]) .entree {
+    animation: none;
+  }
+}
