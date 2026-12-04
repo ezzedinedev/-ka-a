@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KAÏA : contrôle du logo vectoriel</title>
+<style>
+  :root { --ink: #1b1d21; --muted: #5d6169; --line: #d9d6cf; --paper: #f3f1ec; --anth: #121417; --nuit: #0b1226; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+  main { max-width: 1120px; margin: 0 auto; padding: 48px 24px 96px; }
+  h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; font-weight: 500; }
+  h2 { font-size: 22px; margin: 64px 0 8px; font-weight: 500; }
+  p { margin: 0 0 16px; max-width: 68ch; }
+  .muted { color: var(--muted); }
+  .compare { position: relative; aspect-ratio: 1; max-width: 720px; background: #fff; border: 1px solid var(--line); overflow: hidden; }
+  .compare img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .compare .vector { clip-path: inset(0 0 0 var(--cut, 50%)); }
+  .compare .bar { position: absolute; top: 0; bottom: 0; left: var(--cut, 50%); width: 2px; background: #c0392b; }
+  .tags { display: flex; justify-content: space-between; max-width: 720px; font-size: 14px; color: var(--muted); margin-top: 8px; }
+  label { display: block; max-width: 720px; margin-top: 16px; font-size: 14px; }
+  input[type=range] { width: 100%; max-width: 720px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 16px; }
+  figure { margin: 0; }
+  .tile { aspect-ratio: 1293 / 1102; padding: 24px; display: grid; place-items: center; border: 1px solid var(--line); }
+  .tile img { width: 100%; height: auto; }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  table { border-collapse: collapse; margin-top: 16px; font-size: 15px; }
+  td, th { text-align: left; padding: 8px 16px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; border: 1px solid rgba(0,0,0,.15); }
+</style>
+</head>
+<body>
+<main>
+  <h1>KAÏA : logo vectoriel</h1>
+  <p class="muted">Document de travail Stratetix, 4 décembre 2026. Reconstruction vectorielle du logo à partir du seul fichier existant (JPG 1600 × 1600). À faire valider par KAÏA.</p>
+
+  <h2>1. Fidélité au fichier d'origine</h2>
+  <p>À gauche du trait rouge, le JPG d'origine ; à droite, le vectoriel. Faites glisser le curseur.</p>
+  <div class="compare" id="cmp">
+    <img src="kaia-logo-source.jpg" alt="Logo KAÏA, fichier JPG d'origine">
+    <img class="vector" src="kaia-logo.svg" alt="Logo KAÏA, reconstruction vectorielle">
+    <div class="bar" aria-hidden="true"></div>
+  </div>
+  <div class="tags"><span>JPG d'origine</span><span>Vectoriel</span></div>
+  <label for="cut">Position du curseur</label>
+  <input id="cut" type="range" min="0" max="100" value="50">
+  <p class="muted" style="margin-top:16px">Mesure pixel par pixel : en dehors des bords (2 px), 0,004 % des pixels s'écartent de plus de 48 niveaux, uniquement aux extrémités de trois rayons. Sur les bords, le vectoriel est plus net que le JPG, qui est flou à l'agrandissement. Un point parasite du JPG (en haut à gauche) n'a pas été repris.</p>
+
+  <h2>2. Couleurs relevées</h2>
+  <table>
+    <tr><th>Élément</th><th>Valeur</th></tr>
+    <tr><td>Bleu (maison, lettres, oiseau)</td><td><span class="swatch" style="background:#0F33A5"></span>#0F33A5</td></tr>
+    <tr><td>Vert (tige du Ï, traits de construction)</td><td><span class="swatch" style="background:rgb(90,174,62)"></span>#5AAE3E, avec une opacité qui varie le long de chaque trait</td></tr>
+    <tr><td>Feuilles du tréma</td><td><span class="swatch" style="background:#84C674"></span>#84C674 en haut, <span class="swatch" style="background:#63B44E"></span>#63B44E en bas</td></tr>
+  </table>
+  <p class="muted" style="margin-top:16px">Valeurs mesurées sur le JPG, à confirmer par la charte officielle si elle existe.</p>
+
+  <h2>3. Propositions pour fond sombre (à valider par KAÏA)</h2>
+  <p>Les formes ne changent pas : seules les couleurs s'adaptent. Sur un fond sombre, le bleu d'origine n'est presque plus lisible (premier cadre).</p>
+  <div class="grid">
+    <figure><div class="tile" style="background:var(--anth)"><img src="kaia-logo-recadre.svg" alt="Logo d'origine sur fond anthracite"></div><figcaption>Couleurs d'origine sur anthracite : le bleu se perd.</figcaption></figure>
+    <figure><div class="tile" style="background:var(--anth)"><img src="propositions/kaia-logo-fond-sombre.svg" alt="Proposition : blanc minéral et vert sur anthracite"></div><figcaption>Proposition A : blanc minéral et vert, sur anthracite.</figcaption></figure>
+    <figure><div class="tile" style="background:var(--nuit)"><img src="propositions/kaia-logo-fond-sombre.svg" alt="Proposition : blanc minéral et vert sur bleu nuit"></div><figcaption>Proposition A sur bleu nuit.</figcaption></figure>
+    <figure><div class="tile" style="background:var(--anth)"><img src="propositions/kaia-logo-blanc.svg" alt="Proposition : logo entièrement blanc"></div><figcaption>Proposition B : monochrome blanc, pour les photos.</figcaption></figure>
+    <figure><div class="tile" style="background:#fff"><img src="propositions/kaia-logo-bleu.svg" alt="Proposition : logo entièrement bleu"></div><figcaption>Proposition C : monochrome bleu, pour l'impression en une couleur.</figcaption></figure>
+    <figure><div class="tile" style="background:#fff"><img src="kaia-logo-recadre.svg" alt="Logo d'origine sur fond blanc"></div><figcaption>Référence : le logo d'origine.</figcaption></figure>
+  </div>
+</main>
+<script>
+  const cut = document.getElementById('cut'), cmp = document.getElementById('cmp');
+  cut.addEventListener('input', () => cmp.style.setProperty('--cut', cut.value + '%'));
+</script>
+</body>
+</html>
