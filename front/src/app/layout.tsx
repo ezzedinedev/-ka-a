@@ -1,23 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Hanken_Grotesk, IBM_Plex_Mono, Newsreader } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
+import { GlassFilter } from "@/components/glass";
 import "./globals.css";
 
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
-  display: "swap",
-});
-
-const hanken = Hanken_Grotesk({
-  variable: "--font-hanken",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
   display: "swap",
 });
 
@@ -31,15 +19,27 @@ export const viewport: Viewport = {
   themeColor: "#ffffff",
 };
 
+/**
+ * La réfraction du verre (backdrop-filter avec un filtre SVG) n'existe que dans les navigateurs Chromium.
+ * Ailleurs, le verre reste dépoli : on ne l'active donc que là où il fonctionne.
+ */
+const GLASS_SCRIPT = `try{if(navigator.userAgentData&&!matchMedia("(prefers-reduced-transparency: reduce)").matches)document.documentElement.setAttribute("data-verre","refraction")}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // suppressHydrationWarning : le script du splash pose data-splash sur <html> avant l'hydratation.
+    // suppressHydrationWarning : les scripts en ligne posent data-verre et data-splash sur <html> avant l'hydratation.
     <html
       lang="fr"
-      className={`${newsreader.variable} ${hanken.variable} ${plexMono.variable}`}
+      className={jakarta.variable}
       suppressHydrationWarning
     >
-      <body className="bg-white">{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: GLASS_SCRIPT }} />
+      </head>
+      <body className="bg-white">
+        <GlassFilter />
+        {children}
+      </body>
     </html>
   );
 }
