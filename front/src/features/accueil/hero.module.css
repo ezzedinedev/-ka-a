@@ -1,28 +1,260 @@
 /*
- * Entrée du premier écran.
- * Tant que le splash tourne (html[data-splash-ctrl]), le panneau et l'en-tête attendent, cachés sous le splash.
- * Quand il se termine, le panneau se découvre de bas en haut, puis le texte arrive ligne à ligne.
- * Sans splash (déjà vu dans la session), la même entrée se joue au chargement.
+ * Premier écran : le texte à gauche, l'image dans un cadre arrondi à droite.
+ * Des encoches sont découpées dans le cadre (une étiquette en haut à gauche, un bouton rond en bas à droite),
+ * avec des congés concaves qui prolongent l'arrondi du cadre.
+ *
+ * Entrée : sous le splash (html[data-splash-ctrl]) tout attend ; quand la photo du splash s'est posée
+ * dans le cadre, le texte monte, les encoches se découpent et la carte se pose.
  */
 
-.panneau {
-  clip-path: inset(0);
-  transition: clip-path 900ms var(--ease-kaia);
+.section {
+  --r: 1.75rem;
+  display: grid;
+  gap: 1.75rem;
+  min-height: 100svh;
+  padding: 5.25rem 1.25rem 1.5rem;
+  background: #fff;
 }
+
+@media (min-width: 768px) {
+  .section {
+    padding: 6rem 2rem 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .section {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 3.5rem;
+    height: 100svh;
+    min-height: 44rem;
+    padding: 6.25rem 3rem 3rem;
+  }
+}
+
+.texte {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@media (min-width: 1024px) {
+  .texte {
+    padding-block: 1rem 0.5rem;
+  }
+}
+
+/* ---------- Le cadre ---------- */
+
+.zone {
+  position: relative;
+  order: -1;
+  height: 46svh;
+  min-height: 18rem;
+}
+
+@media (min-width: 1024px) {
+  .zone {
+    order: 0;
+    height: auto;
+    min-height: 0;
+  }
+}
+
+.cadre {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--r);
+  background: var(--color-papier);
+}
+
+/* ---------- Encoches ---------- */
+
+.encoche {
+  position: absolute;
+  z-index: 2;
+  background: #fff;
+}
+
+.encoche::before,
+.encoche::after {
+  content: "";
+  position: absolute;
+  width: var(--r);
+  height: var(--r);
+  pointer-events: none;
+}
+
+.hautGauche {
+  top: 0;
+  left: 0;
+  padding: 0 0.625rem 0.625rem 0;
+  border-bottom-right-radius: var(--r);
+  transform-origin: 0 0;
+}
+
+.hautGauche::before {
+  top: 0;
+  left: 100%;
+  background: radial-gradient(circle at 100% 100%, transparent calc(var(--r) - 0.5px), #fff var(--r));
+}
+
+.hautGauche::after {
+  top: 100%;
+  left: 0;
+  background: radial-gradient(circle at 100% 100%, transparent calc(var(--r) - 0.5px), #fff var(--r));
+}
+
+.basDroite {
+  right: 0;
+  bottom: 0;
+  padding: 0.625rem 0 0 0.625rem;
+  border-top-left-radius: var(--r);
+  transform-origin: 100% 100%;
+}
+
+.basDroite::before {
+  right: 100%;
+  bottom: 0;
+  background: radial-gradient(circle at 0 0, transparent calc(var(--r) - 0.5px), #fff var(--r));
+}
+
+.basDroite::after {
+  right: 0;
+  bottom: 100%;
+  background: radial-gradient(circle at 0 0, transparent calc(var(--r) - 0.5px), #fff var(--r));
+}
+
+/* Le bouton rond de l'encoche. */
+.rond {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: var(--color-kaia-bleu);
+  color: #fff;
+  transition:
+    background-color 200ms ease,
+    transform 320ms var(--ease-kaia);
+}
+
+.rond:hover {
+  background: var(--color-kaia-bleu-nuit);
+}
+
+.rond svg {
+  transition: transform 320ms var(--ease-kaia);
+}
+
+.rond:hover svg {
+  transform: rotate(45deg);
+}
+
+@media (min-width: 1024px) {
+  .rond {
+    width: 4.75rem;
+    height: 4.75rem;
+  }
+}
+
+/* ---------- Carte posée en débord ---------- */
+
+.carte {
+  position: absolute;
+  z-index: 3;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  max-width: calc(100% - 6.25rem);
+  padding: 0.75rem 0.875rem;
+  border-radius: 1.125rem;
+  background: #fff;
+  box-shadow:
+    0 24px 50px -20px rgb(11 26 74 / 0.35),
+    0 0 0 1px rgb(14 21 37 / 0.04);
+}
+
+@media (min-width: 1024px) {
+  .carte {
+    left: -2.5rem;
+    bottom: 2.25rem;
+    max-width: 21rem;
+    padding: 1.25rem 1.375rem;
+  }
+}
+
+.synthese {
+  --verre-teinte: rgb(10 18 40 / 0.22);
+  --verre-opaque: rgb(10 18 40 / 0.9);
+  --verre-flou: 14px;
+  position: absolute;
+  z-index: 2;
+  top: 1rem;
+  right: 1rem;
+}
+
+/* ---------- Bouton principal ---------- */
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  height: 3.5rem;
+  padding: 0.375rem 0.375rem 0.375rem 1.625rem;
+  border-radius: 999px;
+  background: var(--color-kaia-bleu);
+  color: #fff;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 200ms ease;
+}
+
+.action:hover {
+  background: var(--color-kaia-bleu-nuit);
+}
+
+.pastille {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-kaia-bleu);
+  transition: transform 320ms var(--ease-kaia);
+}
+
+.action:hover .pastille {
+  transform: rotate(45deg);
+}
+
+.souligne {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 320ms var(--ease-kaia);
+}
+
+.souligne:hover {
+  background-size: 100% 1px;
+}
+
+/* ---------- Entrée ---------- */
 
 .entree {
   transition:
-    opacity 700ms var(--ease-kaia) calc(300ms + var(--d, 0) * 90ms),
-    transform 900ms var(--ease-kaia) calc(300ms + var(--d, 0) * 90ms);
+    opacity 800ms var(--ease-kaia) calc(100ms + var(--d, 0) * 80ms),
+    transform 1000ms var(--ease-kaia) calc(100ms + var(--d, 0) * 80ms);
 }
 
-.entete {
-  transition: opacity 600ms ease 500ms, transform 700ms var(--ease-kaia) 500ms;
+.encoche {
+  transition: transform 700ms var(--ease-kaia) 250ms;
 }
 
-:global(html[data-splash-ctrl]) .panneau {
-  clip-path: inset(100% 0 0 0);
-  transition: none;
+.carte,
+.synthese {
+  transition:
+    opacity 700ms ease 450ms,
+    transform 900ms var(--ease-kaia) 450ms;
 }
 
 :global(html[data-splash-ctrl]) .entree {
@@ -31,24 +263,33 @@
   transition: none;
 }
 
-:global(html[data-splash-ctrl]) .entete {
-  opacity: 0;
-  transform: translateY(-0.75rem);
+:global(html[data-splash-ctrl]) .encoche {
+  transform: scale(0);
   transition: none;
 }
 
-:global(html[data-splash="none"]) .panneau {
-  animation: h-panneau 900ms var(--ease-kaia) both;
+:global(html[data-splash-ctrl]) .carte,
+:global(html[data-splash-ctrl]) .synthese {
+  opacity: 0;
+  transform: translateY(1rem);
+  transition: none;
 }
 
 :global(html[data-splash="none"]) .entree {
-  animation: h-entree 800ms var(--ease-kaia) calc(300ms + var(--d, 0) * 90ms) both;
+  animation: h-entree 800ms var(--ease-kaia) calc(100ms + var(--d, 0) * 80ms) both;
 }
 
-@keyframes h-panneau {
-  from {
-    clip-path: inset(100% 0 0 0);
-  }
+:global(html[data-splash="none"]) .encoche {
+  animation: h-encoche 700ms var(--ease-kaia) 450ms both;
+}
+
+:global(html[data-splash="none"]) .carte,
+:global(html[data-splash="none"]) .synthese {
+  animation: h-entree 900ms var(--ease-kaia) 600ms both;
+}
+
+:global(html[data-splash="none"]) .cadre {
+  animation: h-cadre 1100ms var(--ease-kaia) both;
 }
 
 @keyframes h-entree {
@@ -58,15 +299,38 @@
   }
 }
 
+@keyframes h-encoche {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes h-cadre {
+  from {
+    clip-path: inset(6% 4% 6% 4% round var(--r));
+    opacity: 0;
+  }
+  to {
+    clip-path: inset(0 round var(--r));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .panneau,
   .entree,
-  .entete {
+  .encoche,
+  .carte,
+  .synthese,
+  .pastille,
+  .rond,
+  .rond svg {
     transition-duration: 1ms;
     transition-delay: 0ms;
   }
-  :global(html[data-splash="none"]) .panneau,
-  :global(html[data-splash="none"]) .entree {
+  :global(html[data-splash="none"]) .entree,
+  :global(html[data-splash="none"]) .encoche,
+  :global(html[data-splash="none"]) .carte,
+  :global(html[data-splash="none"]) .synthese,
+  :global(html[data-splash="none"]) .cadre {
     animation: none;
   }
 }

@@ -1,4 +1,5 @@
-import { SiteHeader } from "@/components/site-header";
+import { GlassHighlight } from "@/components/glass-highlight";
+import { SiteNav } from "@/components/site-nav/site-nav";
 import { Hero } from "@/features/accueil/hero";
 import { Splash } from "@/features/splash/splash";
 
@@ -6,10 +7,11 @@ export default function Accueil() {
   return (
     <>
       <Splash />
-      <SiteHeader />
+      <SiteNav current="/" />
       <main id="contenu" tabIndex={-1} className="outline-none">
         <Hero />
       </main>
+      <GlassHighlight />
     </>
   );
 }
