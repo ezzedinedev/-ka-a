@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/*
+ * Fondations KAÏA : blanc et bleu.
+ * Bleu et vert relevés sur le logo (marque/LISEZMOI.md), à remplacer par la charte officielle si elle existe.
+ */
+@theme {
+  --color-kaia-bleu: #0f33a5;
+  --color-kaia-bleu-nuit: #0a2378;
+  --color-kaia-vert: #5aae3e;
+  --color-papier: #f4f6f8;
+  --color-encre: #0e1525;
+  --color-gris: #5b6473;
+  --color-filet: #dde2e9;
+
+  --ease-kaia: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@theme inline {
+  --font-titre: var(--font-newsreader), "Times New Roman", serif;
+  --font-texte: var(--font-hanken), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+html {
+  scrollbar-gutter: stable;
+  background: #fff;
+  color: var(--color-encre);
+  font-family: var(--font-texte);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/*
+ * Pendant le splash, la page ne défile pas. Le verrou suit le contrôleur (data-splash-ctrl) :
+ * si le JavaScript de la page échoue, le splash s'efface seul et la page reste utilisable.
+ */
+html[data-splash-ctrl] {
+  overflow: hidden;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-kaia-bleu);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--color-kaia-bleu);
+  color: #fff;
+}
