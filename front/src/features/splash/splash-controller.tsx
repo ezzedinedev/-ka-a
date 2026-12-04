@@ -2,21 +2,17 @@
 
 import gsap from "gsap";
 import { useEffect } from "react";
-import { HOUSE_WINDOW } from "./logo-svg";
 import { SPLASH_SEEN_KEY, SPLASH_SESSION_KEY } from "./splash-script";
 
 type Mode = "full" | "short" | "reduced";
 
-/** Début de la sortie, en ms depuis le premier affichage. */
-const HOLD: Record<Mode, number> = { full: 2650, short: 450, reduced: 700 };
+/** Début de l'ouverture, en ms depuis le premier affichage. */
+const HOLD: Record<Mode, number> = { full: 1750, short: 450, reduced: 700 };
 /** Au-delà, le secours CSS a déjà effacé le splash : le contrôleur se contente de conclure. */
-const TOO_LATE: Record<Mode, number> = { full: 4300, short: 1300, reduced: 1300 };
+const TOO_LATE: Record<Mode, number> = { full: 3700, short: 1300, reduced: 1300 };
 
-/** Partie rectangulaire de la fenêtre (sous le toit), en % du cadre du logo : c'est elle qui doit couvrir l'écran. */
-const RECT = { x0: HOUSE_WINDOW[3][0], x1: HOUSE_WINDOW[2][0], y0: HOUSE_WINDOW[1][1], y1: HOUSE_WINDOW[2][1] };
-
-/** Ce qui s'efface avant le zoom : seule la maison reste, elle devient le cadre. */
-const FADE_SELECTOR = '[data-sp="trait"],[data-sp="lettre"],[data-sp="oiseau"],[data-sp="tige"],[data-sp="feuille"]';
+/** Le logo statique, identique au logo construit : chaque lame en porte sa tranche pendant l'ouverture. */
+const LOGO_FILE = "/marque/kaia-logo.svg";
 
 const IGNORED_KEYS = new Set(["Tab", "Shift", "Control", "Alt", "Meta", "CapsLock"]);
 
@@ -31,8 +27,8 @@ function isMode(value: string | undefined): value is Mode {
 }
 
 /**
- * Pilote la sortie du splash : la maison devient une fenêtre sur l'image du premier écran,
- * puis l'on entre dedans (zoom centré sur la fenêtre, transformations GPU).
+ * Pilote l'ouverture du splash : les lames pivotent comme des brise-soleil, en partant du centre,
+ * chacune emportant sa tranche du logo ; derrière, l'image du premier écran se pose.
  * Ne rend rien : le splash est rendu côté serveur.
  */
 export function SplashController() {
@@ -43,11 +39,15 @@ export function SplashController() {
 
     const root = document.querySelector<HTMLElement>("[data-splash-root]");
     const logo = root?.querySelector<HTMLElement>("[data-splash-logo]");
-    const fenetre = root?.querySelector<HTMLElement>("[data-splash-fenetre]");
+    const photo = root?.querySelector<HTMLElement>("[data-splash-photo]");
     const passer = root?.querySelector<HTMLButtonElement>("[data-splash-passer]");
-    if (!root || !logo || !fenetre || !passer) return;
+    if (!root || !logo || !photo || !passer) return;
 
-    const state: { exit: gsap.core.Timeline | null; finished: boolean } = { exit: null, finished: false };
+    const state: { exit: gsap.core.Timeline | null; finished: boolean; cancelled: boolean } = {
+      exit: null,
+      finished: false,
+      cancelled: false,
+    };
 
     const finish = () => {
       if (state.finished) return;
@@ -75,6 +75,11 @@ export function SplashController() {
     window.scrollTo(0, 0);
     const ctx = gsap.context(() => {}, root);
 
+    // Le logo statique doit être prêt avant que les lames le portent.
+    const logoImage = new Image();
+    logoImage.src = LOGO_FILE;
+    const logoReady = logoImage.decode().catch(() => undefined);
+
     const buildExit = () =>
       ctx.add(() => {
         if (mode === "reduced") {
@@ -82,45 +87,53 @@ export function SplashController() {
           return;
         }
 
+        const lames = [...root.querySelectorAll<HTMLElement>("[data-splash-lame]")].filter((el) => el.getClientRects().length > 0);
+        const ombres = lames.map((el) => el.querySelector<HTMLElement>("[data-splash-ombre]")).filter((el) => el !== null);
         const r = logo.getBoundingClientRect();
-        const vw = root.clientWidth;
-        const vh = window.innerHeight;
-        const at = (x: number, y: number): [number, number] => [r.left + (x / 100) * r.width, r.top + (y / 100) * r.height];
-        const points = HOUSE_WINDOW.map(([x, y]) => at(x, y));
-        const [x0, y0] = at(RECT.x0, RECT.y0);
-        const [x1, y1] = at(RECT.x1, RECT.y1);
-        const ox = (x0 + x1) / 2;
-        const oy = (y0 + y1) / 2;
-        // À la fin, le rectangle de la fenêtre est centré et déborde de l'écran : l'image le remplit.
-        const scaleEnd = Math.max(vw / (x1 - x0), vh / (y1 - y0)) * 1.08;
-        const zoom = { t: 0 };
+        for (const lame of lames) {
+          const l = lame.getBoundingClientRect();
+          gsap.set(lame, {
+            backgroundImage: `url(${LOGO_FILE})`,
+            backgroundSize: `${r.width}px ${r.height}px`,
+            backgroundPosition: `${r.left - l.left}px ${r.top - l.top}px`,
+          });
+        }
+        gsap.set(logo, { autoAlpha: 0 });
+        gsap.set(photo, { scale: 1.12, transformOrigin: "50% 45%" });
 
-        const apply = () => {
-          const s = scaleEnd ** zoom.t; // exponentiel : vitesse de zoom perçue constante
-          const dx = (vw / 2 - ox) * zoom.t;
-          const dy = (vh / 2 - oy) * zoom.t;
-          const polygon = points.map(([x, y]) => `${ox + dx + (x - ox) * s}px ${oy + dy + (y - oy) * s}px`).join(",");
-          gsap.set(logo, { x: dx, y: dy, scale: s });
-          gsap.set(fenetre, { clipPath: `polygon(${polygon})` });
-        };
-
-        gsap.set(logo, { transformOrigin: `${ox - r.left}px ${oy - r.top}px`, willChange: "transform" });
-        apply();
-
+        const stagger = { each: mode === "full" ? 0.05 : 0.035, from: "center" as const };
+        const turn = mode === "full" ? 0.95 : 0.75;
         state.exit = gsap
           .timeline({ onComplete: finish })
           .to(passer, { autoAlpha: 0, duration: 0.2 }, 0)
-          .to(logo.querySelectorAll(FADE_SELECTOR), { opacity: 0, duration: 0.35, ease: "power1.out", stagger: { amount: 0.12 } }, 0)
-          .to(fenetre, { opacity: 1, duration: 0.45, ease: "power1.inOut" }, 0.1)
-          .to(zoom, { t: 1, duration: mode === "full" ? 1.05 : 0.9, ease: "power3.inOut", onUpdate: apply }, 0.42);
+          .to(lames, { rotationY: 84, duration: turn, ease: "power3.inOut", stagger }, 0)
+          .to(ombres, { opacity: 1, duration: turn, ease: "power2.in", stagger }, 0)
+          .to(photo, { scale: 1, duration: turn + 0.3, ease: "power2.out" }, 0)
+          .to(lames, { autoAlpha: 0, duration: 0.25, ease: "power1.in" }, turn + 0.1);
+
+        // La photo plein écran se pose dans le cadre arrondi du premier écran, au même cadrage.
+        const cadre = document.querySelector<HTMLElement>("[data-hero-cadre]");
+        if (cadre) {
+          const c = cadre.getBoundingClientRect();
+          const radius = getComputedStyle(cadre).borderTopLeftRadius;
+          state.exit.to(
+            photo,
+            { top: c.top, left: c.left, width: c.width, height: c.height, borderRadius: radius, duration: 0.85, ease: "power3.inOut" },
+            turn + 0.35,
+          );
+        }
       });
 
     const start = (): gsap.core.Timeline | null => {
-      if (!state.exit) {
+      if (!state.exit && !state.cancelled) {
         html.dataset.splashSortie = "";
         buildExit();
       }
       return state.exit;
+    };
+
+    const startWhenReady = () => {
+      void logoReady.then(() => start());
     };
 
     const skip = () => {
@@ -130,27 +143,42 @@ export function SplashController() {
         running.timeScale(3);
         return;
       }
-      start()?.timeScale(1.7);
+      void logoReady.then(() => start()?.timeScale(1.8));
     };
 
+    // Pendant le splash, la page ne défile pas : on bloque le geste au lieu de masquer la barre de défilement
+    // (overflow: hidden la ferait disparaître puis revenir, et la page bougerait d'autant).
+    const block = (event: Event) => {
+      if (!state.finished && event.cancelable) event.preventDefault();
+    };
+    const onWheel = (event: WheelEvent) => {
+      block(event);
+      skip();
+    };
     const onKey = (event: KeyboardEvent) => {
-      if (!IGNORED_KEYS.has(event.key)) skip();
+      if (IGNORED_KEYS.has(event.key)) return;
+      if (event.target === passer && (event.key === "Enter" || event.key === " ")) return;
+      block(event);
+      skip();
     };
 
-    const timer = window.setTimeout(() => start(), Math.max(0, HOLD[mode] - elapsed));
+    const timer = window.setTimeout(startWhenReady, Math.max(0, HOLD[mode] - elapsed));
     root.addEventListener("pointerdown", skip);
     passer.addEventListener("click", skip);
     window.addEventListener("keydown", onKey);
-    window.addEventListener("wheel", skip, { passive: true });
+    window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("touchstart", skip, { passive: true });
+    window.addEventListener("touchmove", block, { passive: false });
 
     return () => {
+      state.cancelled = true;
       window.clearTimeout(timer);
       root.removeEventListener("pointerdown", skip);
       passer.removeEventListener("click", skip);
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener("wheel", skip);
+      window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchstart", skip);
+      window.removeEventListener("touchmove", block);
       ctx.revert();
       if (!state.finished) {
         delete html.dataset.splashCtrl;
