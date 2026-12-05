@@ -262,7 +262,7 @@
     padding: 0;
   }
 
-  .entete {
+  .scene .entete {
     position: absolute;
     top: 6.25rem;
     left: 0;
