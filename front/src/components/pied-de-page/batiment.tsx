@@ -1,11 +1,13 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import styles from "./pied-de-page.module.css";
 
 /*
  * Élévation d'un bâtiment générique (le même que la maquette de « Notre démarche » : trois niveaux
- * et un attique), tracée au trait blanc comme un plan sur le bleu du pied de page. Ce n'est pas un
- * projet de KAÏA. Chaque trait reçoit sa plage dans l'entrée du pied de page (--a → --b, en %) :
- * le bâtiment monte niveau par niveau, puis ses fenêtres s'allument.
+ * et un attique), tracée au trait comme un plan. Ce n'est pas un projet de KAÏA.
+ * Chaque trait porte sa plage d'apparition (--a → --b, en %).
+ * - Sans `avance` : les plages se lisent dans l'entrée du pied de page à l'écran (CSS, défilement).
+ * - Avec `avance` (0 à 100) : un trait est posé dès que `avance` atteint son --a, avec une
+ *   transition CSS. Le formulaire de demande s'en sert pour montrer où en sont les réponses.
  */
 
 const SOL = 300;
@@ -14,11 +16,14 @@ const POTEAUX = [70, 170, 270, 370, 470, 570];
 const ATTIQUE = 4; // l'attique couvre les trois premières travées, comme sur la maquette
 
 type Plage = { a: number; b: number };
-const plage = ({ a, b }: Plage) => ({ "--a": a, "--b": b }) as CSSProperties;
 
-export function Batiment() {
-  const traits: React.ReactNode[] = [];
-  const fenetres: React.ReactNode[] = [];
+export function Batiment({ avance, className }: { avance?: number; className?: string }) {
+  const pilote = avance !== undefined;
+  const style = ({ a, b }: Plage) => ({ "--a": a, "--b": b }) as CSSProperties;
+  const fait = (a: number) => (pilote && avance >= a ? "" : undefined);
+
+  const traits: ReactNode[] = [];
+  const fenetres: ReactNode[] = [];
 
   for (let k = 0; k < 4; k++) {
     const bas = SOL - k * NIVEAU;
@@ -28,10 +33,13 @@ export function Batiment() {
 
     poteaux.forEach((x, j) => {
       const a = debut + j * 1.2;
-      traits.push(<line key={`p${k}-${j}`} className={styles.poteau} x1={x} y1={bas} x2={x} y2={haut} style={plage({ a, b: a + 9 })} />);
+      traits.push(
+        <line key={`p${k}-${j}`} className={styles.poteau} x1={x} y1={bas} x2={x} y2={haut} style={style({ a, b: a + 9 })} data-fait={fait(a)} />,
+      );
     });
     const fin = poteaux[poteaux.length - 1] + 12;
-    traits.push(<line key={`d${k}`} className={styles.dalle} x1={58} y1={haut} x2={fin} y2={haut} style={plage({ a: debut + 7, b: debut + 16 })} />);
+    const a = debut + 7;
+    traits.push(<line key={`d${k}`} className={styles.dalle} x1={58} y1={haut} x2={fin} y2={haut} style={style({ a, b: a + 9 })} data-fait={fait(a)} />);
 
     // Deux baies par travée. La plupart s'allument, dans un ordre qui ne suit pas la lecture ;
     // quelques-unes restent sombres, comme dans un vrai bâtiment le soir.
@@ -40,7 +48,7 @@ export function Batiment() {
       for (let w = 0; w < 2; w++) {
         const graine = j * 7 + k * 5 + w * 3;
         const allumee = graine % 5 !== 2;
-        const a = 80 + (graine % 9) * 1.5;
+        const af = 80 + (graine % 9) * 1.5;
         fenetres.push(
           <rect
             key={`f${k}-${j}-${w}`}
@@ -50,7 +58,8 @@ export function Batiment() {
             width={largeur}
             height={bas - haut - 24}
             rx={1.5}
-            style={plage({ a, b: a + 5 })}
+            style={{ ...style({ a: af, b: af + 5 }), transitionDelay: pilote ? `${(graine % 9) * 70}ms` : undefined }}
+            data-fait={fait(af)}
           />,
         );
       }
@@ -60,7 +69,18 @@ export function Batiment() {
   // Brise-soleil sur les deux dernières travées du deuxième niveau.
   for (let x = 380; x <= 562; x += 9) {
     const a = 70 + (x - 380) / 30;
-    traits.push(<line key={`b${x}`} className={styles.lame} x1={x} y1={SOL - 2 * NIVEAU - 4} x2={x} y2={SOL - 3 * NIVEAU + 4} style={plage({ a, b: a + 6 })} />);
+    traits.push(
+      <line
+        key={`b${x}`}
+        className={styles.lame}
+        x1={x}
+        y1={SOL - 2 * NIVEAU - 4}
+        x2={x}
+        y2={SOL - 3 * NIVEAU + 4}
+        style={style({ a, b: a + 6 })}
+        data-fait={fait(a)}
+      />,
+    );
   }
 
   const arbres = [
@@ -69,13 +89,20 @@ export function Batiment() {
   ];
 
   return (
-    <svg className={styles.batiment} viewBox="0 0 640 300" fill="none" aria-hidden="true" focusable="false">
+    <svg
+      className={`${styles.batiment} ${className ?? ""}`}
+      viewBox="0 0 640 300"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+      data-pilote={pilote ? "" : undefined}
+    >
       <g>{fenetres}</g>
       <g stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round">
         {traits}
       </g>
       {arbres.map(({ x, r }, i) => (
-        <g key={x} className={styles.arbre} style={plage({ a: 74 + i * 4, b: 86 + i * 4 })}>
+        <g key={x} className={styles.arbre} style={style({ a: 74 + i * 4, b: 86 + i * 4 })} data-fait={fait(74 + i * 4)}>
           <line x1={x} y1={SOL} x2={x} y2={SOL - 28} stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
           <circle cx={x} cy={SOL - 28 - r} r={r} stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
         </g>

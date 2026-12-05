@@ -54,3 +54,31 @@ export const CLE_PROFIL = "kaia:profil"; // la même que le sélecteur « Vous �
 export function choisir<T extends Option>(liste: readonly T[], id: string | null | undefined): T["id"] | undefined {
   return liste.find((o) => o.id === id)?.id;
 }
+
+/** « Où en êtes-vous ? » : plusieurs réponses possibles. */
+export const AVANCEMENTS = [
+  { id: "terrain", texte: "Terrain disponible" },
+  { id: "plans", texte: "Plans ou esquisses existants" },
+  { id: "financement", texte: "Financement réuni" },
+  { id: "autorisations", texte: "Autorisations obtenues" },
+  { id: "existant", texte: "Bâtiment existant à transformer" },
+] as const;
+
+export const CONTACTS = [
+  { id: "telephone", texte: "Téléphone" },
+  { id: "whatsapp", texte: "WhatsApp" },
+  { id: "email", texte: "E-mail" },
+] as const;
+
+export const CRENEAUX = [
+  { id: "matin", texte: "Le matin" },
+  { id: "apres-midi", texte: "L’après-midi" },
+  { id: "indifferent", texte: "Peu importe" },
+] as const;
+
+/** Indicatifs proposés ; « autre » laisse saisir le numéro complet avec son +. */
+export const INDICATIFS = [
+  { id: "+225", texte: "+225", pays: "ci" },
+  { id: "+226", texte: "+226", pays: "bf" },
+  { id: "autre", texte: "Autre", pays: "autre" },
+] as const;

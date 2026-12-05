@@ -403,3 +403,53 @@
     transform: none;
   }
 }
+
+/* ---------- Bâtiment piloté par une progression (formulaire de demande) ---------- */
+
+.batiment[data-pilote] .poteau,
+.batiment[data-pilote] .dalle,
+.batiment[data-pilote] .lame,
+.batiment[data-pilote] .arbre {
+  animation: none;
+  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.batiment[data-pilote] .poteau:not([data-fait]),
+.batiment[data-pilote] .lame:not([data-fait]) {
+  transform: scaleY(0);
+}
+
+.batiment[data-pilote] .dalle:not([data-fait]) {
+  transform: scaleX(0);
+}
+
+.batiment[data-pilote] .arbre:not([data-fait]) {
+  transform: scale(0);
+}
+
+.batiment[data-pilote] .fenetre,
+.batiment[data-pilote] .fenetreSombre {
+  animation: none;
+  transition:
+    fill 600ms ease,
+    fill-opacity 600ms ease,
+    opacity 400ms ease;
+}
+
+.batiment[data-pilote] .fenetre:not([data-fait]) {
+  fill: currentColor;
+  fill-opacity: 0.06;
+}
+
+.batiment[data-pilote] .fenetreSombre {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-opacity: 0.3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .batiment[data-pilote] * {
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

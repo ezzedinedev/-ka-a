@@ -4,15 +4,19 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { IconeCourriel, IconeTelephone, IconeWhatsApp } from "@/components/icones/icones";
 import { COORDONNEES } from "@/features/accueil/coordonnees";
+import { Avancement, type Etape } from "./avancement";
+import { effacerBrouillon, ecrireBrouillon, lireBrouillon } from "./brouillon";
+import { CONSEILS } from "./conseils";
 import { envoyerDemande, type ResultatEnvoi } from "./envoi";
-import { CLE_PROFIL, DELAIS, PAYS, PRESTATIONS, PROFILS, TYPES } from "./options";
+import { AVANCEMENTS, CLE_PROFIL, CONTACTS, CRENEAUX, DELAIS, INDICATIFS, PAYS, PRESTATIONS, PROFILS, TYPES } from "./options";
+import { ListePieces } from "./pieces";
 import styles from "./formulaire.module.css";
 
 /*
- * Demande de prestation (cahier des charges §5.3). Le formulaire recueille le profil, la prestation,
- * le type et le lieu du projet, le délai, un budget indicatif, le besoin, des pièces jointes et les
- * coordonnées. À gauche, une phrase reprend les réponses au fil de la saisie : la même que celle de
- * l'accueil, qui se complète. Les contrôles faits ici aident le visiteur ; l'API refait tout.
+ * Demande de prestation (cahier des charges §5.3), en trois temps : le projet, le besoin, les
+ * coordonnées. À gauche, une phrase reprend les réponses, et un bâtiment se construit à mesure que
+ * les réponses nécessaires arrivent ; il s'allume à l'envoi. Les réponses sont gardées en brouillon
+ * sur l'appareil. Les contrôles faits ici aident le visiteur ; l'API refait tout.
  */
 
 type Valeurs = {
@@ -21,35 +25,48 @@ type Valeurs = {
   type: string;
   pays: string;
   ville: string;
+  surface: string;
   delai: string;
   budget: string;
+  avancement: string[];
   besoin: string;
   nom: string;
   organisation: string;
+  indicatif: string;
   telephone: string;
   courriel: string;
+  contact: string;
+  creneau: string;
   accord: boolean;
 };
 type Champ = keyof Valeurs | "pieces";
 type Erreurs = Partial<Record<Champ, string>>;
-type Etat = { nom: "saisie" } | { nom: "envoi" } | { nom: "envoyee" } | { nom: "echec"; raison: Exclude<ResultatEnvoi, { ok: true }>["raison"] };
+type Raison = Exclude<ResultatEnvoi, { ok: true }>["raison"];
+type Etat = { nom: "saisie" } | { nom: "envoi" } | { nom: "envoyee" } | { nom: "echec"; raison: Raison };
 
 export type Prerempli = Partial<Pick<Valeurs, "profil" | "prestation" | "pays">>;
 
 /** Pièces jointes : proposition à valider avec KAÏA, la limite réelle est celle de l'API. */
 const PIECES = { max: 5, octets: 10 * 1024 * 1024, types: ["application/pdf", "image/jpeg", "image/png", "image/webp"], accept: ".pdf,.jpg,.jpeg,.png,.webp" };
 const BESOIN = { min: 20, max: 3000 };
+const CHIFFRES_TEL: Record<string, number> = { "+225": 10, "+226": 8 };
 
 /** Ordre des champs à l'écran : le premier en erreur reçoit le focus. */
-const ORDRE: Champ[] = ["profil", "prestation", "type", "pays", "ville", "delai", "budget", "besoin", "pieces", "nom", "organisation", "telephone", "courriel", "accord"];
+const ORDRE: Champ[] = ["profil", "prestation", "pays", "besoin", "pieces", "nom", "telephone", "courriel", "accord"];
+const GROUPES: { titre: string; champs: Champ[] }[] = [
+  { titre: "Votre projet", champs: ["profil", "prestation", "pays"] },
+  { titre: "Votre besoin", champs: ["besoin"] },
+  { titre: "Vous joindre", champs: ["nom", "telephone", "courriel", "accord"] },
+];
 
 /** Noms des champs envoyés à l'API (et renvoyés par elle en cas d'erreur 422). */
-const NOMS_API: Record<Exclude<Champ, "pieces" | "accord">, string> = {
+const NOMS_API: Partial<Record<Champ, string>> = {
   profil: "profil",
   prestation: "prestation",
   type: "type_projet",
   pays: "pays",
   ville: "ville",
+  surface: "surface",
   delai: "delai",
   budget: "budget",
   besoin: "description",
@@ -57,12 +74,14 @@ const NOMS_API: Record<Exclude<Champ, "pieces" | "accord">, string> = {
   organisation: "organisation",
   telephone: "telephone",
   courriel: "email",
+  contact: "contact_prefere",
+  creneau: "creneau",
 };
 
-const MESSAGES_ECHEC: Record<Exclude<Etat, { nom: "saisie" | "envoi" | "envoyee" }>["raison"], string> = {
-  "non-branche": "L’envoi en ligne n’est pas encore ouvert : votre demande n’a pas été transmise. Vos réponses sont conservées ; vous pouvez nous les envoyer par e-mail en un clic, ou nous écrire sur WhatsApp.",
+const MESSAGES_ECHEC: Record<Raison, string> = {
+  "non-branche": "L’envoi en ligne n’est pas encore ouvert : votre demande n’a pas été transmise. Vos réponses sont conservées ; vous pouvez nous les envoyer en un clic, par e-mail ou sur WhatsApp.",
   reseau: "La connexion a échoué. Vérifiez votre réseau, puis renvoyez : vos réponses sont conservées.",
-  serveur: "Le service n’a pas pu enregistrer votre demande. Réessayez dans quelques minutes, ou écrivez-nous directement.",
+  serveur: "Le service n’a pas pu enregistrer votre demande. Réessayez dans quelques minutes, ou envoyez-la-nous directement.",
   trop: "Plusieurs envois ont été faits en peu de temps. Patientez une minute avant de renvoyer.",
   validation: "Certaines réponses ont été refusées par le service : elles sont signalées dans le formulaire.",
 };
@@ -74,6 +93,48 @@ const DELAI_PHRASE: Record<string, string> = {
   "plus-tard": "à lancer plus tard",
 };
 
+const indicatifDuPays = (pays: string) => INDICATIFS.find((i) => i.pays === pays)?.id ?? "+225";
+
+function initiales(p: Prerempli): Valeurs {
+  return {
+    profil: p.profil ?? "",
+    prestation: p.prestation ?? "",
+    type: "",
+    pays: p.pays ?? "",
+    ville: "",
+    surface: "",
+    delai: "",
+    budget: "",
+    avancement: [],
+    besoin: "",
+    nom: "",
+    organisation: "",
+    indicatif: indicatifDuPays(p.pays ?? ""),
+    telephone: "",
+    courriel: "",
+    contact: "",
+    creneau: "",
+    accord: false,
+  };
+}
+
+/* ---------- Mise en forme pendant la frappe ---------- */
+
+const milliers = (s: string) => s.replace(/\D/g, "").slice(0, 15).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
+function formaterTel(s: string, indicatif: string) {
+  const max = CHIFFRES_TEL[indicatif];
+  if (!max) return s.replace(/[^+\d\s]/g, "").slice(0, 20);
+  return s
+    .replace(/\D/g, "")
+    .slice(0, max)
+    .replace(/(\d{2})(?=\d)/g, "$1 ");
+}
+
+function numeroComplet(v: Valeurs) {
+  return CHIFFRES_TEL[v.indicatif] ? `${v.indicatif} ${v.telephone.trim()}` : v.telephone.trim();
+}
+
 function verifier(v: Valeurs, pieces: File[]): Erreurs {
   const e: Erreurs = {};
   if (!PROFILS.some((p) => p.id === v.profil)) e.profil = "Dites-nous qui vous êtes.";
@@ -83,65 +144,100 @@ function verifier(v: Valeurs, pieces: File[]): Erreurs {
   if (besoin.length < BESOIN.min) e.besoin = `Décrivez votre besoin en quelques phrases (${BESOIN.min} caractères au moins).`;
   else if (besoin.length > BESOIN.max) e.besoin = `Votre description dépasse ${BESOIN.max} caractères : raccourcissez-la, ou joignez un document.`;
   if (v.nom.trim().length < 2) e.nom = "Indiquez votre nom.";
-  const chiffres = v.telephone.replace(/\D/g, "");
-  if (!/^[+\d\s().-]+$/.test(v.telephone.trim()) || chiffres.length < 8 || chiffres.length > 15)
-    e.telephone = "Indiquez un numéro joignable, avec l’indicatif du pays (par exemple +225).";
+  const chiffres = v.telephone.replace(/\D/g, "").length;
+  const attendus = CHIFFRES_TEL[v.indicatif];
+  if (attendus && chiffres !== attendus) {
+    e.telephone = v.indicatif === "+225" ? "Un numéro ivoirien compte 10 chiffres." : "Un numéro burkinabè compte 8 chiffres.";
+  } else if (!attendus && (!/^\+[\d\s]+$/.test(v.telephone.trim()) || chiffres < 8 || chiffres > 15)) {
+    e.telephone = "Indiquez le numéro complet, en commençant par l’indicatif (+…).";
+  }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.courriel.trim())) e.courriel = "Indiquez une adresse e-mail valide.";
   if (!v.accord) e.accord = "Votre accord est nécessaire pour que KAÏA puisse vous répondre.";
-  if (pieces.length > PIECES.max) e.pieces = `Cinq documents au plus.`;
+  if (pieces.length > PIECES.max) e.pieces = "Cinq documents au plus.";
   else if (pieces.some((f) => !PIECES.types.includes(f.type))) e.pieces = "Seuls les fichiers PDF, JPG, PNG et WebP sont acceptés.";
   else if (pieces.some((f) => f.size > PIECES.octets)) e.pieces = "Chaque document doit peser 10 Mo au plus.";
   return e;
 }
 
-function taille(octets: number) {
-  return octets < 1024 * 1024 ? `${Math.max(1, Math.round(octets / 1024))} Ko` : `${(octets / 1024 / 1024).toFixed(1).replace(".", ",")} Mo`;
+/** Le texte de la demande, pour l'envoyer à la main (e-mail, WhatsApp) quand l'envoi en ligne échoue. */
+function resume(v: Valeurs, pieces: File[]) {
+  const ligne = (t: string, val?: string) => (val ? `${t} : ${val}\n` : "");
+  return (
+    ligne("Profil", PROFILS.find((p) => p.id === v.profil)?.libelle) +
+    ligne("Prestation", PRESTATIONS.find((p) => p.id === v.prestation)?.libelle) +
+    ligne("Type de projet", TYPES.find((t) => t.id === v.type)?.texte) +
+    ligne("Lieu", [v.ville.trim(), PAYS.find((p) => p.id === v.pays)?.libelle].filter(Boolean).join(", ")) +
+    ligne("Surface", v.surface && `${v.surface} m²`) +
+    ligne("Délai", DELAIS.find((d) => d.id === v.delai)?.texte) +
+    ligne("Budget indicatif", v.budget && `${v.budget} FCFA`) +
+    ligne("Où en est le projet", AVANCEMENTS.filter((a) => v.avancement.includes(a.id)).map((a) => a.texte).join(", ")) +
+    `\n${v.besoin.trim()}\n\n` +
+    ligne("Nom", v.nom.trim()) +
+    ligne("Organisation", v.organisation.trim()) +
+    ligne("Téléphone", numeroComplet(v)) +
+    ligne("Contact préféré", [CONTACTS.find((c) => c.id === v.contact)?.texte, CRENEAUX.find((c) => c.id === v.creneau)?.texte.toLowerCase()].filter(Boolean).join(", ")) +
+    (pieces.length ? `\n${pieces.length} document(s) à vous transmettre séparément.\n` : "")
+  );
 }
 
 /* ---------------------------------------------------------------------- */
 /* La phrase qui se complète                                               */
 /* ---------------------------------------------------------------------- */
 
-function Mot({ children, vide }: { children: ReactNode; vide: string }) {
-  return children ? <span className={styles.recitPlein}>{children}</span> : <span className={styles.recitVide}>{vide}</span>;
+function Mot({ children }: { children?: ReactNode }) {
+  return children ? <span className={styles.recitPlein}>{children}</span> : <span className={styles.recitVide}>…</span>;
 }
 
 function Recit({ v }: { v: Valeurs }) {
   const profil = PROFILS.find((p) => p.id === v.profil);
   const nous = profil && profil.id !== "particulier";
-  const prestation = PRESTATIONS.find((p) => p.id === v.prestation);
   const type = TYPES.find((t) => t.id === v.type);
-  const pays = PAYS.find((p) => p.id === v.pays);
   const ville = v.ville.trim();
   const delai = DELAI_PHRASE[v.delai];
   return (
     <p className={styles.recit}>
       {nous ? "Nous sommes " : "Je suis "}
-      <Mot vide="…">{profil?.texte}</Mot> {nous ? "et nous cherchons" : "et je cherche"} un accompagnement en{" "}
-      <Mot vide="…">{prestation?.texte}</Mot> pour un projet{type ? <> <span className={styles.recitPlein}>{type.texte}</span></> : null}{" "}
-      <Mot vide="…">{pays?.texte}</Mot>
-      {ville ? (
+      <Mot>{profil?.texte}</Mot> {nous ? "et nous cherchons" : "et je cherche"} un accompagnement en{" "}
+      <Mot>{PRESTATIONS.find((p) => p.id === v.prestation)?.texte}</Mot> pour un projet
+      {type && (
+        <>
+          {" "}
+          <span className={styles.recitPlein}>{type.texte}</span>
+        </>
+      )}
+      {v.surface && (
+        <>
+          {" "}
+          de <span className={styles.recitPlein}>{v.surface}&nbsp;m²</span>
+        </>
+      )}{" "}
+      <Mot>{PAYS.find((p) => p.id === v.pays)?.texte}</Mot>
+      {ville && (
         <>
           , à <span className={styles.recitPlein}>{ville}</span>
         </>
-      ) : null}
-      {delai ? (
+      )}
+      {delai && (
         <>
           , <span className={styles.recitPlein}>{delai}</span>
         </>
-      ) : null}
+      )}
       .
     </p>
   );
 }
 
 /* ---------------------------------------------------------------------- */
-/* Pièces de formulaire                                                    */
+/* Petites pièces                                                          */
 /* ---------------------------------------------------------------------- */
 
 function Message({ id, texte }: { id: string; texte?: string }) {
   return texte ? (
     <p id={id} className={styles.erreur}>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7.5v5.5M12 16.5v.01" />
+      </svg>
       {texte}
     </p>
   ) : null;
@@ -160,6 +256,60 @@ function Fleche() {
     <svg width="18" height="18" viewBox="0 0 14 14" fill="none" aria-hidden="true">
       <path d="M3.5 10.5 10.5 3.5M5 3.5h5.5V9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
+  );
+}
+
+function Facultatif() {
+  return <span className={styles.facultatif}>facultatif</span>;
+}
+
+/** Un groupe de choix en pilules (radios, ou cases pour un choix multiple). */
+function Pilules({
+  nom,
+  options,
+  valeur,
+  choisir,
+  multiple = false,
+  champ,
+  quitter,
+}: {
+  nom: string;
+  options: readonly { id: string; texte: string }[];
+  valeur: string | string[];
+  choisir: (id: string) => void;
+  multiple?: boolean;
+  champ?: Champ;
+  quitter?: () => void;
+}) {
+  return (
+    <div className={styles.pilules}>
+      {options.map((o, i) => {
+        const coche = multiple ? (valeur as string[]).includes(o.id) : valeur === o.id;
+        return (
+          <label key={o.id} className={styles.pilule}>
+            <input
+              type={multiple ? "checkbox" : "radio"}
+              name={nom}
+              value={o.id}
+              checked={coche}
+              onChange={() => choisir(o.id)}
+              // Facultatif : un second clic sur le choix fait le retire.
+              onClick={() => !multiple && coche && !champ && choisir("")}
+              onBlur={quitter}
+              data-champ={i === 0 ? (champ ?? nom) : undefined}
+            />
+            <span>
+              {multiple && (
+                <svg className={styles.piluleCoche} width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M5 12.5 10 17.5 19 7" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              )}
+              {o.texte}
+            </span>
+          </label>
+        );
+      })}
+    </div>
   );
 }
 
@@ -200,45 +350,53 @@ function Contacts() {
 
 /** `entete` : le titre de la page, rendu côté serveur et posé en haut de la colonne de gauche. */
 export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; entete?: ReactNode }) {
-  const [v, setV] = useState<Valeurs>({
-    profil: prerempli.profil ?? "",
-    prestation: prerempli.prestation ?? "",
-    type: "",
-    pays: prerempli.pays ?? "",
-    ville: "",
-    delai: "",
-    budget: "",
-    besoin: "",
-    nom: "",
-    organisation: "",
-    telephone: "",
-    courriel: "",
-    accord: false,
-  });
+  const [v, setV] = useState<Valeurs>(() => initiales(prerempli));
   const [pieces, setPieces] = useState<File[]>([]);
   const [vus, setVus] = useState<ReadonlySet<Champ>>(new Set());
   const [tente, setTente] = useState(false);
   const [serveur, setServeur] = useState<Erreurs>({});
   const [etat, setEtat] = useState<Etat>({ nom: "saisie" });
+  const [repris, setRepris] = useState(false);
   const [survol, setSurvol] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const besoinRef = useRef<HTMLTextAreaElement>(null);
   const confirmationRef = useRef<HTMLHeadingElement>(null);
   const alerteRef = useRef<HTMLDivElement>(null);
+  const brouillonPret = useRef(false);
   const uid = useId();
-  const id = (c: Champ) => `${uid}-${c}`;
+  const id = (c: string) => `${uid}-${c}`;
   const idErreur = (c: Champ) => `${uid}-${c}-erreur`;
 
-  // Le profil choisi au premier écran, s'il n'est pas déjà dans l'adresse.
+  // Au chargement : le brouillon laissé sur cet appareil, puis le profil choisi à l'accueil.
+  // Ce que dit l'adresse (lien depuis l'accueil ou une page d'expertise) passe devant.
   useEffect(() => {
-    if (prerempli.profil) return;
+    const brouillon = lireBrouillon<Valeurs>();
+    let profilGarde: string | null = null;
     try {
-      const garde = localStorage.getItem(CLE_PROFIL);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture du stockage après l'hydratation
-      if (PROFILS.some((p) => p.id === garde)) setV((x) => (x.profil ? x : { ...x, profil: garde! }));
+      profilGarde = localStorage.getItem(CLE_PROFIL);
     } catch {
       // stockage indisponible
     }
-  }, [prerempli.profil]);
+    const depuisAdresse = Object.fromEntries(Object.entries(prerempli).filter(([, x]) => x)) as Prerempli;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture du stockage après l'hydratation
+    setV((x) => {
+      const suite = { ...x, ...(brouillon?.valeurs ?? {}), accord: false, ...depuisAdresse };
+      if (!suite.profil && PROFILS.some((p) => p.id === profilGarde)) suite.profil = profilGarde!;
+      if (depuisAdresse.pays && !suite.telephone) suite.indicatif = indicatifDuPays(depuisAdresse.pays);
+      return suite;
+    });
+    if (brouillon) setRepris(true);
+    brouillonPret.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule fois, au chargement
+  }, []);
+
+  // Le brouillon suit la saisie, sans l'accord ; rien n'est gardé tant que rien n'est écrit.
+  const ecrit = Boolean(v.besoin.trim() || v.nom.trim() || v.telephone.trim() || v.courriel.trim() || v.ville.trim() || v.organisation.trim());
+  useEffect(() => {
+    if (!brouillonPret.current || !ecrit || etat.nom === "envoyee") return;
+    const t = setTimeout(() => ecrireBrouillon({ ...v, accord: false }), 400);
+    return () => clearTimeout(t);
+  }, [v, ecrit, etat.nom]);
 
   useEffect(() => {
     if (etat.nom === "envoyee") confirmationRef.current?.focus();
@@ -250,9 +408,23 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
   const erreurs: Erreurs = { ...locales, ...serveur };
   const visible = (c: Champ) => (tente || vus.has(c) ? erreurs[c] : undefined);
   const decrit = (c: Champ, aide?: string) => [aide, visible(c) ? idErreur(c) : undefined].filter(Boolean).join(" ") || undefined;
+  const invalide = (c: Champ) => (visible(c) ? true : undefined);
+
+  const etapes: Etape[] = GROUPES.map((g, i) => ({
+    id: id(`groupe-${i + 1}`),
+    titre: g.titre,
+    total: g.champs.length,
+    manquantes: g.champs.filter((c) => locales[c]).length,
+  }));
 
   const changer = <K extends keyof Valeurs>(cle: K, valeur: Valeurs[K]) => {
-    setV((x) => ({ ...x, [cle]: valeur }));
+    setV((x) => {
+      const suite = { ...x, [cle]: valeur };
+      // Le pays choisit l'indicatif, tant qu'aucun numéro n'est saisi.
+      if (cle === "pays" && !x.telephone) suite.indicatif = indicatifDuPays(String(valeur));
+      if (cle === "indicatif") suite.telephone = formaterTel(x.telephone, String(valeur));
+      return suite;
+    });
     if (serveur[cle])
       setServeur((x) => {
         const reste = { ...x };
@@ -268,28 +440,36 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
     }
   };
   const quitter = (c: Champ) => setVus((s) => (s.has(c) ? s : new Set(s).add(c)));
+  const basculer = (id: string) => changer("avancement", v.avancement.includes(id) ? v.avancement.filter((x) => x !== id) : [...v.avancement, id]);
 
-  const ajouterPieces = (e: ChangeEvent<HTMLInputElement>) => {
-    const nouvelles = Array.from(e.target.files ?? []);
-    e.target.value = "";
+  const recommencer = () => {
+    effacerBrouillon();
+    setV(initiales(prerempli));
+    setPieces([]);
+    setVus(new Set());
+    setTente(false);
+    setServeur({});
+    setRepris(false);
+    setEtat({ nom: "saisie" });
+  };
+
+  const ajouterPieces = (fichiers: FileList | null) => {
+    const nouvelles = Array.from(fichiers ?? []);
     setPieces((x) => [...x, ...nouvelles.filter((f) => !x.some((y) => y.name === f.name && y.size === f.size))]);
     quitter("pieces");
   };
 
-  const mailto = () => {
-    const ligne = (t: string, val: string) => (val ? `${t} : ${val}\n` : "");
-    const corps =
-      ligne("Profil", PROFILS.find((p) => p.id === v.profil)?.libelle ?? "") +
-      ligne("Prestation", PRESTATIONS.find((p) => p.id === v.prestation)?.libelle ?? "") +
-      ligne("Type de projet", TYPES.find((t) => t.id === v.type)?.texte ?? "") +
-      ligne("Lieu", [v.ville.trim(), PAYS.find((p) => p.id === v.pays)?.libelle].filter(Boolean).join(", ")) +
-      ligne("Délai", DELAIS.find((d) => d.id === v.delai)?.texte ?? "") +
-      ligne("Budget indicatif", v.budget.trim()) +
-      `\n${v.besoin.trim()}\n\n` +
-      ligne("Nom", v.nom.trim()) +
-      ligne("Organisation", v.organisation.trim()) +
-      ligne("Téléphone", v.telephone.trim());
-    return `mailto:${COORDONNEES.courriel}?subject=${encodeURIComponent("Demande de prestation")}&body=${encodeURIComponent(corps)}`;
+  /** Ajoute une amorce (« Surface : ») à la description et y place le curseur. */
+  const amorcer = (amorce: string) => {
+    const texte = v.besoin.replace(/\s+$/, "");
+    const suite = `${texte}${texte ? "\n" : ""}${amorce} : `;
+    changer("besoin", suite);
+    requestAnimationFrame(() => {
+      const zone = besoinRef.current;
+      if (!zone) return;
+      zone.focus();
+      zone.setSelectionRange(suite.length, suite.length);
+    });
   };
 
   const envoyer = async (e: FormEvent) => {
@@ -298,15 +478,15 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
     setTente(true);
     const premier = ORDRE.find((c) => locales[c]);
     if (premier) {
-      const el = formRef.current?.querySelector<HTMLElement>(`[data-champ="${premier}"]`);
-      el?.focus();
+      formRef.current?.querySelector<HTMLElement>(`[data-champ="${premier}"]`)?.focus();
       return;
     }
     const donnees = new FormData();
-    for (const [champ, nomApi] of Object.entries(NOMS_API) as [keyof typeof NOMS_API, string][]) {
-      const valeur = String(v[champ]).trim();
-      if (valeur) donnees.append(nomApi, valeur);
+    for (const [champ, nomApi] of Object.entries(NOMS_API) as [keyof Valeurs, string][]) {
+      const valeur = champ === "telephone" ? numeroComplet(v) : String(v[champ]).trim();
+      if (valeur) donnees.append(nomApi, champ === "surface" || champ === "budget" ? valeur.replace(/\D/g, "") : valeur);
     }
+    v.avancement.forEach((a) => donnees.append("avancement[]", a));
     donnees.append("accord", "1");
     donnees.append("site_web", (formRef.current?.elements.namedItem("site_web") as HTMLInputElement | null)?.value ?? "");
     pieces.forEach((f) => donnees.append("pieces[]", f));
@@ -314,6 +494,7 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
     setEtat({ nom: "envoi" });
     const resultat = await envoyerDemande(donnees);
     if (resultat.ok) {
+      effacerBrouillon();
       setEtat({ nom: "envoyee" });
       return;
     }
@@ -329,7 +510,17 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
     setEtat({ nom: "echec", raison: resultat.raison });
   };
 
+  /* ---------- Après l'envoi ---------- */
+
   if (etat.nom === "envoyee") {
+    const recap: [string, string | undefined][] = [
+      ["Prestation", PRESTATIONS.find((p) => p.id === v.prestation)?.libelle],
+      ["Lieu", [v.ville.trim(), PAYS.find((p) => p.id === v.pays)?.libelle].filter(Boolean).join(", ")],
+      ["Délai", DELAIS.find((d) => d.id === v.delai)?.texte],
+      ["Vous joindre", [numeroComplet(v), v.courriel.trim()].join(", ")],
+      ["Contact préféré", [CONTACTS.find((c) => c.id === v.contact)?.texte, CRENEAUX.find((c) => c.id === v.creneau)?.texte.toLowerCase()].filter(Boolean).join(", ") || undefined],
+      ["Documents", pieces.length ? `${pieces.length} joint${pieces.length > 1 ? "s" : ""}` : undefined],
+    ];
     return (
       <div className={styles.grille}>
         <div className={styles.colonneRecit}>
@@ -337,28 +528,49 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
           <div className={styles.recitCadre}>
             <Recit v={v} />
           </div>
+          <Avancement etapes={etapes} envoyee />
         </div>
-        <section className={styles.confirmation} aria-labelledby={`${uid}-merci`}>
+        <section className={styles.confirmation} aria-labelledby={id("merci")}>
           <span className={styles.coche} aria-hidden="true">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
               <path d="M5 12.5 10 17.5 19 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </span>
-          <h2 ref={confirmationRef} id={`${uid}-merci`} tabIndex={-1} className={styles.confirmationTitre}>
+          <h2 ref={confirmationRef} id={id("merci")} tabIndex={-1} className={styles.confirmationTitre}>
             Votre demande est envoyée.
           </h2>
           <p className={styles.confirmationTexte}>
-            Merci{v.nom.trim() ? `, ${v.nom.trim()}` : ""}. L’équipe de KAÏA l’étudie et vous recontacte par téléphone ou par e-mail.
+            Merci{v.nom.trim() ? `, ${v.nom.trim()}` : ""}. L’équipe de KAÏA l’étudie et vous recontacte
+            {v.contact === "whatsapp" ? " sur WhatsApp" : v.contact === "email" ? " par e-mail" : v.contact === "telephone" ? " par téléphone" : " par téléphone ou par e-mail"}.
           </p>
-          <Link href="/" className={styles.retour}>
-            Revenir à l’accueil
-          </Link>
+          <dl className={styles.recap}>
+            {recap
+              .filter(([, d]) => d)
+              .map(([t, d]) => (
+                <div key={t}>
+                  <dt>{t}</dt>
+                  <dd>{d}</dd>
+                </div>
+              ))}
+          </dl>
+          <div className={styles.confirmationActions}>
+            <button type="button" className={styles.secondaire} onClick={recommencer}>
+              Faire une autre demande
+            </button>
+            <Link href="/" className={styles.lienTexte}>
+              Revenir à l’accueil
+            </Link>
+          </div>
         </section>
       </div>
     );
   }
 
+  /* ---------- Saisie ---------- */
+
   const envoiEnCours = etat.nom === "envoi";
+  const conseils = CONSEILS[v.prestation];
+  const texteManuel = resume(v, pieces);
 
   return (
     <div className={styles.grille}>
@@ -367,39 +579,45 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
         <div className={styles.recitCadre} aria-hidden="true">
           <Recit v={v} />
         </div>
+        <Avancement etapes={etapes} />
         <p className={styles.direct}>Vous préférez nous parler directement ?</p>
         <Contacts />
       </div>
 
-      <form ref={formRef} className={styles.formulaire} onSubmit={envoyer} noValidate aria-describedby={`${uid}-note`}>
-        <p id={`${uid}-note`} className={styles.note}>
-          Toutes les réponses sont nécessaires, sauf celles marquées « facultatif ».
-        </p>
+      <form ref={formRef} className={styles.formulaire} onSubmit={envoyer} noValidate aria-describedby={id("note")}>
+        <div className={styles.tete}>
+          <p id={id("note")} className={styles.note}>
+            Toutes les réponses sont nécessaires, sauf celles marquées « facultatif ».
+          </p>
+          {(repris || ecrit) && (
+            <p className={styles.brouillon}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 12.5 10 17.5 19 7" />
+              </svg>
+              {repris ? "Nous avons retrouvé la demande que vous aviez commencée." : "Vos réponses sont gardées sur cet appareil."}
+              <button type="button" className={styles.lienBouton} onClick={recommencer}>
+                Tout effacer
+              </button>
+            </p>
+          )}
+        </div>
 
         {/* ---------- 1. Le projet ---------- */}
-        <fieldset className={styles.groupe}>
+        <fieldset id={etapes[0].id} className={styles.groupe}>
           <legend className={styles.legende}>
             <span className={styles.numero}>01</span> Votre projet
           </legend>
 
-          <fieldset className={styles.champ} aria-describedby={decrit("profil")} aria-invalid={visible("profil") ? true : undefined}>
+          <fieldset className={styles.champ} aria-describedby={decrit("profil")} aria-invalid={invalide("profil")}>
             <legend className={styles.etiquette}>Vous êtes</legend>
-            <div className={styles.pilules}>
-              {PROFILS.map((p, i) => (
-                <label key={p.id} className={styles.pilule}>
-                  <input
-                    type="radio"
-                    name="profil"
-                    value={p.id}
-                    checked={v.profil === p.id}
-                    onChange={() => changer("profil", p.id)}
-                    onBlur={() => quitter("profil")}
-                    data-champ={i === 0 ? "profil" : undefined}
-                  />
-                  <span>{p.libelle}</span>
-                </label>
-              ))}
-            </div>
+            <Pilules
+              nom="profil"
+              champ="profil"
+              options={PROFILS.map((p) => ({ id: p.id, texte: p.libelle }))}
+              valeur={v.profil}
+              choisir={(x) => changer("profil", x)}
+              quitter={() => quitter("profil")}
+            />
             <Message id={idErreur("profil")} texte={visible("profil")} />
           </fieldset>
 
@@ -415,7 +633,7 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
                 value={v.prestation}
                 onChange={(e) => changer("prestation", e.target.value)}
                 onBlur={() => quitter("prestation")}
-                aria-invalid={visible("prestation") ? true : undefined}
+                aria-invalid={invalide("prestation")}
                 aria-describedby={decrit("prestation")}
               >
                 <option value="" disabled>
@@ -434,56 +652,36 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
 
           <fieldset className={styles.champ}>
             <legend className={styles.etiquette}>
-              Type de projet <span className={styles.facultatif}>facultatif</span>
+              Type de projet <Facultatif />
             </legend>
-            <div className={styles.pilules}>
-              {TYPES.map((t, i) => (
-                <label key={t.id} className={styles.pilule}>
-                  <input
-                    type="radio"
-                    name="type"
-                    value={t.id}
-                    checked={v.type === t.id}
-                    onChange={() => changer("type", t.id)}
-                    // Un second clic sur le type choisi le retire : le champ est facultatif.
-                    onClick={() => v.type === t.id && changer("type", "")}
-                    data-champ={i === 0 ? "type" : undefined}
-                  />
-                  <span>{t.id === "autre" ? "Autre" : t.texte.charAt(0).toUpperCase() + t.texte.slice(1)}</span>
-                </label>
-              ))}
-            </div>
+            <Pilules
+              nom="type"
+              options={TYPES.map((t) => ({ id: t.id, texte: t.id === "autre" ? "Autre" : t.texte.charAt(0).toUpperCase() + t.texte.slice(1) }))}
+              valeur={v.type}
+              choisir={(x) => changer("type", x)}
+            />
           </fieldset>
 
           <div className={styles.duo}>
-            <fieldset className={styles.champ} aria-describedby={decrit("pays")} aria-invalid={visible("pays") ? true : undefined}>
+            <fieldset className={styles.champ} aria-describedby={decrit("pays")} aria-invalid={invalide("pays")}>
               <legend className={styles.etiquette}>Pays du projet</legend>
-              <div className={styles.pilules}>
-                {PAYS.map((p, i) => (
-                  <label key={p.id} className={styles.pilule}>
-                    <input
-                      type="radio"
-                      name="pays"
-                      value={p.id}
-                      checked={v.pays === p.id}
-                      onChange={() => changer("pays", p.id)}
-                      onBlur={() => quitter("pays")}
-                      data-champ={i === 0 ? "pays" : undefined}
-                    />
-                    <span>{p.libelle}</span>
-                  </label>
-                ))}
-              </div>
+              <Pilules
+                nom="pays"
+                champ="pays"
+                options={PAYS.map((p) => ({ id: p.id, texte: p.libelle }))}
+                valeur={v.pays}
+                choisir={(x) => changer("pays", x)}
+                quitter={() => quitter("pays")}
+              />
               <Message id={idErreur("pays")} texte={visible("pays")} />
             </fieldset>
 
             <div className={styles.champ}>
               <label htmlFor={id("ville")} className={styles.etiquette}>
-                Ville ou commune <span className={styles.facultatif}>facultatif</span>
+                Ville ou commune <Facultatif />
               </label>
               <input
                 id={id("ville")}
-                data-champ="ville"
                 className={styles.saisie}
                 value={v.ville}
                 onChange={(e) => changer("ville", e.target.value)}
@@ -493,13 +691,51 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
             </div>
           </div>
 
-          <div className={styles.duo}>
+          <div className={styles.trio}>
+            <div className={styles.champ}>
+              <label htmlFor={id("surface")} className={styles.etiquette}>
+                Surface <Facultatif />
+              </label>
+              <div className={styles.suffixeCadre}>
+                <input
+                  id={id("surface")}
+                  className={styles.saisie}
+                  value={v.surface}
+                  onChange={(e) => changer("surface", milliers(e.target.value))}
+                  inputMode="numeric"
+                  aria-describedby={id("surface-unite")}
+                />
+                <span id={id("surface-unite")} className={styles.suffixe}>
+                  m²
+                </span>
+              </div>
+            </div>
+
+            <div className={styles.champ}>
+              <label htmlFor={id("budget")} className={styles.etiquette}>
+                Budget indicatif <Facultatif />
+              </label>
+              <div className={styles.suffixeCadre}>
+                <input
+                  id={id("budget")}
+                  className={styles.saisie}
+                  value={v.budget}
+                  onChange={(e) => changer("budget", milliers(e.target.value))}
+                  inputMode="numeric"
+                  aria-describedby={id("budget-unite")}
+                />
+                <span id={id("budget-unite")} className={styles.suffixe}>
+                  FCFA
+                </span>
+              </div>
+            </div>
+
             <div className={styles.champ}>
               <label htmlFor={id("delai")} className={styles.etiquette}>
-                Délai souhaité <span className={styles.facultatif}>facultatif</span>
+                Délai souhaité <Facultatif />
               </label>
               <div className={styles.menuCadre}>
-                <select id={id("delai")} data-champ="delai" className={styles.saisie} value={v.delai} onChange={(e) => changer("delai", e.target.value)}>
+                <select id={id("delai")} className={styles.saisie} value={v.delai} onChange={(e) => changer("delai", e.target.value)}>
                   <option value="">Non précisé</option>
                   {DELAIS.map((d) => (
                     <option key={d.id} value={d.id}>
@@ -510,32 +746,18 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
                 <Chevron />
               </div>
             </div>
-
-            <div className={styles.champ}>
-              <label htmlFor={id("budget")} className={styles.etiquette}>
-                Budget indicatif <span className={styles.facultatif}>facultatif</span>
-              </label>
-              <div className={styles.suffixeCadre}>
-                <input
-                  id={id("budget")}
-                  data-champ="budget"
-                  className={styles.saisie}
-                  value={v.budget}
-                  onChange={(e) => changer("budget", e.target.value)}
-                  inputMode="numeric"
-                  maxLength={60}
-                  aria-describedby={`${uid}-budget-unite`}
-                />
-                <span id={`${uid}-budget-unite`} className={styles.suffixe}>
-                  FCFA
-                </span>
-              </div>
-            </div>
           </div>
+
+          <fieldset className={styles.champ}>
+            <legend className={styles.etiquette}>
+              Où en êtes-vous ? <Facultatif />
+            </legend>
+            <Pilules nom="avancement" options={AVANCEMENTS} valeur={v.avancement} choisir={basculer} multiple />
+          </fieldset>
         </fieldset>
 
         {/* ---------- 2. Le besoin ---------- */}
-        <fieldset className={styles.groupe}>
+        <fieldset id={etapes[1].id} className={styles.groupe}>
           <legend className={styles.legende}>
             <span className={styles.numero}>02</span> Votre besoin
           </legend>
@@ -544,30 +766,54 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
             <label htmlFor={id("besoin")} className={styles.etiquette}>
               Décrivez votre projet
             </label>
-            <p id={`${uid}-besoin-aide`} className={styles.aide}>
+            <p id={id("besoin-aide")} className={styles.aide}>
               Ce que vous voulez construire ou faire étudier, où vous en êtes, ce qui compte pour vous.
             </p>
+            {conseils && (
+              <div className={styles.conseils}>
+                <p className={styles.conseilsTitre}>Pensez à préciser</p>
+                <ul className={styles.conseilsListe}>
+                  {conseils.map((c) => (
+                    <li key={c.amorce}>
+                      <button type="button" className={styles.conseil} onClick={() => amorcer(c.amorce)}>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                          <path d="M12 5v14M5 12h14" />
+                        </svg>
+                        {c.texte}
+                        <span className="sr-only"> : ajouter à la description</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <textarea
+              ref={besoinRef}
               id={id("besoin")}
               data-champ="besoin"
               className={`${styles.saisie} ${styles.zone}`}
               value={v.besoin}
               onChange={(e) => changer("besoin", e.target.value)}
               onBlur={() => quitter("besoin")}
-              rows={6}
+              rows={7}
               maxLength={BESOIN.max + 200}
-              aria-invalid={visible("besoin") ? true : undefined}
-              aria-describedby={decrit("besoin", `${uid}-besoin-aide ${uid}-besoin-compte`)}
+              aria-invalid={invalide("besoin")}
+              aria-describedby={decrit("besoin", `${id("besoin-aide")} ${id("besoin-compte")}`)}
             />
-            <p id={`${uid}-besoin-compte`} className={styles.compte} data-trop={v.besoin.trim().length > BESOIN.max || undefined}>
-              {v.besoin.trim().length} / {BESOIN.max} caractères
-            </p>
+            <div className={styles.compteLigne}>
+              <span className={styles.compteBarre} aria-hidden="true">
+                <span style={{ transform: `scaleX(${Math.min(1, v.besoin.trim().length / BESOIN.min)})` }} data-ok={v.besoin.trim().length >= BESOIN.min || undefined} />
+              </span>
+              <p id={id("besoin-compte")} className={styles.compte} data-trop={v.besoin.trim().length > BESOIN.max || undefined}>
+                {v.besoin.trim().length} / {BESOIN.max} caractères
+              </p>
+            </div>
             <Message id={idErreur("besoin")} texte={visible("besoin")} />
           </div>
 
           <div className={styles.champ}>
-            <span id={`${uid}-pieces-titre`} className={styles.etiquette}>
-              Documents <span className={styles.facultatif}>facultatif</span>
+            <span id={id("pieces-titre")} className={styles.etiquette}>
+              Documents <Facultatif />
             </span>
             <label
               className={styles.depot}
@@ -582,10 +828,13 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
                 multiple
                 accept={PIECES.accept}
                 data-champ="pieces"
-                onChange={ajouterPieces}
-                aria-labelledby={`${uid}-pieces-titre ${uid}-pieces-aide`}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                  ajouterPieces(e.target.files);
+                  e.target.value = "";
+                }}
+                aria-labelledby={`${id("pieces-titre")} ${id("pieces-aide")}`}
                 aria-describedby={decrit("pieces")}
-                aria-invalid={visible("pieces") ? true : undefined}
+                aria-invalid={invalide("pieces")}
               />
               <span className={styles.depotIcone} aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -593,30 +842,18 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
                   <path d="M20 15v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3" />
                 </svg>
               </span>
-              <span id={`${uid}-pieces-aide`} className={styles.depotTexte}>
-                <strong>Ajouter des plans, photos ou documents</strong>
-                <span>PDF, JPG, PNG ou WebP, 10 Mo au plus chacun, cinq au plus.</span>
+              <span id={id("pieces-aide")} className={styles.depotTexte}>
+                <strong>{survol ? "Déposez vos documents ici" : "Ajoutez des plans, photos ou documents"}</strong>
+                <span>Glissez-les ici ou choisissez-les. PDF, JPG, PNG ou WebP, 10 Mo au plus chacun, cinq au plus.</span>
               </span>
             </label>
-            {pieces.length > 0 && (
-              <ul className={styles.pieces} aria-label="Documents ajoutés">
-                {pieces.map((f, i) => (
-                  <li key={`${f.name}-${f.size}`} className={styles.piece}>
-                    <span className={styles.pieceNom}>{f.name}</span>
-                    <span className={styles.pieceTaille}>{taille(f.size)}</span>
-                    <button type="button" className={styles.retirer} onClick={() => setPieces((x) => x.filter((_, j) => j !== i))}>
-                      Retirer<span className="sr-only"> {f.name}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <ListePieces pieces={pieces} retirer={(i) => setPieces((x) => x.filter((_, j) => j !== i))} />
             <Message id={idErreur("pieces")} texte={visible("pieces")} />
           </div>
         </fieldset>
 
         {/* ---------- 3. Les coordonnées ---------- */}
-        <fieldset className={styles.groupe}>
+        <fieldset id={etapes[2].id} className={styles.groupe}>
           <legend className={styles.legende}>
             <span className={styles.numero}>03</span> Vous joindre
           </legend>
@@ -635,18 +872,17 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
                 onBlur={() => quitter("nom")}
                 autoComplete="name"
                 maxLength={120}
-                aria-invalid={visible("nom") ? true : undefined}
+                aria-invalid={invalide("nom")}
                 aria-describedby={decrit("nom")}
               />
               <Message id={idErreur("nom")} texte={visible("nom")} />
             </div>
             <div className={styles.champ}>
               <label htmlFor={id("organisation")} className={styles.etiquette}>
-                Organisation <span className={styles.facultatif}>facultatif</span>
+                Organisation <Facultatif />
               </label>
               <input
                 id={id("organisation")}
-                data-champ="organisation"
                 className={styles.saisie}
                 value={v.organisation}
                 onChange={(e) => changer("organisation", e.target.value)}
@@ -661,20 +897,31 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
               <label htmlFor={id("telephone")} className={styles.etiquette}>
                 Téléphone
               </label>
-              <input
-                id={id("telephone")}
-                data-champ="telephone"
-                type="tel"
-                className={styles.saisie}
-                value={v.telephone}
-                onChange={(e) => changer("telephone", e.target.value)}
-                onBlur={() => quitter("telephone")}
-                autoComplete="tel"
-                inputMode="tel"
-                maxLength={30}
-                aria-invalid={visible("telephone") ? true : undefined}
-                aria-describedby={decrit("telephone")}
-              />
+              <div className={styles.telCadre} data-invalide={visible("telephone") ? "" : undefined}>
+                <div className={styles.indicatif}>
+                  <select aria-label="Indicatif du pays" value={v.indicatif} onChange={(e) => changer("indicatif", e.target.value)}>
+                    {INDICATIFS.map((i) => (
+                      <option key={i.id} value={i.id}>
+                        {i.texte}
+                      </option>
+                    ))}
+                  </select>
+                  <Chevron />
+                </div>
+                <input
+                  id={id("telephone")}
+                  data-champ="telephone"
+                  type="tel"
+                  value={v.telephone}
+                  onChange={(e) => changer("telephone", formaterTel(e.target.value, v.indicatif))}
+                  onBlur={() => quitter("telephone")}
+                  autoComplete={CHIFFRES_TEL[v.indicatif] ? "tel-national" : "tel"}
+                  inputMode="tel"
+                  placeholder={v.indicatif === "autre" ? "+…" : undefined}
+                  aria-invalid={invalide("telephone")}
+                  aria-describedby={decrit("telephone")}
+                />
+              </div>
               <Message id={idErreur("telephone")} texte={visible("telephone")} />
             </div>
             <div className={styles.champ}>
@@ -687,15 +934,30 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
                 type="email"
                 className={styles.saisie}
                 value={v.courriel}
-                onChange={(e) => changer("courriel", e.target.value)}
+                onChange={(e) => changer("courriel", e.target.value.trimStart())}
                 onBlur={() => quitter("courriel")}
                 autoComplete="email"
                 maxLength={190}
-                aria-invalid={visible("courriel") ? true : undefined}
+                aria-invalid={invalide("courriel")}
                 aria-describedby={decrit("courriel")}
               />
               <Message id={idErreur("courriel")} texte={visible("courriel")} />
             </div>
+          </div>
+
+          <div className={styles.duo}>
+            <fieldset className={styles.champ}>
+              <legend className={styles.etiquette}>
+                Comment préférez-vous être contacté ? <Facultatif />
+              </legend>
+              <Pilules nom="contact" options={CONTACTS} valeur={v.contact} choisir={(x) => changer("contact", x)} />
+            </fieldset>
+            <fieldset className={styles.champ}>
+              <legend className={styles.etiquette}>
+                À quel moment ? <Facultatif />
+              </legend>
+              <Pilules nom="creneau" options={CRENEAUX} valeur={v.creneau} choisir={(x) => changer("creneau", x)} />
+            </fieldset>
           </div>
 
           {/* Piège à robots : invisible pour les visiteurs, ignoré par les lecteurs d'écran. */}
@@ -714,7 +976,7 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
                 checked={v.accord}
                 onChange={(e) => changer("accord", e.target.checked)}
                 onBlur={() => quitter("accord")}
-                aria-invalid={visible("accord") ? true : undefined}
+                aria-invalid={invalide("accord")}
                 aria-describedby={decrit("accord")}
               />
               <span className={styles.case} aria-hidden="true">
@@ -737,9 +999,19 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
           <div ref={alerteRef} tabIndex={-1} role="alert" className={styles.alerte}>
             <p>{MESSAGES_ECHEC[etat.raison]}</p>
             {etat.raison !== "validation" && etat.raison !== "trop" && (
-              <a href={mailto()} className={styles.lienTexte}>
-                Envoyer ma demande par e-mail
-              </a>
+              <div className={styles.alerteActions}>
+                <a
+                  href={`mailto:${COORDONNEES.courriel}?subject=${encodeURIComponent("Demande de prestation")}&body=${encodeURIComponent(texteManuel)}`}
+                  className={styles.secours}
+                >
+                  <IconeCourriel />
+                  Envoyer par e-mail
+                </a>
+                <a href={`${COORDONNEES.whatsapp}?text=${encodeURIComponent(texteManuel)}`} target="_blank" rel="noopener noreferrer" className={styles.secours}>
+                  <IconeWhatsApp />
+                  Envoyer sur WhatsApp
+                </a>
+              </div>
             )}
           </div>
         )}

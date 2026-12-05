@@ -306,7 +306,7 @@
 }
 
 .compte {
-  justify-self: end;
+  flex: none;
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   color: var(--color-gris);
@@ -533,9 +533,24 @@ fieldset[aria-invalid="true"] .pilule span {
 }
 
 .erreur {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
   font-size: 0.875rem;
   font-weight: 500;
   color: #b42318;
+  animation: f-erreur 260ms ease both;
+}
+
+.erreur svg {
+  flex: none;
+}
+
+@keyframes f-erreur {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
 }
 
 .piege {
@@ -708,6 +723,482 @@ fieldset[aria-invalid="true"] .pilule span {
   .icone,
   .pastille,
   .action {
+    transition-duration: 1ms;
+  }
+}
+
+
+/* ====================================================================== */
+/* Ajouts : avancement, conseils, téléphone, brouillon, confirmation       */
+/* ====================================================================== */
+
+.trio {
+  display: grid;
+  gap: 1.75rem;
+}
+
+@media (min-width: 640px) {
+  .trio {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+.tete {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.brouillon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.625rem;
+  width: max-content;
+  max-width: 100%;
+  padding: 0.5rem 0.875rem;
+  border-radius: 999px;
+  background: rgb(90 174 62 / 0.1);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #2f6b1f;
+}
+
+.lienBouton {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+/* ---------- Avancement : le bâtiment qui se construit ---------- */
+
+.avancement {
+  display: grid;
+  gap: 0.875rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-filet);
+  border-radius: 1.25rem;
+  /* papier de plan : un quadrillage de points très léger */
+  background:
+    radial-gradient(circle at 1px 1px, rgb(15 51 165 / 0.12) 1px, transparent 1.5px) 0 0 / 16px 16px,
+    var(--color-papier);
+}
+
+.maquette {
+  width: 100%;
+  height: auto;
+  max-height: 9.5rem;
+  color: var(--color-kaia-bleu);
+  border-bottom: 1px solid rgb(15 51 165 / 0.35);
+}
+
+.jauge {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(15 51 165 / 0.12);
+}
+
+.jauge span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-kaia-bleu);
+  transform-origin: left;
+  transition: transform 500ms var(--ease-kaia);
+}
+
+.jaugeTexte {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.etapes {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.etape {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.5rem 0.625rem 0.5rem 0.375rem;
+  border-radius: 0.75rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+
+.etape:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.8);
+}
+
+.etape:disabled {
+  cursor: default;
+}
+
+.puce {
+  display: grid;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  border: 1px solid #c6cdd8;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-gris);
+  transition:
+    background-color 300ms ease,
+    border-color 300ms ease,
+    color 300ms ease;
+}
+
+.etape[aria-current] .puce {
+  border-color: var(--color-kaia-bleu);
+  color: var(--color-kaia-bleu);
+}
+
+.etape[data-complete] .puce {
+  border-color: var(--color-kaia-vert);
+  background: var(--color-kaia-vert);
+  color: #fff;
+}
+
+.etapeTitre {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.etapeEtat {
+  font-size: 0.8125rem;
+  color: var(--color-gris);
+}
+
+.etape[data-complete] .etapeEtat {
+  color: #2f6b1f;
+}
+
+/* Téléphone et tablette : une barre d'avancement compacte, collée en haut pendant la saisie. */
+@media (max-width: 1023.98px) {
+  .avancement {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    align-self: start;
+    gap: 0.5rem;
+    margin-inline: calc(-1 * var(--bord, 1.25rem));
+    padding: 0.75rem var(--bord, 1.25rem);
+    border: 0;
+    border-bottom: 1px solid var(--color-filet);
+    border-radius: 0;
+    background: rgb(255 255 255 / 0.94);
+    backdrop-filter: blur(8px);
+  }
+
+  .maquette,
+  .etapes {
+    display: none;
+  }
+
+  .jaugeTexte {
+    font-size: 0.8125rem;
+  }
+}
+
+/* ---------- Conseils par prestation ---------- */
+
+.conseils {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.875rem 1rem;
+  border-radius: 0.875rem;
+  background: rgb(15 51 165 / 0.05);
+  animation: f-erreur 300ms ease both;
+}
+
+.conseilsTitre {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-kaia-bleu);
+}
+
+.conseilsListe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.conseil {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 1px solid rgb(15 51 165 / 0.2);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-kaia-bleu-nuit);
+  cursor: pointer;
+  transition:
+    border-color 200ms ease,
+    transform 160ms ease;
+}
+
+.conseil:hover {
+  border-color: var(--color-kaia-bleu);
+}
+
+.conseil:active {
+  transform: scale(0.97);
+}
+
+.compteLigne {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.compteBarre {
+  flex: 1;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-filet);
+}
+
+.compteBarre span {
+  display: block;
+  height: 100%;
+  background: #c6cdd8;
+  transform-origin: left;
+  transition:
+    transform 300ms ease,
+    background-color 300ms ease;
+}
+
+.compteBarre span[data-ok] {
+  background: var(--color-kaia-vert);
+}
+
+/* ---------- Pilules à choix multiple ---------- */
+
+.piluleCoche {
+  width: 0;
+  margin-right: 0;
+  opacity: 0;
+  transition:
+    width 200ms ease,
+    margin 200ms ease,
+    opacity 200ms ease;
+}
+
+.pilule input:checked + span .piluleCoche {
+  width: 12px;
+  margin-right: 0.375rem;
+  opacity: 1;
+}
+
+/* ---------- Téléphone avec indicatif ---------- */
+
+.telCadre {
+  display: flex;
+  min-height: 3.25rem;
+  border: 1px solid var(--color-filet);
+  border-radius: 0.875rem;
+  background: #fff;
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.telCadre:hover {
+  border-color: #c6cdd8;
+}
+
+.telCadre:focus-within {
+  border-color: var(--color-kaia-bleu);
+  box-shadow: 0 0 0 3px rgb(15 51 165 / 0.14);
+}
+
+.telCadre[data-invalide] {
+  border-color: #b42318;
+}
+
+.indicatif {
+  position: relative;
+  flex: none;
+  border-right: 1px solid var(--color-filet);
+}
+
+.indicatif select {
+  height: 100%;
+  padding: 0 2.25rem 0 1rem;
+  border: 0;
+  border-radius: 0.875rem 0 0 0.875rem;
+  background: transparent;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  appearance: none;
+  cursor: pointer;
+}
+
+.indicatif .chevron {
+  right: 0.75rem;
+}
+
+.telCadre input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 0 0.875rem 0.875rem 0;
+  background: transparent;
+  font: inherit;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.telCadre input:focus,
+.indicatif select:focus {
+  outline: none;
+}
+
+.indicatif select:focus-visible {
+  background: rgb(15 51 165 / 0.06);
+}
+
+/* ---------- Pièces jointes ---------- */
+
+.piecesBloc {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.piecesTotal {
+  font-size: 0.8125rem;
+  color: var(--color-gris);
+}
+
+.vignette {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.5rem;
+  object-fit: cover;
+  background: var(--color-papier);
+}
+
+.vignetteDoc {
+  display: grid;
+  place-items: center;
+  color: var(--color-kaia-bleu);
+}
+
+.piece {
+  padding-left: 0.375rem;
+  animation: f-erreur 260ms ease both;
+}
+
+/* ---------- Secours et confirmation ---------- */
+
+.alerteActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.secours {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid rgb(122 39 26 / 0.25);
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 600;
+  color: var(--color-encre);
+  transition: border-color 200ms ease;
+}
+
+.secours:hover {
+  border-color: var(--color-encre);
+}
+
+.secours svg,
+.secours img {
+  width: 1.0625rem;
+  height: 1.0625rem;
+  color: var(--color-kaia-bleu);
+}
+
+.recap {
+  display: grid;
+  width: 100%;
+  margin-top: 0.5rem;
+  border-top: 1px solid var(--color-filet);
+}
+
+.recap > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) 2fr;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--color-filet);
+  font-size: 0.9375rem;
+}
+
+.recap dt {
+  color: var(--color-gris);
+}
+
+.recap dd {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.confirmationActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-top: 0.75rem;
+}
+
+.secondaire {
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  border-radius: 999px;
+  background: var(--color-kaia-bleu);
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+
+.secondaire:hover {
+  background: var(--color-kaia-bleu-nuit);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .erreur,
+  .conseils,
+  .piece {
+    animation: none;
+  }
+
+  .jauge span,
+  .compteBarre span,
+  .piluleCoche {
     transition-duration: 1ms;
   }
 }
