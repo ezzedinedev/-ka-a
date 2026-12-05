@@ -1,0 +1,15 @@
+<?php
+
+use App\Http\Controllers\Api\DemandeController;
+use App\Http\Controllers\Api\MessageController;
+use App\Http\Middleware\PotDeMiel;
+use Illuminate\Support\Facades\Route;
+
+/*
+ * API du site public KAÏA. Préfixe /api ajouté par bootstrap/app.php.
+ * Le frein (throttle) passe avant le pot de miel : un robot insistant est freiné lui aussi.
+ */
+Route::prefix('v1')->middleware('throttle:formulaires')->group(function () {
+    Route::post('demandes', DemandeController::class)->middleware(PotDeMiel::class.':D')->name('demandes.store');
+    Route::post('messages', MessageController::class)->middleware(PotDeMiel::class.':M')->name('messages.store');
+});
