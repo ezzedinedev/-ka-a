@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Fragment, type CSSProperties } from "react";
 import { COORDONNEES } from "@/features/accueil/coordonnees";
-import { EXPERTISES } from "@/features/accueil/expertises-data";
+import { IconeCourriel, IconeTelephone, IconeWhatsApp } from "@/components/icones/icones";
+import { Batiment } from "./batiment";
 import styles from "./pied-de-page.module.css";
 
 /* Mêmes pages que la navigation principale. Hors accueil, elles restent à construire. */
 const SITE = [
-  { href: "/", label: "Accueil" },
   { href: "/agence", label: "L’agence" },
   { href: "/projets", label: "Nos projets" },
   { href: "/parlons-de-votre-projet", label: "Parlons de votre projet" },
@@ -21,17 +21,10 @@ async function annee() {
   return new Date().getFullYear();
 }
 
-function Fleche({ haut = false }: { haut?: boolean }) {
-  return (
-    <svg width="16" height="16" viewBox="0 0 14 14" fill="none" aria-hidden="true" className={haut ? styles.versHaut : undefined}>
-      <path d="M3.5 10.5 10.5 3.5M5 3.5h5.5V9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 /**
- * Pied de page commun, sur le bleu de KAÏA. La phrase de l'agence s'y construit mot par mot,
- * comme des assises posées l'une après l'autre, quand on arrive au bas de la page.
+ * Pied de page commun, sur le bleu de KAÏA, comme un plan. En arrivant au bas de la page, la phrase
+ * de l'agence se pose mot par mot pendant qu'un bâtiment monte sur la même ligne de sol ; ses
+ * fenêtres s'allument quand la phrase s'achève. Tout est piloté par le défilement natif (CSS).
  * Les réseaux sociaux n'y figurent pas encore : leurs adresses ne sont pas connues (coordonnees.ts).
  */
 export async function PiedDePage() {
@@ -46,54 +39,57 @@ export async function PiedDePage() {
         <a href="#contenu" className={styles.haut}>
           <span className={styles.hautTexte}>Haut de page</span>
           <span className={styles.rond}>
-            <Fleche haut />
+            <svg width="16" height="16" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M7 11.5v-9M3.5 6 7 2.5 10.5 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </span>
         </a>
       </div>
 
-      <p className={styles.slogan}>
-        <span className="sr-only">{COORDONNEES.slogan}</span>
-        {MOTS.map((m, i) => (
-          <Fragment key={i}>
-            <span aria-hidden="true" className={styles.mot} style={{ "--i": i } as CSSProperties}>
-              <span>{m}</span>
-            </span>{" "}
-          </Fragment>
-        ))}
-      </p>
+      <div className={styles.chantier}>
+        <p className={styles.slogan}>
+          <span className="sr-only">{COORDONNEES.slogan}</span>
+          {MOTS.map((m, i) => (
+            <Fragment key={i}>
+              <span aria-hidden="true" className={styles.mot} style={{ "--a": 8 + i * 8, "--b": 30 + i * 8 } as CSSProperties}>
+                <span>{m}</span>
+              </span>{" "}
+            </Fragment>
+          ))}
+        </p>
+        <Batiment />
+      </div>
       <div className={styles.sol} aria-hidden="true" />
 
-      <div className={styles.grille}>
-        <div className={styles.joindre}>
-          <h2 className={styles.intitule}>Nous joindre</h2>
-          <ul className={styles.contacts}>
-            <li>
-              <a href={COORDONNEES.telephone.lien} className={styles.contact}>
-                {COORDONNEES.telephone.affiche}
-                <Fleche />
-              </a>
-            </li>
-            <li>
-              <a href={`mailto:${COORDONNEES.courriel}`} className={styles.contact}>
-                {COORDONNEES.courriel}
-                <Fleche />
-              </a>
-            </li>
-            <li>
-              <a href={COORDONNEES.whatsapp} target="_blank" rel="noopener noreferrer" className={styles.contact}>
-                WhatsApp
-                <Fleche />
-              </a>
-            </li>
-          </ul>
-          <p className={styles.pays}>{COORDONNEES.pays}</p>
-        </div>
-
-        <nav aria-labelledby="pied-site" className={styles.site}>
-          <h2 id="pied-site" className={styles.intitule}>
-            Le site
-          </h2>
-          <ul className={styles.liens}>
+      <div className={styles.infos}>
+        <ul className={styles.contacts} aria-label="Nous joindre">
+          <li>
+            <a href={COORDONNEES.telephone.lien} className={styles.contact}>
+              <span className={styles.icone}>
+                <IconeTelephone />
+              </span>
+              <span className={styles.contactTexte}>{COORDONNEES.telephone.affiche}</span>
+            </a>
+          </li>
+          <li>
+            <a href={`mailto:${COORDONNEES.courriel}`} className={styles.contact}>
+              <span className={styles.icone}>
+                <IconeCourriel />
+              </span>
+              <span className={styles.contactTexte}>{COORDONNEES.courriel}</span>
+            </a>
+          </li>
+          <li>
+            <a href={COORDONNEES.whatsapp} target="_blank" rel="noopener noreferrer" className={styles.contact}>
+              <span className={`${styles.icone} ${styles.iconeMarque}`}>
+                <IconeWhatsApp />
+              </span>
+              <span className={styles.contactTexte}>WhatsApp</span>
+            </a>
+          </li>
+        </ul>
+        <nav aria-label="Pages du site">
+          <ul className={styles.site}>
             {SITE.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className={styles.lien}>
@@ -103,25 +99,12 @@ export async function PiedDePage() {
             ))}
           </ul>
         </nav>
-
-        <nav aria-labelledby="pied-expertises" className={styles.expertises}>
-          <h2 id="pied-expertises" className={styles.intitule}>
-            Nos expertises
-          </h2>
-          <ul className={`${styles.liens} ${styles.deux}`}>
-            {EXPERTISES.map((e) => (
-              <li key={e.slug}>
-                <Link href={`/expertises/${e.slug}`} className={styles.lien}>
-                  {e.court}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
       </div>
 
       <div className={styles.bas}>
-        <p>© {await annee()} KAÏA</p>
+        <p>
+          © {await annee()} KAÏA, {COORDONNEES.pays}
+        </p>
         <ul className={styles.legal}>
           <li>
             <Link href="/mentions-legales" className={styles.lien}>

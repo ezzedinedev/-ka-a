@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { IconeCourriel, IconeTelephone, IconeWhatsApp } from "@/components/icones/icones";
 import { COORDONNEES } from "./coordonnees";
 import styles from "./parlons.module.css";
 
@@ -146,13 +147,26 @@ export function Parlons() {
 
         <ul className={styles.direct} aria-label="Nous joindre directement">
           <li>
-            <a href={COORDONNEES.telephone.lien}>{COORDONNEES.telephone.affiche}</a>
+            <a href={COORDONNEES.telephone.lien} className={styles.contact}>
+              <span className={styles.icone}>
+                <IconeTelephone />
+              </span>
+              {COORDONNEES.telephone.affiche}
+            </a>
           </li>
           <li>
-            <a href={`mailto:${COORDONNEES.courriel}`}>{COORDONNEES.courriel}</a>
+            <a href={`mailto:${COORDONNEES.courriel}`} className={styles.contact}>
+              <span className={styles.icone}>
+                <IconeCourriel />
+              </span>
+              {COORDONNEES.courriel}
+            </a>
           </li>
           <li>
-            <a href={COORDONNEES.whatsapp} target="_blank" rel="noopener noreferrer">
+            <a href={COORDONNEES.whatsapp} target="_blank" rel="noopener noreferrer" className={styles.contact}>
+              <span className={`${styles.icone} ${styles.iconeMarque}`}>
+                <IconeWhatsApp />
+              </span>
               WhatsApp
             </a>
           </li>
