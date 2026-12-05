@@ -1,0 +1,713 @@
+/*
+ * Demande de prestation (voir formulaire.tsx). Fond blanc, même langage que l'accueil : la phrase
+ * à compléter à gauche, en grand, qui reste visible pendant la saisie ; le formulaire à droite, en
+ * trois temps numérotés (c'est une suite réelle). Le bleu ne marque que ce qui est choisi ou actif.
+ */
+
+.grille {
+  display: grid;
+  gap: 3rem;
+}
+
+@media (min-width: 1024px) {
+  .grille {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 5rem;
+    align-items: start;
+  }
+}
+
+/* ---------- La phrase ---------- */
+
+.colonneRecit {
+  display: grid;
+  gap: 1.5rem;
+  align-content: start;
+}
+
+/* Sur téléphone et tablette, les contacts directs passent sous le formulaire. */
+@media (max-width: 1023.98px) {
+  .colonneRecit {
+    display: contents;
+  }
+
+  .formulaire {
+    order: 1;
+  }
+
+  .direct,
+  .contacts {
+    order: 2;
+  }
+
+  .direct {
+    margin-top: 1rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-filet);
+  }
+
+  .contacts {
+    margin-top: -1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .colonneRecit {
+    position: sticky;
+    top: 2rem;
+  }
+}
+
+.recitCadre {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-filet);
+}
+
+.recit {
+  font-size: clamp(1.375rem, 2.1vw, 2rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  text-wrap: pretty;
+}
+
+.recitPlein {
+  color: var(--color-kaia-bleu);
+  animation: f-mot 420ms var(--ease-kaia) both;
+}
+
+.recitVide {
+  display: inline-block;
+  min-width: 2.5em;
+  color: var(--color-filet);
+  border-bottom: 2px dashed currentColor;
+  line-height: 1;
+}
+
+@keyframes f-mot {
+  from {
+    opacity: 0.2;
+  }
+}
+
+.direct {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+  color: var(--color-gris);
+}
+
+.contacts {
+  display: grid;
+  gap: 0.625rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: max-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  transition: color 200ms ease;
+}
+
+.icone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--color-filet);
+  border-radius: 50%;
+  color: var(--color-kaia-bleu);
+  transition:
+    background-color 240ms ease,
+    border-color 240ms ease,
+    color 240ms ease,
+    transform 320ms var(--ease-kaia);
+}
+
+.icone svg,
+.icone img {
+  width: 1.0625rem;
+  height: 1.0625rem;
+}
+
+.contact:hover .icone {
+  border-color: var(--color-kaia-bleu);
+  transform: translateY(-2px);
+}
+
+/* ---------- Le formulaire ---------- */
+
+.formulaire {
+  display: grid;
+  gap: 3rem;
+}
+
+.note {
+  font-size: 0.875rem;
+  color: var(--color-gris);
+}
+
+.groupe {
+  display: grid;
+  gap: 1.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legende {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  width: 100%;
+  margin-bottom: 1.75rem;
+  padding: 0 0 1rem;
+  border-bottom: 1px solid var(--color-filet);
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.numero {
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-kaia-vert);
+}
+
+.champ {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.duo {
+  display: grid;
+  gap: 1.75rem;
+}
+
+@media (min-width: 640px) {
+  .duo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+.etiquette {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.facultatif {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-gris);
+}
+
+.aide {
+  margin-top: -0.25rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--color-gris);
+}
+
+/* Champs de saisie */
+.saisie {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-filet);
+  border-radius: 0.875rem;
+  background: #fff;
+  color: var(--color-encre);
+  font: inherit;
+  font-size: 1rem;
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.saisie:hover {
+  border-color: #c6cdd8;
+}
+
+.saisie:focus {
+  outline: none;
+  border-color: var(--color-kaia-bleu);
+  box-shadow: 0 0 0 3px rgb(15 51 165 / 0.14);
+}
+
+.saisie[aria-invalid="true"] {
+  border-color: #b42318;
+}
+
+.saisie[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px rgb(180 35 24 / 0.14);
+}
+
+.zone {
+  min-height: 9rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.menuCadre,
+.suffixeCadre {
+  position: relative;
+}
+
+.menuCadre .saisie {
+  padding-right: 2.75rem;
+  appearance: none;
+  cursor: pointer;
+}
+
+.menuCadre .saisie:invalid,
+.menuCadre .saisie:has(option[value=""]:checked) {
+  color: var(--color-gris);
+}
+
+.chevron {
+  position: absolute;
+  top: 50%;
+  right: 1rem;
+  translate: 0 -50%;
+  color: var(--color-gris);
+  pointer-events: none;
+}
+
+.suffixeCadre .saisie {
+  padding-right: 4rem;
+}
+
+.suffixe {
+  position: absolute;
+  top: 50%;
+  right: 1rem;
+  translate: 0 -50%;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-gris);
+  pointer-events: none;
+}
+
+.compte {
+  justify-self: end;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-gris);
+}
+
+.compte[data-trop] {
+  color: #b42318;
+}
+
+/* Choix en pilules (boutons radio natifs, masqués mais focalisables) */
+.pilules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pilule {
+  position: relative;
+  cursor: pointer;
+}
+
+.pilule input,
+.accord input,
+.depot input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pilule span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.125rem;
+  border: 1px solid var(--color-filet);
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+
+.pilule:hover span {
+  border-color: #c6cdd8;
+}
+
+.pilule input:checked + span {
+  border-color: var(--color-kaia-bleu);
+  background: var(--color-kaia-bleu);
+  color: #fff;
+}
+
+.pilule input:focus-visible + span {
+  outline: 2px solid var(--color-kaia-bleu);
+  outline-offset: 2px;
+}
+
+fieldset[aria-invalid="true"] .pilule span {
+  border-color: #e7a59f;
+}
+
+/* Dépôt de documents */
+.depot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px dashed #c6cdd8;
+  border-radius: 1rem;
+  background: var(--color-papier);
+  cursor: pointer;
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.depot:hover,
+.depot[data-survol] {
+  border-color: var(--color-kaia-bleu);
+  background: rgb(15 51 165 / 0.04);
+}
+
+.depot:has(input:focus-visible) {
+  outline: 2px solid var(--color-kaia-bleu);
+  outline-offset: 2px;
+}
+
+.depot[data-invalide] {
+  border-color: #b42318;
+}
+
+.depotIcone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-kaia-bleu);
+}
+
+.depotTexte {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9375rem;
+}
+
+.depotTexte strong {
+  font-weight: 600;
+}
+
+.depotTexte span {
+  font-size: 0.8125rem;
+  color: var(--color-gris);
+}
+
+.pieces {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.piece {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem 0.625rem 1rem;
+  border: 1px solid var(--color-filet);
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.pieceNom {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.pieceTaille {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-gris);
+}
+
+.retirer {
+  flex: none;
+  padding: 0.375rem 0.625rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-kaia-bleu);
+  cursor: pointer;
+}
+
+.retirer:hover {
+  background: rgb(15 51 165 / 0.07);
+}
+
+/* Accord */
+.accord {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.accord input {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.case {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-top: 0.0625rem;
+  border: 1.5px solid #c6cdd8;
+  border-radius: 0.375rem;
+  color: transparent;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.accord input:checked + .case {
+  border-color: var(--color-kaia-bleu);
+  background: var(--color-kaia-bleu);
+  color: #fff;
+}
+
+.accord input:focus-visible + .case {
+  outline: 2px solid var(--color-kaia-bleu);
+  outline-offset: 2px;
+}
+
+.accord[data-invalide] .case {
+  border-color: #b42318;
+}
+
+.lienTexte {
+  position: relative;
+  z-index: 1;
+  font-weight: 600;
+  color: var(--color-kaia-bleu);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+.erreur {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #b42318;
+}
+
+.piege {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* ---------- Envoi ---------- */
+
+.alerte {
+  display: grid;
+  gap: 0.625rem;
+  padding: 1.125rem 1.25rem;
+  border-left: 3px solid #b42318;
+  border-radius: 0.5rem;
+  background: #fef3f2;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: #7a271a;
+}
+
+.alerte:focus {
+  outline: none;
+}
+
+.alerte .lienTexte {
+  width: max-content;
+}
+
+.envoi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.25rem;
+  height: 4rem;
+  padding: 0.375rem 0.375rem 0.375rem 2rem;
+  border-radius: 999px;
+  background: var(--color-kaia-bleu);
+  color: #fff;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 200ms ease,
+    transform 160ms ease;
+}
+
+.action:hover {
+  background: var(--color-kaia-bleu-nuit);
+}
+
+.action:active {
+  transform: scale(0.98);
+}
+
+.action[aria-disabled] {
+  cursor: progress;
+}
+
+.pastille {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-kaia-bleu);
+  transition: transform 320ms var(--ease-kaia);
+}
+
+.action:hover .pastille:not([data-attente]) {
+  transform: rotate(45deg);
+}
+
+.roue {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid rgb(15 51 165 / 0.2);
+  border-top-color: var(--color-kaia-bleu);
+  border-radius: 50%;
+  animation: f-tourne 800ms linear infinite;
+}
+
+@keyframes f-tourne {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.statut {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #b42318;
+}
+
+/* ---------- Confirmation ---------- */
+
+.confirmation {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  padding: 2.5rem;
+  border-radius: 1.5rem;
+  background: var(--color-papier);
+  animation: f-confirme 700ms var(--ease-kaia) both;
+}
+
+@keyframes f-confirme {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+.coche {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--color-kaia-vert);
+  color: #fff;
+}
+
+.confirmationTitre {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.confirmationTitre:focus {
+  outline: none;
+}
+
+.confirmationTexte {
+  max-width: 40ch;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-gris);
+}
+
+.retour {
+  margin-top: 0.5rem;
+  font-weight: 600;
+  color: var(--color-kaia-bleu);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recitPlein,
+  .confirmation {
+    animation: none;
+  }
+
+  .roue {
+    animation-duration: 2.4s;
+  }
+
+  .icone,
+  .pastille,
+  .action {
+    transition-duration: 1ms;
+  }
+}

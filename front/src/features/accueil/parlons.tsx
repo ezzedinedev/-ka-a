@@ -3,36 +3,11 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { IconeCourriel, IconeTelephone, IconeWhatsApp } from "@/components/icones/icones";
+import { CLE_PROFIL, PAYS, PRESTATIONS, PROFILS, type Option } from "@/features/demande/options";
 import { COORDONNEES } from "./coordonnees";
 import styles from "./parlons.module.css";
 
-/* Les trois blancs de la phrase. Les profils sont ceux du cahier des charges (§1.1), les
-   prestations les huit du catalogue (§4), les pays ceux où KAÏA est présente. */
-const PROFILS = [
-  { id: "particulier", texte: "un particulier" },
-  { id: "entreprise", texte: "une entreprise" },
-  { id: "institution", texte: "une institution" },
-] as const;
-
-const PRESTATIONS = [
-  { id: "architecture", texte: "architecture" },
-  { id: "etude-genie-civil", texte: "génie civil" },
-  { id: "management-projets-construction", texte: "gestion de projets" },
-  { id: "urbanisme-amenagement-territorial", texte: "urbanisme" },
-  { id: "gestion-patrimoine", texte: "gestion de patrimoine" },
-  { id: "recherche-innovation-developpement", texte: "recherche et innovation" },
-  { id: "solutions-digitales", texte: "solutions digitales" },
-  { id: "formation-expertise-conseil", texte: "formation et conseil" },
-] as const;
-
-const PAYS = [
-  { id: "ci", texte: "en Côte d’Ivoire" },
-  { id: "bf", texte: "au Burkina Faso" },
-  { id: "autre", texte: "dans un autre pays" },
-] as const;
-
-type Option = { readonly id: string; readonly texte: string };
-const CLE_PROFIL = "kaia:profil"; // la même que le sélecteur « Vous êtes » du premier écran
+/* Les trois blancs de la phrase : listes partagées avec le formulaire de demande. */
 
 function Chevron() {
   return (
