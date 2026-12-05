@@ -4,7 +4,8 @@
  * transmettre : toute règle qui compte est vérifiée par l'API.
  *
  * Tant que NEXT_PUBLIC_API_URL n'est pas défini, l'envoi répond « non-branche » et le formulaire
- * propose de joindre KAÏA directement : rien n'est perdu en silence.
+ * propose de joindre KAÏA directement : rien n'est perdu en silence. « / » veut dire « ce site-ci » :
+ * en développement, le serveur Next relaie alors /api/v1 vers l'API locale (next.config.ts).
  */
 
 export type ResultatEnvoi =
@@ -12,7 +13,9 @@ export type ResultatEnvoi =
   | { ok: false; raison: "non-branche" | "reseau" | "serveur" | "trop" }
   | { ok: false; raison: "validation"; erreurs: Record<string, string[]> };
 
-const API = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
+const BRUT = process.env.NEXT_PUBLIC_API_URL?.trim();
+/** Adresse de l'API sans « / » final ; "" pour ce site-ci ; undefined si l'envoi n'est pas branché. */
+const API = BRUT ? BRUT.replace(/\/+$/, "") : undefined;
 
 /** Demande de prestation (page « Parlons de votre projet »). */
 export function envoyerDemande(donnees: FormData) {
@@ -25,7 +28,7 @@ export function envoyerMessage(donnees: FormData) {
 }
 
 async function envoyer(ressource: "demandes" | "messages", donnees: FormData): Promise<ResultatEnvoi> {
-  if (!API) return { ok: false, raison: "non-branche" };
+  if (API === undefined) return { ok: false, raison: "non-branche" };
   try {
     const reponse = await fetch(`${API}/api/v1/${ressource}`, {
       method: "POST",
