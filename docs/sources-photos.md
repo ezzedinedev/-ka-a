@@ -9,7 +9,7 @@ Premier écran : trois vues sur quatre viennent de KAÏA ; la quatrième reste u
 | equipe-chantier.jpg | L'équipe KAÏA sur un chantier (haut d'une publication, sans son texte) | KAÏA, reçu le 2026-12-05 |
 | suivi-releves.jpg | Mains annotant des relevés | https://www.pexels.com/photo/architect-working-with-blueprints-8837623/ |
 
-Les rendus de l'aérogare de Fada N'Gourma (front/public/projets/aerogare-fada-ngourma) sont réservés à la fiche du projet et à sa future vue 3D ; droits de diffusion à confirmer avec la SAFA et Ateliers 3 Architectes.
+Les huit rendus de l'aérogare de Fada N'Gourma (front/public/projets/aerogare-fada-ngourma) sont montrés dans la salle 3D « Nos projets » de l'accueil (features/accueil/rotonde.ts) et serviront à la fiche du projet ; ils viennent des planches APS (version 5 du 24/08/2026). Droits de diffusion à confirmer avec la SAFA et Ateliers 3 Architectes avant la mise en ligne ; fichiers HD à demander.
 
 Photos reçues de KAÏA le 2026-12-05, telles quelles : docs/photos-recues-2026-12-05. Passées par WhatsApp (1280 à 1600 px, compressées) : demander les fichiers d'origine, surtout les rendus. Projet de chaque rendu (nom, ville, état) à confirmer avant de les montrer comme réalisations. Les photos ATSAM (événement d'une autre organisation) ne sont pas publiées sans l'accord de KAÏA et d'ATSAM.
 

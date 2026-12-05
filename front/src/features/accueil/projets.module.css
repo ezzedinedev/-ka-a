@@ -1,0 +1,434 @@
+/*
+ * « Nos projets » : la rotonde (voir projets.tsx et rotonde.ts).
+ * Grand écran : la salle occupe toute la section ; titre en haut à gauche, fiche en bas à gauche,
+ * commandes en bas à droite, posés sur la scène.
+ * Téléphone et tablette : titre, salle, commandes et fiche les uns sous les autres.
+ */
+
+.section {
+  --r: 1.75rem;
+  --bord: 1.25rem;
+  position: relative;
+  padding: 5rem 0 3.5rem;
+  background: var(--color-papier);
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .section {
+    --bord: 2rem;
+  }
+}
+
+/* ---------- Titre ---------- */
+
+.entete {
+  position: relative;
+  z-index: 2;
+  padding: 0 var(--bord);
+  pointer-events: none;
+}
+
+.titre {
+  font-size: clamp(2rem, 3vw, 3rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--color-marine);
+}
+
+.chapeau {
+  max-width: 36ch;
+  margin-top: 0.875rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-gris);
+}
+
+/* ---------- La salle ---------- */
+
+.salle {
+  position: relative;
+  height: clamp(15rem, 42svh, 26rem);
+  margin-top: 1rem;
+}
+
+.toile {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+  opacity: 0;
+  transition: opacity 900ms var(--ease-kaia);
+}
+
+.toile[data-glisse] {
+  cursor: grabbing;
+}
+
+.section[data-pret] .toile {
+  opacity: 1;
+}
+
+.indice {
+  display: flex;
+  flex-basis: 100%;
+  order: 3;
+  align-items: center;
+  gap: 0.625rem;
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  color: var(--color-gris);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.section[data-pret] .indice {
+  opacity: 1;
+  transition-delay: 2400ms;
+}
+
+.section[data-pret] .indice[data-cache] {
+  opacity: 0;
+  transition-delay: 0ms;
+}
+
+.indiceTrait {
+  position: relative;
+  width: 2.5rem;
+  height: 1px;
+  overflow: hidden;
+  background: var(--color-filet);
+}
+
+.indiceTrait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-kaia-bleu);
+  animation: p-balaye 2.4s var(--ease-kaia) infinite;
+}
+
+@keyframes p-balaye {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 100% 0;
+  }
+}
+
+/* ---------- Commandes ---------- */
+
+.commandes {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+  margin-top: 1rem;
+  padding: 0 var(--bord);
+}
+
+.compteur {
+  margin-right: auto;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-gris);
+}
+
+.compteurActif {
+  color: var(--color-marine);
+}
+
+.bouton {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border: 1px solid var(--color-filet);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-marine);
+  cursor: pointer;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    transform 160ms ease;
+}
+
+.bouton:hover {
+  border-color: var(--color-kaia-bleu);
+  background: var(--color-kaia-bleu);
+  color: #fff;
+}
+
+.bouton:active {
+  transform: scale(0.95);
+}
+
+/* ---------- Fiche du projet ---------- */
+
+.carte {
+  position: relative;
+  z-index: 2;
+  margin: 1.25rem var(--bord) 0;
+  padding: 1.5rem 1.5rem 1.25rem;
+  border: 1px solid var(--color-filet);
+  border-radius: var(--r);
+  background: #fff;
+  box-shadow: 0 30px 60px -36px rgb(11 26 74 / 0.4);
+}
+
+.vueNom {
+  min-width: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-marine);
+}
+
+.vueTexte {
+  display: inline-block;
+  animation: p-fondu 600ms var(--ease-kaia) both;
+}
+
+@keyframes p-fondu {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+.mention {
+  display: inline-block;
+  padding: 0.3125rem 0.6875rem;
+  border-radius: 999px;
+  background: rgb(15 51 165 / 0.07);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-kaia-bleu);
+}
+
+.carteTitre {
+  margin-top: 0.875rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--color-marine);
+}
+
+.carteTexte {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--color-gris);
+}
+
+.fiche2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.875rem 1.25rem;
+  margin-top: 1.125rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-filet);
+}
+
+.fiche2 dt {
+  font-size: 0.75rem;
+  color: var(--color-gris);
+}
+
+.fiche2 dd {
+  margin-top: 0.125rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--color-encre);
+}
+
+.carteBas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.875rem;
+  height: 3rem;
+  padding: 0.3125rem 0.3125rem 0.3125rem 1.25rem;
+  border-radius: 999px;
+  background: var(--color-kaia-bleu);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 200ms ease,
+    transform 160ms ease;
+}
+
+.action:hover {
+  background: var(--color-kaia-bleu-nuit);
+}
+
+.action:active {
+  transform: scale(0.98);
+}
+
+.pastille {
+  display: grid;
+  place-items: center;
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-kaia-bleu);
+  transition: transform 320ms var(--ease-kaia);
+}
+
+.action:hover .pastille {
+  transform: rotate(45deg);
+}
+
+/* ====================================================================== */
+/* Grand écran : tout se pose sur la salle                                 */
+/* ====================================================================== */
+
+@media (min-width: 1024px) {
+  .section:not(.repli) {
+    --bord: 3rem;
+    height: 100svh;
+    min-height: 44rem;
+    padding: 0;
+  }
+
+  .section:not(.repli) .entete {
+    position: absolute;
+    top: 6.25rem;
+    left: 0;
+  }
+
+  .section:not(.repli) .salle {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    margin: 0;
+  }
+
+  .indice {
+    flex-basis: auto;
+    order: 0;
+    margin: 0 1.25rem 0 0;
+  }
+
+  .commandes {
+    position: absolute;
+    right: var(--bord);
+    bottom: 3rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  .compteur {
+    margin-right: 0.875rem;
+  }
+
+  .section:not(.repli) .carte {
+    position: absolute;
+    left: var(--bord);
+    bottom: 3rem;
+    width: min(26rem, 32vw);
+    margin: 0;
+  }
+}
+
+/* ====================================================================== */
+/* Repli sans WebGL : la fiche, puis la bande des vues                     */
+/* ====================================================================== */
+
+.repliFiche .carte {
+  max-width: 34rem;
+}
+
+.bande {
+  display: flex;
+  gap: 0.875rem;
+  margin-top: 2rem;
+  padding: 0 var(--bord) 0.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--bord);
+  scrollbar-width: none;
+}
+
+.fiche {
+  flex: 0 0 min(84vw, 34rem);
+  scroll-snap-align: start;
+}
+
+.ficheImage {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--r);
+  background: var(--color-filet);
+}
+
+.ficheMention {
+  --verre-teinte: rgb(11 26 74 / 0.4);
+  position: absolute;
+  left: 0.875rem;
+  bottom: 0.875rem;
+  padding: 0.3125rem 0.6875rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: #fff;
+}
+
+.ficheNumero {
+  margin-top: 1rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-kaia-bleu);
+}
+
+.ficheTitre {
+  margin-top: 0.375rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--color-marine);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vueTexte {
+    animation-name: p-fondu-doux;
+    animation-duration: 300ms;
+  }
+
+  @keyframes p-fondu-doux {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .indiceTrait::after {
+    animation: none;
+  }
+
+  .toile {
+    transition-duration: 300ms;
+  }
+}
