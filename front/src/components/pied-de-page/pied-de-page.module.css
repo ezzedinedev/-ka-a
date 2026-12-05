@@ -1,0 +1,307 @@
+/*
+ * Pied de page : la fin de chaque page, sur le bleu de KAÏA.
+ * La phrase de l'agence, très grande, se construit mot par mot sur une ligne de sol pendant que
+ * le pied de page entre à l'écran (défilement natif, sans script). Dessous : les contacts en grand,
+ * le plan du site et les huit expertises, puis la ligne légale.
+ */
+
+.pied {
+  --bord: 1.25rem;
+  --pale: rgb(255 255 255 / 0.62);
+  --trait: rgb(255 255 255 / 0.22);
+  padding: 2rem var(--bord) 1.5rem;
+  background: var(--color-kaia-bleu);
+  color: #fff;
+  overflow: clip;
+}
+
+@media (min-width: 768px) {
+  .pied {
+    --bord: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .pied {
+    --bord: 3rem;
+    padding-top: 3rem;
+  }
+}
+
+.pied :focus-visible {
+  outline-color: #fff;
+}
+
+/* ---------- Logo et retour en haut ---------- */
+
+.tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.marque {
+  display: inline-block;
+  padding: 0.625rem 0.875rem;
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.logo {
+  display: block;
+  width: auto;
+  height: 3.25rem;
+}
+
+@media (min-width: 1024px) {
+  .logo {
+    height: 4rem;
+  }
+}
+
+.haut {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.875rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.hautTexte {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .hautTexte {
+    display: inline;
+  }
+}
+
+.rond {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: 50%;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    transform 320ms var(--ease-kaia);
+}
+
+.haut:hover .rond {
+  background: #fff;
+  color: var(--color-kaia-bleu);
+  transform: translateY(-3px);
+}
+
+.versHaut {
+  transform: rotate(-45deg);
+}
+
+/* ---------- La phrase, construite mot par mot ---------- */
+
+.slogan {
+  margin-top: 4rem;
+  font-size: clamp(2.75rem, 7.4vw, 8rem);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+  view-timeline-name: --slogan;
+}
+
+@media (min-width: 1024px) {
+  .slogan {
+    margin-top: 6rem;
+  }
+}
+
+/* Chaque mot sort de sous sa ligne, comme une assise qu'on pose. */
+.mot {
+  display: inline-block;
+  overflow: clip;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+  vertical-align: bottom;
+}
+
+.mot > span {
+  display: inline-block;
+}
+
+.sol {
+  height: 1px;
+  margin-top: 2rem;
+  background: rgb(255 255 255 / 0.5);
+  transform-origin: left;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mot > span {
+      animation: f-pose linear both;
+      animation-timeline: --slogan;
+      animation-range: cover calc(4% + var(--i) * 4%) cover calc(24% + var(--i) * 4%);
+    }
+
+    .sol {
+      animation: f-trace linear both;
+      animation-timeline: --slogan;
+      animation-range: cover 8% cover 52%;
+    }
+
+    @keyframes f-pose {
+      from {
+        transform: translateY(105%);
+      }
+    }
+
+    @keyframes f-trace {
+      from {
+        transform: scaleX(0);
+      }
+    }
+  }
+}
+
+/* ---------- Contacts, plan du site, expertises ---------- */
+
+.grille {
+  display: grid;
+  gap: 3rem 2rem;
+  margin-top: 3rem;
+}
+
+@media (min-width: 640px) {
+  .grille {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .joindre {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .grille {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 2.5fr) minmax(0, 4.5fr);
+    gap: 2.5rem;
+    margin-top: 3.5rem;
+  }
+
+  .joindre {
+    grid-column: auto;
+  }
+}
+
+.intitule {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--pale);
+}
+
+.contacts {
+  display: grid;
+  gap: 0.375rem;
+  margin-top: 1rem;
+}
+
+.contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: clamp(1.25rem, 2.1vw, 1.875rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+  transition: background-size 320ms var(--ease-kaia);
+}
+
+.contact svg {
+  flex: none;
+  opacity: 0;
+  transform: translate(-0.25rem, 0.25rem);
+  transition:
+    opacity 200ms ease,
+    transform 320ms var(--ease-kaia);
+}
+
+.contact:hover {
+  background-size: 100% 2px;
+}
+
+.contact:hover svg {
+  opacity: 1;
+  transform: none;
+}
+
+.pays {
+  margin-top: 1.25rem;
+  font-size: 0.9375rem;
+  color: var(--pale);
+}
+
+.liens {
+  display: grid;
+  gap: 0.625rem;
+  margin-top: 1rem;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+@media (min-width: 640px) {
+  .deux {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+  }
+}
+
+.lien {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 320ms var(--ease-kaia);
+}
+
+.lien:hover {
+  background-size: 100% 1px;
+}
+
+/* ---------- Ligne légale ---------- */
+
+.bas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  margin-top: 4rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--trait);
+  font-size: 0.8125rem;
+  color: var(--pale);
+}
+
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.bas .lien:hover {
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rond,
+  .contact,
+  .contact svg,
+  .lien {
+    transition-duration: 1ms;
+  }
+
+  .haut:hover .rond {
+    transform: none;
+  }
+}
