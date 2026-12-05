@@ -32,7 +32,8 @@ export function SiteNav({ current }: { current: string }) {
   const listRef = useRef<HTMLUListElement>(null);
   const dropRef = useRef<HTMLLIElement>(null);
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
-  const activeIndex = Math.max(0, LIENS.findIndex((l) => l.href === current));
+  // -1 quand la page en cours n'est pas un onglet (contact, espace client…) : la goutte s'efface.
+  const activeIndex = LIENS.findIndex((l) => l.href === current);
   const [under, setUnder] = useState(activeIndex);
   const [open, setOpen] = useState(false);
   const sheetId = useId();
@@ -41,16 +42,25 @@ export function SiteNav({ current }: { current: string }) {
   const place = useCallback((index: number, animate: boolean) => {
     const list = listRef.current;
     const drop = dropRef.current;
-    const link = linkRefs.current[index];
-    if (!list || !drop || !link) return;
+    const link = index >= 0 ? linkRefs.current[index] : null;
+    if (!list || !drop || (index >= 0 && !link)) return;
+    if (!link) {
+      setUnder(-1);
+      gsap.killTweensOf(drop);
+      gsap.to(drop, { opacity: 0, duration: animate ? 0.2 : 0 });
+      return;
+    }
     const box = list.getBoundingClientRect();
     const r = link.getBoundingClientRect();
     const left = r.left - box.left;
     const width = r.width;
     setUnder(index);
     gsap.killTweensOf(drop);
-    if (!animate || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const cachee = Number(gsap.getProperty(drop, "opacity")) < 0.5;
+    if (!animate || cachee || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // Une goutte effacée réapparaît sur place, sans voyager depuis son ancienne position.
       gsap.set(drop, { x: left, width, scaleY: 1 });
+      gsap.to(drop, { opacity: 1, duration: cachee && animate ? 0.2 : 0 });
       return;
     }
     const fromLeft = Number(gsap.getProperty(drop, "x"));
@@ -121,7 +131,12 @@ export function SiteNav({ current }: { current: string }) {
         <Link href={ESPACE_CLIENT.href} className={styles.discret}>
           {ESPACE_CLIENT.label}
         </Link>
-        <Link href={CONTACT.href} className={styles.action} aria-label={CONTACT.label}>
+        <Link
+          href={CONTACT.href}
+          className={styles.action}
+          aria-label={CONTACT.label}
+          aria-current={current === CONTACT.href ? "page" : undefined}
+        >
           <span className={styles.actionTexte}>{CONTACT.label}</span>
           <span className={styles.pastille}>
             <Fleche />
