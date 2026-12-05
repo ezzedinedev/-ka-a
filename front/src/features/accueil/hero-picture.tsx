@@ -1,5 +1,5 @@
 import Image from "next/image";
-import villa from "../../../public/images/accueil/villa-tropicale.jpg";
+import villas from "../../../public/images/accueil/rendu-villas-jumelees.jpg";
 
 /**
  * Image du premier écran. Le splash affiche exactement la même (mêmes sizes, même cadrage)
@@ -8,14 +8,14 @@ import villa from "../../../public/images/accueil/villa-tropicale.jpg";
 export function HeroPicture({ preload = false, className = "" }: { preload?: boolean; className?: string }) {
   return (
     <Image
-      src={villa}
-      alt="Villa contemporaine aux volumes blancs, grandes baies vitrées, posée sur une pelouse au milieu des palmiers."
+      src={villas}
+      alt="Image de synthèse : deux villas contemporaines jumelées, façades ocre et beige, brise-soleil ajourés et balcon vitré."
       fill
       sizes="100vw"
       preload={preload}
       loading="eager"
       placeholder={preload ? "blur" : "empty"}
-      className={`object-cover object-[55%_60%] ${className}`}
+      className={`object-cover object-[70%_55%] ${className}`}
     />
   );
 }

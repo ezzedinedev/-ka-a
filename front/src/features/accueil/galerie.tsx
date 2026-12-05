@@ -2,31 +2,33 @@
 
 import Image, { type StaticImageData } from "next/image";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import villa from "../../../public/images/accueil/villa-tropicale.jpg";
-import esquisse from "../../../public/images/accueil/esquisse.jpg";
-import structure from "../../../public/images/accueil/structure-beton.jpg";
+import villas from "../../../public/images/accueil/rendu-villas-jumelees.jpg";
+import atrium from "../../../public/images/accueil/rendu-atrium.jpg";
+import equipe from "../../../public/images/accueil/equipe-chantier.jpg";
 import releves from "../../../public/images/accueil/suivi-releves.jpg";
 import styles from "./galerie.module.css";
 
-type Vue = { label: string; src: StaticImageData; alt: string; position: string };
+/** synthese : image de synthèse d'un projet, signalée comme telle dans la carte. */
+type Vue = { label: string; src: StaticImageData; alt: string; position: string; synthese?: boolean };
 
 /**
- * Les quatre métiers de KAÏA, un par vue (photos d'illustration, sources dans docs/sources-photos.md).
- * La première est celle du splash.
+ * Les quatre métiers de KAÏA, un par vue (sources dans docs/sources-photos.md).
+ * La première est celle du splash. Rendus et photo d'équipe : fournis par KAÏA.
  */
 export const VUES: readonly Vue[] = [
-  { label: "Développement immobilier", src: villa, alt: "", position: "" },
+  { label: "Développement immobilier", src: villas, alt: "", position: "", synthese: true },
   {
     label: "Conception architecturale",
-    src: esquisse,
-    alt: "Mains esquissant au crayon la perspective d’une maison sur une table à dessin.",
-    position: "object-[50%_40%]",
+    src: atrium,
+    alt: "Atrium circulaire sur plusieurs niveaux, coursives plantées et colonne d’eau sous une verrière.",
+    position: "object-[62%_50%]",
+    synthese: true,
   },
   {
     label: "Réalisation",
-    src: structure,
-    alt: "Grue à tour au-dessus d’une structure en béton en cours de construction.",
-    position: "object-[50%_45%]",
+    src: equipe,
+    alt: "L’équipe KAÏA en casques et gilets sur un chantier en cours.",
+    position: "object-[53%_30%]",
   },
   {
     label: "Suivi de chantier",
@@ -100,6 +102,7 @@ export function GalerieLegende() {
   return (
     <span key={index} className={styles.legende} aria-live="polite">
       <span className={styles.metier}>{VUES[index].label}</span>
+      {VUES[index].synthese && <span className={styles.mention}>Image de synthèse</span>}
     </span>
   );
 }
