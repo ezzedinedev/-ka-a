@@ -27,6 +27,9 @@ export const viewport: Viewport = {
  */
 const GLASS_SCRIPT = `try{if(navigator.userAgentData&&!matchMedia("(prefers-reduced-transparency: reduce)").matches)document.documentElement.setAttribute("data-verre","refraction")}catch(e){}`;
 
+/** Secours des apparitions : si le révélateur ne s'est pas monté en trois secondes, tout s'affiche. */
+const REVELE_SCRIPT = `setTimeout(function(){var r=document.documentElement;if(!r.hasAttribute("data-revele-pret"))r.setAttribute("data-revele-secours","")},3000)`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // suppressHydrationWarning : les scripts en ligne posent data-verre et data-splash sur <html> avant l'hydratation.
@@ -36,7 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: GLASS_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: GLASS_SCRIPT + ";" + REVELE_SCRIPT }} />
       </head>
       <body className="bg-white">
         <GlassFilter />

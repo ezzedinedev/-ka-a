@@ -126,13 +126,35 @@
   flex-direction: column;
   justify-content: center;
   padding-block: 1rem;
-  animation: x-entre 900ms var(--ease-kaia) both;
 }
 
-@keyframes x-entre {
+/* Entrée du premier écran : le fil, le rang, puis le titre mot à mot (Mots), le texte et les boutons. */
+@media (prefers-reduced-motion: no-preference) {
+  .ariane,
+  .rang,
+  .chapeau,
+  .actions {
+    animation: x-net 900ms var(--ease-kaia) both;
+  }
+
+  .rang {
+    animation-delay: 80ms;
+  }
+
+  .chapeau {
+    animation-delay: 520ms;
+  }
+
+  .actions {
+    animation-delay: 640ms;
+  }
+}
+
+@keyframes x-net {
   from {
     opacity: 0;
-    transform: translateY(1rem);
+    translate: 0 0.75rem;
+    filter: blur(6px);
   }
 }
 
@@ -195,7 +217,6 @@
 
 .visuel {
   aspect-ratio: 4 / 3;
-  animation: x-cadre 1100ms var(--ease-kaia) 120ms both;
 }
 
 @media (min-width: 1024px) {
@@ -205,10 +226,38 @@
   }
 }
 
+/* L'image se découvre de bas en haut en se resserrant, puis ses deux repères se posent. */
+@media (prefers-reduced-motion: no-preference) {
+  .visuel {
+    animation: x-cadre 1400ms var(--ease-kaia) 200ms both;
+  }
+
+  .visuel .photo {
+    animation: x-photo 2000ms var(--ease-kaia) 200ms both;
+  }
+
+  .repere,
+  .visuel .rond {
+    animation: x-pose 600ms var(--ease-kaia) 1100ms both;
+  }
+}
+
 @keyframes x-cadre {
   from {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+
+@keyframes x-photo {
+  from {
+    scale: 1.2;
+  }
+}
+
+@keyframes x-pose {
+  from {
     opacity: 0;
-    clip-path: inset(6% 0 0 0 round 1.75rem);
+    scale: 0.85;
   }
 }
 
@@ -275,26 +324,41 @@
   }
 }
 
-.domaines {
-  counter-reset: domaine;
-  border-top: 1px solid var(--color-filet);
+/* Chaque domaine sur sa ligne ; les filets se tirent et les lignes montent en entrant à l'écran. */
+.domaines li {
+  position: relative;
 }
 
-.domaines li {
+.filet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--color-filet);
+}
+
+.domainesHaut {
+  height: 1px;
+}
+
+.domaine {
+  padding: 1.25rem 0;
+}
+
+.domaineTexte {
   display: flex;
   align-items: baseline;
   gap: 1rem;
-  padding: 1.125rem 0;
-  border-bottom: 1px solid var(--color-filet);
-  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-size: clamp(1.25rem, 2.1vw, 1.875rem);
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
   color: var(--color-marine);
 }
 
-/* Un petit carré de plan devant chaque domaine. */
-.domaines li::before {
+/* Un petit carré de plan devant chaque domaine ; il se remplit au survol de la ligne. */
+.domaineTexte::before {
   content: "";
   flex: none;
   width: 0.5rem;
@@ -302,6 +366,20 @@
   border: 1.5px solid var(--color-kaia-bleu);
   border-radius: 2px;
   translate: 0 -0.15em;
+  transition:
+    background-color 220ms ease,
+    rotate 420ms var(--ease-kaia);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .domaine:hover .domaineTexte::before {
+    background: var(--color-kaia-bleu);
+    rotate: 45deg;
+  }
+
+  .domaine:hover .domaineTexte {
+    color: var(--color-kaia-bleu);
+  }
 }
 
 /* ---------- Dans la démarche ---------- */
@@ -318,15 +396,60 @@
 }
 
 .etapes {
+  position: relative;
   display: grid;
   gap: 0.75rem;
   margin-top: 3rem;
+}
+
+.trace {
+  display: none;
 }
 
 @media (min-width: 1024px) {
   .etapes {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 1rem;
+    padding-top: 2.5rem;
+  }
+
+  /* Le tracé : un fil gris sur toute la démarche, doublé de bleu jusqu'à l'étape de la prestation. */
+  .trace {
+    position: absolute;
+    top: 0.75rem;
+    left: 0;
+    right: 0;
+    display: block;
+    height: 2px;
+    border-radius: 2px;
+    background: rgb(11 26 74 / 0.1);
+  }
+
+  .traceFil {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--jusque) * 100%);
+    border-radius: inherit;
+    background: var(--color-kaia-bleu);
+    --d: 300ms;
+  }
+
+  .traceFil::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -0.375rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--color-kaia-vert);
+    translate: 0 -50%;
+    box-shadow: 0 0 0 4px rgb(90 174 62 / 0.18);
+  }
+
+  [data-revele="trait"].traceFil {
+    transition-duration: 1600ms;
   }
 }
 
@@ -347,6 +470,7 @@
 }
 
 .etape[data-ici] {
+  translate: 0 -0.375rem;
   background: var(--color-kaia-bleu);
   color: rgb(255 255 255 / 0.85);
   box-shadow: 0 18px 40px -22px rgb(15 51 165 / 0.7);
@@ -417,7 +541,7 @@
     padding-block: 8rem;
   }
 
-  .preparer > .action {
+  .preparerAction {
     grid-column: 2;
   }
 }
@@ -456,6 +580,19 @@
   padding-bottom: 6rem;
 }
 
+.autres {
+  position: relative;
+}
+
+.filetAutres {
+  position: absolute;
+  top: 0;
+  left: var(--bord);
+  right: var(--bord);
+  height: 1px;
+  background: var(--color-filet);
+}
+
 .autresTete {
   display: flex;
   flex-wrap: wrap;
@@ -463,7 +600,6 @@
   justify-content: space-between;
   gap: 1rem 2rem;
   padding-top: 3rem;
-  border-top: 1px solid var(--color-filet);
 }
 
 .autresListe {
@@ -520,11 +656,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .texte,
-  .visuel {
-    animation: none;
-  }
-
+  .domaineTexte::before,
   .autre,
   .autreImage img,
   .pastille,

@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { CSSProperties } from "react";
 import { Cadre } from "@/components/cadre/cadre";
 import { PiedDePage } from "@/components/pied-de-page/pied-de-page";
+import { Mots } from "@/components/revelation/mots";
+import { Revelation } from "@/components/revelation/revelation";
 import { SiteNav } from "@/components/site-nav/site-nav";
 import { ETAPES } from "@/features/accueil/demarche-data";
 import { EXPERTISES, trouverExpertise } from "@/features/accueil/expertises-data";
@@ -29,7 +32,11 @@ export async function generateMetadata({ params }: PageProps<"/expertises/[slug]
     title: `${e.titre} · KAÏA`,
     description: e.description,
     alternates: { canonical: `/expertises/${e.slug}` },
-    openGraph: { title: `${e.titre} · KAÏA`, description: e.description, images: [{ url: e.image.src }] },
+    openGraph: {
+      title: `${e.titre} · KAÏA`,
+      description: e.description,
+      images: [{ url: e.image.src }],
+    },
   };
 }
 
@@ -70,8 +77,18 @@ export default async function PageExpertise({ params }: PageProps<"/expertises/[
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Accueil", item: "/" },
-        { "@type": "ListItem", position: 2, name: "Nos expertises", item: "/expertises" },
-        { "@type": "ListItem", position: 3, name: e.titre, item: `/expertises/${e.slug}` },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Nos expertises",
+          item: "/expertises",
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: e.titre,
+          item: `/expertises/${e.slug}`,
+        },
       ],
     },
   ];
@@ -98,7 +115,7 @@ export default async function PageExpertise({ params }: PageProps<"/expertises/[
               Prestation {rang + 1} sur {EXPERTISES.length}
             </p>
             <h1 id="expertise-titre" className={styles.titre}>
-              {e.titre}
+              <Mots texte={e.titre} delai={160} />
             </h1>
             <p className={styles.chapeau}>{e.description}</p>
             <div className={styles.actions}>
@@ -139,12 +156,20 @@ export default async function PageExpertise({ params }: PageProps<"/expertises/[
 
         {/* ---------- Ce que couvre la prestation ---------- */}
         <section id="couvre" aria-labelledby="couvre-titre" className={styles.couvre}>
-          <h2 id="couvre-titre" className={styles.sectionTitre}>
+          <h2 id="couvre-titre" className={styles.sectionTitre} data-revele="monte">
             Ce que couvre la prestation
           </h2>
           <ul className={styles.domaines}>
-            {e.domaines.map((d) => (
-              <li key={d}>{d}</li>
+            <li className={styles.domainesHaut} aria-hidden="true">
+              <span className={styles.filet} data-revele="trait" />
+            </li>
+            {e.domaines.map((d, i) => (
+              <li key={d} className={styles.domaine} style={{ "--d": `${i * 70}ms` } as CSSProperties}>
+                <span className={styles.domaineTexte} data-revele="monte">
+                  {d}
+                </span>
+                <span className={styles.filet} data-revele="trait" aria-hidden="true" />
+              </li>
             ))}
           </ul>
         </section>
@@ -152,7 +177,7 @@ export default async function PageExpertise({ params }: PageProps<"/expertises/[
         {/* ---------- Dans la démarche ---------- */}
         {e.etapes && (
           <section aria-labelledby="demarche-titre" className={styles.demarche}>
-            <div className={styles.demarcheTete}>
+            <div className={styles.demarcheTete} data-revele="monte">
               <h2 id="demarche-titre" className={styles.sectionTitre}>
                 Où elle intervient dans votre projet
               </h2>
@@ -160,11 +185,28 @@ export default async function PageExpertise({ params }: PageProps<"/expertises/[
                 Les cinq temps d’un projet avec KAÏA. {e.court} intervient {e.etapes.length > 1 ? "aux étapes signalées" : "à l’étape signalée"}.
               </p>
             </div>
-            <ol className={styles.etapes}>
+            {/* Le tracé file le long des étapes jusqu'à la dernière où la prestation intervient. */}
+            <ol
+              className={styles.etapes}
+              style={
+                {
+                  "--jusque": (Math.max(...e.etapes) + 0.5) / ETAPES.length,
+                } as CSSProperties
+              }
+            >
+              <li className={styles.trace} aria-hidden="true">
+                <span className={styles.traceFil} data-revele="trait" />
+              </li>
               {ETAPES.map((et, i) => {
                 const ici = e.etapes?.includes(i);
                 return (
-                  <li key={et.titre} className={styles.etape} data-ici={ici || undefined}>
+                  <li
+                    key={et.titre}
+                    className={styles.etape}
+                    data-ici={ici || undefined}
+                    data-revele="monte"
+                    style={{ "--d": `${200 + i * 90}ms` } as CSSProperties}
+                  >
                     <span className={styles.etapeNumero}>{String(i + 1).padStart(2, "0")}</span>
                     <h3 className={styles.etapeTitre}>{et.titre}</h3>
                     <p className={styles.etapeTexte}>{et.texte}</p>
@@ -178,15 +220,15 @@ export default async function PageExpertise({ params }: PageProps<"/expertises/[
 
         {/* ---------- Préparer la demande ---------- */}
         <section aria-labelledby="preparer-titre" className={styles.preparer}>
-          <div className={styles.preparerTete}>
+          <div className={styles.preparerTete} data-revele="monte">
             <h2 id="preparer-titre" className={styles.sectionTitre}>
               Pour préparer votre demande
             </h2>
             <p className={styles.sectionChapeau}>Trois points qui nous aident à vous répondre juste. Vous les préciserez dans le formulaire.</p>
           </div>
           <ul className={styles.conseils}>
-            {conseils.map((c) => (
-              <li key={c.amorce} className={styles.conseil}>
+            {conseils.map((c, i) => (
+              <li key={c.amorce} className={styles.conseil} data-revele="monte" style={{ "--d": `${120 + i * 90}ms` } as CSSProperties}>
                 <span className={styles.conseilIcone} aria-hidden="true">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                     <path d="M12 5v14M5 12h14" />
@@ -196,17 +238,20 @@ export default async function PageExpertise({ params }: PageProps<"/expertises/[
               </li>
             ))}
           </ul>
-          <Link href={demande} className={styles.action}>
-            Décrire mon projet
-            <span className={styles.pastille}>
-              <Fleche />
-            </span>
-          </Link>
+          <div className={styles.preparerAction} data-revele="monte">
+            <Link href={demande} className={styles.action}>
+              Décrire mon projet
+              <span className={styles.pastille}>
+                <Fleche />
+              </span>
+            </Link>
+          </div>
         </section>
 
         {/* ---------- Les autres expertises ---------- */}
         <section aria-labelledby="autres-titre" className={styles.autres}>
-          <div className={styles.autresTete}>
+          <span className={styles.filetAutres} data-revele="trait" aria-hidden="true" />
+          <div className={styles.autresTete} data-revele="monte">
             <h2 id="autres-titre" className={styles.sectionTitre}>
               Nos autres expertises
             </h2>
@@ -215,8 +260,8 @@ export default async function PageExpertise({ params }: PageProps<"/expertises/[
             </Link>
           </div>
           <ul className={styles.autresListe}>
-            {autres.map((x) => (
-              <li key={x.slug}>
+            {autres.map((x, i) => (
+              <li key={x.slug} data-revele="monte" style={{ "--d": `${i * 60}ms` } as CSSProperties}>
                 <Link href={`/expertises/${x.slug}`} className={styles.autre}>
                   <span className={styles.autreImage}>
                     <Image src={x.image} alt="" fill sizes="(min-width: 1024px) 14vw, 40vw" style={{ objectPosition: x.position }} />
@@ -229,7 +274,13 @@ export default async function PageExpertise({ params }: PageProps<"/expertises/[
         </section>
       </main>
       <PiedDePage />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <Revelation key={e.slug} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
     </>
   );
 }
