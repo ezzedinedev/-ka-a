@@ -1,0 +1,748 @@
+/*
+ * Fiche d'un projet. Premier écran et bloc de suite repris des fiches expertises, pour que les
+ * deux familles de pages se répondent. Apparitions au défilement : globals.css (data-revele).
+ */
+
+.hero,
+.fiche,
+.visite,
+.votre,
+.suite {
+  --bord: 1.25rem;
+  padding-inline: var(--bord);
+}
+
+@media (min-width: 768px) {
+  .hero,
+  .fiche,
+  .visite,
+  .votre,
+  .suite {
+    --bord: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero,
+  .fiche,
+  .visite,
+  .votre,
+  .suite {
+    --bord: 3rem;
+  }
+}
+
+.sectionTitre {
+  font-size: clamp(1.875rem, 3.2vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.sectionChapeau {
+  max-width: 44ch;
+  margin-top: 0.875rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-gris);
+}
+
+@keyframes x-net {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+    filter: blur(6px);
+  }
+}
+
+/* ---------- Boutons ---------- */
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  width: max-content;
+  height: 3.5rem;
+  padding: 0.375rem 0.375rem 0.375rem 1.625rem;
+  border-radius: 999px;
+  background: var(--color-kaia-bleu);
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 200ms ease,
+    transform 160ms ease;
+}
+
+.action:hover {
+  background: var(--color-kaia-bleu-nuit);
+}
+
+.action:active {
+  transform: scale(0.98);
+}
+
+.pastille {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-kaia-bleu);
+  transition: transform 320ms var(--ease-kaia);
+}
+
+.action:hover .pastille {
+  transform: rotate(45deg);
+}
+
+.souligne {
+  padding-block: 0.25rem;
+  font-weight: 500;
+  color: var(--color-marine);
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 320ms var(--ease-kaia);
+}
+
+.souligne:hover {
+  background-size: 100% 1px;
+}
+
+/* ---------- Premier écran ---------- */
+
+.hero {
+  --R: 1.75rem;
+  padding-top: 6.25rem;
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    --R: 2.25rem;
+    padding-top: 6.75rem;
+  }
+}
+
+.heroTete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin-bottom: 1.25rem;
+}
+
+.ariane ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  color: var(--color-gris);
+}
+
+.ariane li + li::before {
+  content: "/";
+  margin-right: 0.5rem;
+  color: #c6cdd8;
+}
+
+.ariane a:hover {
+  color: var(--color-kaia-bleu);
+}
+
+.ariane [aria-current] {
+  font-weight: 500;
+  color: var(--color-encre);
+}
+
+/* La scène : la photo en plein cadre, le titre dans une encoche en bas à gauche, l'action en bas à droite. */
+.scene {
+  position: relative;
+  height: clamp(30rem, 78svh, 54rem);
+}
+
+@media (max-width: 767px) {
+  .scene {
+    height: min(34rem, 82svh);
+  }
+}
+
+.sceneImage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--R);
+  background: var(--color-papier);
+}
+
+.photo {
+  object-fit: cover;
+}
+
+.synthese {
+  position: absolute;
+  z-index: 2;
+  top: 1.25rem;
+  right: 1.25rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 999px;
+  background: rgb(14 21 37 / 0.55);
+  backdrop-filter: blur(6px);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #fff;
+}
+
+.cartel,
+.coin {
+  position: absolute;
+  z-index: 2;
+  bottom: 0;
+  background: #fff;
+}
+
+.cartel::before,
+.cartel::after,
+.coin::before,
+.coin::after {
+  content: "";
+  position: absolute;
+  width: var(--R);
+  height: var(--R);
+  pointer-events: none;
+}
+
+.cartel {
+  left: 0;
+  max-width: min(92%, 52rem);
+  padding: 1.25rem 1.75rem 0 0;
+  border-top-right-radius: var(--R);
+}
+
+@media (min-width: 1024px) {
+  .cartel {
+    max-width: min(64%, 56rem);
+    padding: 1.75rem 2.75rem 0 0;
+  }
+}
+
+.cartel::before {
+  left: 0;
+  bottom: 100%;
+  background: radial-gradient(circle at 100% 0, transparent calc(var(--R) - 0.5px), #fff var(--R));
+}
+
+.cartel::after {
+  left: 100%;
+  bottom: 0;
+  background: radial-gradient(circle at 100% 0, transparent calc(var(--R) - 0.5px), #fff var(--R));
+}
+
+.coin {
+  right: 0;
+  padding: 0.75rem 0 0 0.75rem;
+  border-top-left-radius: var(--R);
+}
+
+.coin::before {
+  right: 100%;
+  bottom: 0;
+  background: radial-gradient(circle at 0 0, transparent calc(var(--R) - 0.5px), #fff var(--R));
+}
+
+.coin::after {
+  right: 0;
+  bottom: 100%;
+  background: radial-gradient(circle at 0 0, transparent calc(var(--R) - 0.5px), #fff var(--R));
+}
+
+.titre {
+  font-size: clamp(2.25rem, 4.9vw, 5.25rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+  color: var(--color-marine);
+}
+
+.rond {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: var(--color-kaia-bleu);
+  color: #fff;
+  transition:
+    background-color 200ms ease,
+    transform 360ms var(--ease-kaia);
+}
+
+.rond:hover {
+  background: var(--color-kaia-bleu-nuit);
+  transform: translateY(3px);
+}
+
+@media (max-width: 767px) {
+  .rond {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+}
+
+.heroBas {
+  display: grid;
+  gap: 1.5rem;
+  padding-top: 2rem;
+}
+
+@media (min-width: 1024px) {
+  .heroBas {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4rem;
+    padding-top: 2.5rem;
+  }
+}
+
+.chapeau {
+  max-width: 52ch;
+  font-size: 1.125rem;
+  line-height: 1.65;
+  color: var(--color-gris);
+}
+
+/* Entrée : la photo se découvre de bas en haut en se resserrant, le titre monte, l'action se pose. */
+@media (prefers-reduced-motion: no-preference) {
+  .heroTete {
+    animation: x-net 800ms var(--ease-kaia) both;
+  }
+
+  .sceneImage {
+    animation: x-cadre 1400ms var(--ease-kaia) 120ms both;
+  }
+
+  .photo {
+    animation: x-photo 2200ms var(--ease-kaia) 120ms both;
+  }
+
+  .coin > * {
+    animation: x-pose 600ms var(--ease-kaia) 1100ms both;
+  }
+
+  .heroBas {
+    animation: x-net 900ms var(--ease-kaia) 900ms both;
+  }
+}
+
+@keyframes x-cadre {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes x-photo {
+  from {
+    scale: 1.2;
+  }
+}
+
+@keyframes x-pose {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+/*
+ * Au défilement, la photo descend doucement derrière le cadre (navigateurs qui le savent).
+ * Elle déborde un peu en haut pour ne jamais laisser de vide.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scene {
+      view-timeline: --scene block;
+    }
+
+    .sceneImage > img.photo {
+      top: -12% !important;
+      height: 112% !important;
+      animation:
+        x-photo 2200ms var(--ease-kaia) 120ms both,
+        x-recul linear both;
+      animation-timeline: auto, --scene;
+      animation-range:
+        normal,
+        exit 0% exit 100%;
+    }
+  }
+}
+
+@keyframes x-recul {
+  to {
+    translate: 0 10%;
+  }
+}
+
+/* L'état du projet, en haut à droite : un point vert devant la phase. */
+.etat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  font-size: 0.875rem;
+  color: var(--color-gris);
+}
+
+.etatPoint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  color: var(--color-marine);
+}
+
+.etatPoint::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-kaia-vert);
+  box-shadow: 0 0 0 4px rgb(90 174 62 / 0.18);
+}
+
+/* ---------- La fiche ---------- */
+
+.fiche {
+  display: grid;
+  gap: 2rem;
+  padding-block: 6rem 2rem;
+}
+
+@media (min-width: 1024px) {
+  .fiche {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: 4rem;
+    padding-block: 7.5rem 3rem;
+  }
+}
+
+.ficheTitre {
+  font-size: clamp(1.875rem, 3.2vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+
+.ficheListe {
+  display: grid;
+  gap: 0 2rem;
+}
+
+@media (min-width: 640px) {
+  .ficheListe {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .ficheListe {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.ficheLigne {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.375rem;
+  padding: 1.125rem 0 1.75rem;
+}
+
+.ficheLigne dt {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-kaia-vert);
+}
+
+.ficheLigne dd {
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: var(--color-marine);
+}
+
+.filet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--color-filet);
+}
+
+.prestation {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-kaia-bleu);
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 320ms var(--ease-kaia);
+}
+
+.prestation:hover {
+  background-size: 100% 1px;
+}
+
+.prestation svg {
+  transition: transform 320ms var(--ease-kaia);
+}
+
+.prestation:hover svg {
+  transform: rotate(45deg);
+}
+
+/* ---------- La visite ---------- */
+
+.visite {
+  padding-block: 4rem 2rem;
+  scroll-margin-top: 4rem;
+}
+
+.visiteTete {
+  display: grid;
+  gap: 0.875rem;
+  margin-bottom: 2.5rem;
+}
+
+@media (min-width: 1024px) {
+  .visiteTete {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 4rem;
+    margin-bottom: 1rem;
+  }
+}
+
+.mention {
+  max-width: 64ch;
+  margin-top: 1.5rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--color-gris);
+}
+
+/* ---------- Votre projet : une carte bleue ---------- */
+
+.votre {
+  padding-block: 5rem;
+}
+
+.votreCarte {
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+  padding: 2.5rem 1.75rem;
+  border-radius: 1.75rem;
+  background: var(--color-kaia-bleu);
+  color: #fff;
+}
+
+@media (min-width: 1024px) {
+  .votreCarte {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: 4rem;
+    padding: 4rem;
+    border-radius: 2.25rem;
+  }
+
+  .votreTexte {
+    grid-column: 1;
+  }
+
+  .actionClaire {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+.votreTitre {
+  max-width: 18ch;
+  font-size: clamp(2rem, 3.8vw, 3.75rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.votreTexte {
+  max-width: 46ch;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: rgb(255 255 255 / 0.8);
+}
+
+.actionClaire {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  height: 3.5rem;
+  padding: 0.375rem 0.375rem 0.375rem 1.625rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-kaia-bleu);
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 200ms ease,
+    transform 160ms ease;
+}
+
+.actionClaire:hover {
+  background: var(--color-papier);
+}
+
+.actionClaire:active {
+  transform: scale(0.98);
+}
+
+.actionClaire:focus-visible {
+  outline-color: #fff;
+  outline-offset: 4px;
+}
+
+.pastilleBleue {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--color-kaia-bleu);
+  color: #fff;
+  transition: transform 320ms var(--ease-kaia);
+}
+
+.actionClaire:hover .pastilleBleue {
+  transform: rotate(45deg);
+}
+
+/* ---------- Les autres projets ---------- */
+
+.suite {
+  position: relative;
+  padding-bottom: 6rem;
+}
+
+.filetHaut {
+  position: absolute;
+  top: 0;
+  left: var(--bord);
+  right: var(--bord);
+  height: 1px;
+  background: var(--color-filet);
+}
+
+.suivante {
+  display: grid;
+  gap: 2rem;
+  padding-block: 3.5rem;
+}
+
+@media (min-width: 1024px) {
+  .suivante {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr);
+    align-items: end;
+    gap: 4rem;
+    padding-block: 5rem;
+  }
+}
+
+.suivanteTexte {
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+}
+
+.suivanteRepere {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-kaia-vert);
+}
+
+.suivanteTitre {
+  font-size: clamp(2.5rem, 6vw, 6.25rem);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.06em;
+  text-wrap: balance;
+  color: var(--color-marine);
+  transition: color 250ms ease;
+}
+
+.suivanteVisuel {
+  aspect-ratio: 4 / 3;
+}
+
+.suivantePhoto {
+  object-fit: cover;
+  transition: transform 900ms var(--ease-kaia);
+}
+
+.rondSuivant {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--color-kaia-bleu);
+  color: #fff;
+  transition: transform 420ms var(--ease-kaia);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .suivante:hover .suivanteTitre {
+    color: var(--color-kaia-bleu);
+  }
+
+  .suivante:hover .suivantePhoto {
+    transform: scale(1.05);
+  }
+
+  .suivante:hover .rondSuivant {
+    transform: rotate(45deg) scale(1.06);
+  }
+}
+
+.suivante:focus-visible {
+  outline-offset: 6px;
+  border-radius: 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pastille,
+  .pastilleBleue,
+  .rond,
+  .prestation svg,
+  .suivanteTitre,
+  .suivantePhoto,
+  .rondSuivant {
+    transition-duration: 1ms;
+  }
+
+  .rond:hover,
+  .prestation:hover svg,
+  .actionClaire:hover .pastilleBleue,
+  .suivante:hover .suivantePhoto,
+  .suivante:hover .rondSuivant {
+    transform: none;
+  }
+}

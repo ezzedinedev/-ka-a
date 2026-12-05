@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { FADA, VUES } from "./projets-data";
 import type { Rotonde } from "./rotonde";
 import styles from "./projets.module.css";
@@ -54,8 +54,25 @@ function Fleche({ sens = "droite" }: { sens?: "gauche" | "droite" | "diagonale" 
  * le défilement fait avancer la visite ; les flèches et l'appui sur un tirage font défiler la page
  * jusqu'à la vue voulue. La fiche du projet reste lisible en HTML à côté de la scène.
  * Sans WebGL (ou si le contexte est perdu), les mêmes vues en bande de cartes.
+ *
+ * Sur la fiche du projet (`surFiche`), la même salle sert de visite : titre et chapeau propres, la
+ * carte ne dit plus que la vue regardée (la fiche est déjà sur la page), et le repli sans WebGL
+ * est celui que fournit la page.
  */
-export function Projets() {
+export function Projets({
+  id,
+  titre: texteTitre = "Nos projets",
+  chapeau = "En études au Burkina Faso : l’aérogare de Fada N’Gourma, en huit vues.",
+  surFiche = false,
+  repli,
+}: {
+  id?: string;
+  titre?: string;
+  chapeau?: string;
+  surFiche?: boolean;
+  repli?: ReactNode;
+} = {}) {
+  const idTitre = id ? `${id}-titre` : "projets-titre";
   const peut3d = useSyncExternalStore(rien, lireWebgl, () => null);
   const [perdu, setPerdu] = useState(false);
   const [active, setActive] = useState(0);
@@ -149,20 +166,28 @@ export function Projets() {
   const carte = (v: (typeof VUES)[number] | null) => (
     <article className={styles.carte}>
       <p className={styles.mention}>Image de synthèse</p>
-      <h3 className={styles.carteTitre}>{FADA.titre}</h3>
-      <p className={styles.carteTexte}>{FADA.description}</p>
-      <dl className={styles.fiche2}>
-        {FADA.fiche.map((f) => (
-          <div key={f.terme}>
-            <dt>{f.terme}</dt>
-            <dd>{f.valeur}</dd>
-          </div>
-        ))}
-      </dl>
+      {!surFiche && (
+        <>
+          <h3 className={styles.carteTitre}>{FADA.titre}</h3>
+          <p className={styles.carteTexte}>{FADA.description}</p>
+        </>
+      )}
+      {!surFiche && (
+        <dl className={styles.fiche2}>
+          {FADA.fiche.map((f) => (
+            <div key={f.terme}>
+              <dt>{f.terme}</dt>
+              <dd>{f.valeur}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <div className={styles.carteBas}>
         {v ? (
           <p className={styles.vueNom} aria-live="polite">
-            <span className="sr-only">Vue {active + 1} sur {N} : </span>
+            <span className="sr-only">
+              Vue {active + 1} sur {N} :{" "}
+            </span>
             <span key={v.nom} className={styles.vueTexte}>
               {v.nom}
             </span>
@@ -171,28 +196,32 @@ export function Projets() {
         ) : (
           <span />
         )}
-        <Link href={`/projets/${FADA.slug}`} className={styles.action}>
-          Voir le projet
-          <span className={styles.pastille}>
-            <Fleche sens="diagonale" />
-          </span>
-        </Link>
+        {!surFiche && (
+          <Link href={`/projets/${FADA.slug}`} className={styles.action}>
+            Voir le projet
+            <span className={styles.pastille}>
+              <Fleche sens="diagonale" />
+            </span>
+          </Link>
+        )}
       </div>
     </article>
   );
 
   const titre = (
     <div className={styles.entete}>
-      <h2 id="projets-titre" className={styles.titre}>
-        Nos projets
+      <h2 id={idTitre} className={styles.titre}>
+        {texteTitre}
       </h2>
-      <p className={styles.chapeau}>En études au Burkina Faso : l’aérogare de Fada N’Gourma, en huit vues.</p>
+      <p className={styles.chapeau}>{chapeau}</p>
     </div>
   );
 
+  if (!en3d && repli) return repli;
+
   if (!en3d) {
     return (
-      <section aria-labelledby="projets-titre" className={`${styles.section} ${styles.repli}`}>
+      <section id={id} aria-labelledby={idTitre} className={`${styles.section} ${styles.repli}`}>
         {titre}
         <div className={styles.repliFiche}>{carte(null)}</div>
         <ul className={styles.bande}>
@@ -214,31 +243,31 @@ export function Projets() {
   }
 
   return (
-    <section ref={section} aria-labelledby="projets-titre" className={styles.section} data-pret={pret || undefined}>
+    <section ref={section} id={id} aria-labelledby={idTitre} className={styles.section} data-pret={pret || undefined}>
       <div className={styles.scene}>
-      {titre}
+        {titre}
 
-      <div className={styles.salle}>
-        <canvas ref={toile} className={styles.toile} aria-hidden="true" />
-      </div>
+        <div className={styles.salle}>
+          <canvas ref={toile} className={styles.toile} aria-hidden="true" />
+        </div>
 
-      <div className={styles.commandes}>
-        <p className={styles.indice} data-cache={parti || undefined} aria-hidden="true">
-          <span className={styles.indiceTrait} />
-          Défilez pour parcourir la salle
-        </p>
-        <p className={styles.compteur} aria-hidden="true">
-          <span className={styles.compteurActif}>{deux(active + 1)}</span> / {deux(N)}
-        </p>
-        <button type="button" className={styles.bouton} onClick={() => aller(active - 1)} disabled={active === 0} aria-label="Vue précédente">
-          <Fleche sens="gauche" />
-        </button>
-        <button type="button" className={styles.bouton} onClick={() => aller(active + 1)} disabled={active === N - 1} aria-label="Vue suivante">
-          <Fleche />
-        </button>
-      </div>
+        <div className={styles.commandes}>
+          <p className={styles.indice} data-cache={parti || undefined} aria-hidden="true">
+            <span className={styles.indiceTrait} />
+            Défilez pour parcourir la salle
+          </p>
+          <p className={styles.compteur} aria-hidden="true">
+            <span className={styles.compteurActif}>{deux(active + 1)}</span> / {deux(N)}
+          </p>
+          <button type="button" className={styles.bouton} onClick={() => aller(active - 1)} disabled={active === 0} aria-label="Vue précédente">
+            <Fleche sens="gauche" />
+          </button>
+          <button type="button" className={styles.bouton} onClick={() => aller(active + 1)} disabled={active === N - 1} aria-label="Vue suivante">
+            <Fleche />
+          </button>
+        </div>
 
-      {carte(vue)}
+        {carte(vue)}
       </div>
     </section>
   );

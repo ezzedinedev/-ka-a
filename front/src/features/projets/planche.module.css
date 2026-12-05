@@ -1,0 +1,370 @@
+/*
+ * La planche d'un projet (planche.tsx) : la vue en grand dans un cadre à encoches, ses vignettes
+ * dessous. Même dessin d'encoche que le premier écran des fiches.
+ */
+
+.planche {
+  --R: 1.75rem;
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .planche {
+    --R: 2.25rem;
+    gap: 1.5rem;
+  }
+}
+
+/* ---------- Le cadre ---------- */
+
+.scene {
+  position: relative;
+  aspect-ratio: 4 / 5;
+}
+
+@media (min-width: 640px) {
+  .scene {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+@media (min-width: 1024px) {
+  .scene {
+    aspect-ratio: 21 / 9;
+  }
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--R);
+  background: var(--color-papier);
+}
+
+.calque {
+  object-fit: cover;
+  opacity: 0;
+}
+
+.calque[data-actif],
+.calque[data-precedent] {
+  opacity: 1;
+}
+
+.calque[data-precedent] {
+  z-index: 1;
+}
+
+.calque[data-actif] {
+  z-index: 2;
+}
+
+/* La nouvelle vue glisse par-dessus l'ancienne, de gauche à droite, en se posant. */
+@media (prefers-reduced-motion: no-preference) {
+  .calque[data-actif][data-anime] {
+    animation:
+      p-volet 900ms var(--ease-kaia) both,
+      p-pose 1400ms var(--ease-kaia) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calque[data-actif][data-anime] {
+    animation: p-fondu 240ms ease both;
+  }
+}
+
+@keyframes p-volet {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes p-pose {
+  from {
+    scale: 1.08;
+  }
+}
+
+@keyframes p-fondu {
+  from {
+    opacity: 0;
+  }
+}
+
+.synthese {
+  position: absolute;
+  z-index: 3;
+  top: 1.25rem;
+  right: 1.25rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 999px;
+  background: rgb(14 21 37 / 0.55);
+  backdrop-filter: blur(6px);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #fff;
+}
+
+.cartel,
+.coin {
+  position: absolute;
+  z-index: 3;
+  bottom: 0;
+  background: #fff;
+}
+
+.cartel::before,
+.cartel::after,
+.coin::before,
+.coin::after {
+  content: "";
+  position: absolute;
+  width: var(--R);
+  height: var(--R);
+  pointer-events: none;
+}
+
+.cartel {
+  left: 0;
+  display: grid;
+  gap: 0.5rem;
+  max-width: calc(100% - 5.5rem);
+  padding: 1.125rem 1.5rem 0 0;
+  border-top-right-radius: var(--R);
+}
+
+@media (min-width: 1024px) {
+  .cartel {
+    max-width: min(62%, 52rem);
+    padding: 1.5rem 2.5rem 0 0;
+  }
+}
+
+.cartel::before {
+  left: 0;
+  bottom: 100%;
+  background: radial-gradient(circle at 100% 0, transparent calc(var(--R) - 0.5px), #fff var(--R));
+}
+
+.cartel::after {
+  left: 100%;
+  bottom: 0;
+  background: radial-gradient(circle at 100% 0, transparent calc(var(--R) - 0.5px), #fff var(--R));
+}
+
+.coin {
+  right: 0;
+  padding: 0.75rem 0 0 0.75rem;
+  border-top-left-radius: var(--R);
+}
+
+.coin::before {
+  right: 100%;
+  bottom: 0;
+  background: radial-gradient(circle at 0 0, transparent calc(var(--R) - 0.5px), #fff var(--R));
+}
+
+.coin::after {
+  right: 0;
+  bottom: 100%;
+  background: radial-gradient(circle at 0 0, transparent calc(var(--R) - 0.5px), #fff var(--R));
+}
+
+.titre {
+  font-size: clamp(1.75rem, 3.6vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+  color: var(--color-marine);
+}
+
+.vue {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-height: 1.5em;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--color-gris);
+}
+
+.vueNumero {
+  flex: none;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-kaia-vert);
+}
+
+.rond {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: var(--color-kaia-bleu);
+  color: #fff;
+  transition:
+    background-color 200ms ease,
+    transform 360ms var(--ease-kaia);
+}
+
+.rond:hover {
+  background: var(--color-kaia-bleu-nuit);
+  transform: rotate(45deg);
+}
+
+@media (max-width: 767px) {
+  .rond {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+}
+
+/* ---------- Les vignettes ---------- */
+
+.bande {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .bande {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 2rem;
+  }
+}
+
+.etiquette {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-gris);
+}
+
+.vignettes {
+  display: flex;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .vignettes {
+    justify-content: flex-end;
+  }
+}
+
+/* Sur téléphone, les vignettes défilent de côté. */
+@media (max-width: 1023px) {
+  .vignettes {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-block: 0.25rem;
+  }
+
+  .vignettes::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.vignettes li {
+  flex: none;
+}
+
+.vignette {
+  position: relative;
+  display: block;
+  width: 6.5rem;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: var(--color-papier);
+  cursor: pointer;
+  outline-offset: 3px;
+  transition: transform 160ms var(--ease-kaia);
+}
+
+@media (min-width: 1280px) {
+  .vignette {
+    width: 7.5rem;
+  }
+}
+
+/* Un liseré bleu marque la vue affichée. */
+.vignette::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 0 var(--color-kaia-bleu);
+  transition: box-shadow 260ms var(--ease-kaia);
+}
+
+.vignette[aria-pressed="true"]::after {
+  box-shadow: inset 0 0 0 3px var(--color-kaia-bleu);
+}
+
+.vignetteImage {
+  object-fit: cover;
+  opacity: 0.62;
+  filter: saturate(0.7);
+  transition:
+    opacity 260ms ease,
+    filter 260ms ease,
+    transform 600ms var(--ease-kaia);
+}
+
+.vignette[aria-pressed="true"] .vignetteImage {
+  opacity: 1;
+  filter: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vignette:hover .vignetteImage {
+    opacity: 1;
+    filter: none;
+    transform: scale(1.06);
+  }
+}
+
+.vignette:active {
+  transform: scale(0.96);
+}
+
+/* Les vignettes arrivent l'une après l'autre quand la planche entre à l'écran. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .vignettes li {
+    transition:
+      opacity 600ms var(--ease-kaia),
+      translate 700ms var(--ease-kaia);
+    transition-delay: calc(500ms + var(--i) * 50ms);
+  }
+
+  :root:not([data-revele-secours]) .planche:has(.scene:not([data-vu])) .vignettes li {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rond,
+  .vignette,
+  .vignette::after,
+  .vignetteImage {
+    transition-duration: 1ms;
+  }
+
+  .rond:hover {
+    transform: none;
+  }
+}

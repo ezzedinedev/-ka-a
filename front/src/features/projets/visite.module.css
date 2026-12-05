@@ -1,0 +1,299 @@
+/*
+ * La visite d'un projet (visite.tsx). Deux états :
+ * - par défaut (sans script, ou avant qu'il tourne) : les vues empilées, chacune avec sa légende ;
+ * - [data-pret] : la piste prend la hauteur de la visite, l'écran reste en place au centre de la
+ *   fenêtre et les vues s'y succèdent au défilement.
+ */
+
+.piste {
+  --R: 1.5rem;
+  position: relative;
+}
+
+@media (min-width: 1024px) {
+  .piste {
+    --R: 2rem;
+  }
+}
+
+/* ---------- Vues empilées (repli) ---------- */
+
+.cadre {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.vue {
+  display: grid;
+  gap: 1rem;
+}
+
+.image {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--R);
+  background: var(--color-papier);
+}
+
+.photo {
+  object-fit: cover;
+}
+
+.legendeFixe,
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+}
+
+.numero {
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-marine);
+}
+
+.chapitre {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-kaia-vert);
+}
+
+.nom {
+  flex-basis: 100%;
+  font-size: clamp(1.375rem, 2.4vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  color: var(--color-marine);
+}
+
+@media (min-width: 768px) {
+  .nom {
+    flex-basis: auto;
+    margin-left: auto;
+  }
+}
+
+.bas {
+  display: none;
+}
+
+/* ---------- Visite animée ---------- */
+
+.piste[data-pret] {
+  height: calc(var(--n) * 62svh + 100svh);
+}
+
+.piste[data-pret] .ecran {
+  position: sticky;
+  top: 0;
+  display: grid;
+  align-content: center;
+  gap: 1.5rem;
+  height: 100svh;
+  padding-top: 4.5rem;
+}
+
+.piste[data-pret] .cadre {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  max-height: calc(100svh - 14rem);
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--R);
+  background: var(--color-papier);
+}
+
+@media (max-width: 767px) {
+  .piste[data-pret] .cadre {
+    aspect-ratio: 4 / 5;
+    max-height: calc(100svh - 15rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .piste[data-pret] .cadre {
+    aspect-ratio: 2 / 1;
+  }
+}
+
+.piste[data-pret] .vue {
+  position: absolute;
+  inset: 0;
+  display: block;
+  opacity: 0;
+}
+
+.piste[data-pret] .vue[data-actif],
+.piste[data-pret] .vue[data-precedent] {
+  opacity: 1;
+}
+
+.piste[data-pret] .vue[data-precedent] {
+  z-index: 1;
+}
+
+.piste[data-pret] .vue[data-actif] {
+  z-index: 2;
+}
+
+.piste[data-pret] .image {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+
+.piste[data-pret] .legendeFixe {
+  display: none;
+}
+
+.piste[data-pret] .bas {
+  display: grid;
+  gap: 1.25rem;
+}
+
+/*
+ * En avançant, la vue suivante monte par-dessus la précédente ; en revenant en arrière, elle
+ * redescend. Pendant ce temps, l'image se pose (léger recul du zoom).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .piste[data-sens="avant"] .vue[data-actif][data-anime] {
+    animation: v-monte 950ms var(--ease-kaia) both;
+  }
+
+  .piste[data-sens="arriere"] .vue[data-actif][data-anime] {
+    animation: v-descend 950ms var(--ease-kaia) both;
+  }
+
+  .vue[data-actif][data-anime] .photo {
+    animation: v-pose 1500ms var(--ease-kaia) both;
+  }
+
+  .vue[data-precedent] .photo {
+    animation: v-recule 950ms var(--ease-kaia) both;
+  }
+
+  .nomAnime {
+    animation: v-nom 700ms var(--ease-kaia) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vue[data-actif][data-anime] {
+    animation: v-fondu 240ms ease both;
+  }
+}
+
+@keyframes v-monte {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes v-descend {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes v-pose {
+  from {
+    scale: 1.12;
+  }
+}
+
+@keyframes v-recule {
+  to {
+    scale: 0.96;
+    filter: brightness(0.7);
+  }
+}
+
+@keyframes v-nom {
+  from {
+    opacity: 0;
+    translate: 0 0.6em;
+    filter: blur(4px);
+  }
+}
+
+@keyframes v-fondu {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- La règle de progression ---------- */
+
+.regle {
+  position: relative;
+  height: 2.25rem;
+}
+
+.regleFil {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-filet);
+  overflow: hidden;
+}
+
+.regleFil::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-kaia-bleu);
+  transform-origin: left;
+  transform: scaleX(var(--p, 0));
+}
+
+/* Un cran par vue, à l'endroit où elle apparaît. */
+.cran {
+  position: absolute;
+  top: -3px;
+  left: calc(var(--i) / var(--n) * 100%);
+  width: 8px;
+  height: 8px;
+  margin-left: calc(min(var(--i), 1) * -4px);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--color-filet);
+  transition: box-shadow 300ms var(--ease-kaia);
+}
+
+.cran[data-passe] {
+  box-shadow: inset 0 0 0 4px var(--color-kaia-bleu);
+}
+
+/* Le nom de chaque temps de la visite, sous son premier cran. */
+.repere {
+  position: absolute;
+  top: 0.875rem;
+  left: calc(var(--i) / var(--n) * 100%);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-gris);
+}
+
+@media (max-width: 767px) {
+  .repere {
+    font-size: 0.75rem;
+  }
+}
