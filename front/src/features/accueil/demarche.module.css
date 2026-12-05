@@ -1,0 +1,354 @@
+/*
+ * « Notre démarche » : du plan au bâtiment (voir demarche.tsx et maquette.ts).
+ * Fond bleu nuit, comme un tirage de plan : seule section sombre de l'accueil, elle tranche avec
+ * la salle de Fada au-dessus. La section mesure un écran plus un chapitre par étape ; la scène y
+ * reste figée et le défilement fait avancer la maquette.
+ */
+
+.section {
+  --bord: 1.25rem;
+  --chapitre: 50svh;
+  position: relative;
+  background: var(--color-marine);
+  color: #fff;
+  overflow: clip;
+}
+
+@media (min-width: 768px) {
+  .section {
+    --bord: 2rem;
+  }
+}
+
+.section:not(.repli) {
+  height: calc(100svh + (5 - 1) * var(--chapitre));
+}
+
+.scene {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  padding: 5.25rem 0 1.25rem;
+}
+
+.toile {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 900ms var(--ease-kaia);
+}
+
+.section[data-pret] .toile {
+  opacity: 1;
+}
+
+/* ---------- Titre ---------- */
+
+.entete {
+  position: relative;
+  z-index: 1;
+  padding: 0 var(--bord);
+  pointer-events: none;
+}
+
+.titre {
+  font-size: clamp(2rem, 3vw, 3rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.chapeau {
+  max-width: 38ch;
+  margin-top: 0.875rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: rgb(255 255 255 / 0.68);
+}
+
+/* ---------- L'étape en cours ---------- */
+
+.etape {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  padding: 0 var(--bord);
+  pointer-events: none;
+}
+
+.compteur {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-kaia-vert);
+}
+
+.total {
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.45);
+}
+
+.masque {
+  display: inline-grid;
+  overflow: hidden;
+}
+
+.masque > .defile {
+  grid-area: 1 / 1;
+}
+
+.defile {
+  display: block;
+  transition:
+    transform 1000ms var(--ease-kaia),
+    opacity 600ms ease;
+}
+
+.defile[data-pos="avant"] {
+  transform: translateY(-105%);
+  opacity: 0;
+}
+
+.defile[data-pos="apres"] {
+  transform: translateY(105%);
+  opacity: 0;
+}
+
+.detail {
+  animation: d-entre 800ms var(--ease-kaia) both;
+}
+
+@keyframes d-entre {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+.etapeTitre {
+  margin-top: 0.5rem;
+  font-size: clamp(2.25rem, 4.6vw, 4.75rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.etapeTexte {
+  max-width: 34ch;
+  margin-top: 0.875rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: rgb(255 255 255 / 0.78);
+}
+
+.metiers {
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.5);
+}
+
+/* ---------- La règle graduée ---------- */
+
+.regle {
+  --p: 0;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 1.5rem var(--bord) 0;
+  padding-top: 0.25rem;
+}
+
+/* La règle entière, puis sa part parcourue (de la première à la dernière graduation). */
+.regle::before,
+.regle::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 1px;
+}
+
+.regle::before {
+  right: 0;
+  background: rgb(255 255 255 / 0.2);
+}
+
+.regle::after {
+  width: calc(var(--p) * 80%);
+  height: 2px;
+  top: -0.5px;
+  background: #fff;
+}
+
+.graduation {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.875rem 0.5rem 0.25rem 0;
+  text-align: left;
+  color: rgb(255 255 255 / 0.5);
+  cursor: pointer;
+  transition: color 250ms ease;
+}
+
+/* Le trait de graduation. */
+.graduation::before {
+  content: "";
+  position: absolute;
+  top: -0.25rem;
+  left: 0;
+  width: 1px;
+  height: 0.625rem;
+  background: currentColor;
+}
+
+.graduation:hover {
+  color: rgb(255 255 255 / 0.85);
+}
+
+.graduation[aria-current] {
+  color: #fff;
+}
+
+.graduation[aria-current]::before {
+  width: 2px;
+  background: var(--color-kaia-vert);
+}
+
+.graduationNumero {
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.graduationNom {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+@media (min-width: 640px) {
+  .graduationNom {
+    font-size: 0.875rem;
+  }
+}
+
+/* ====================================================================== */
+/* Grand écran : le texte à gauche, la maquette à droite                   */
+/* ====================================================================== */
+
+@media (min-width: 1024px) {
+  .section {
+    --bord: 3rem;
+  }
+
+  .scene {
+    display: block;
+    min-height: 44rem;
+    padding: 0;
+  }
+
+  .entete {
+    position: absolute;
+    top: 6.25rem;
+    left: 0;
+  }
+
+  .etape {
+    position: absolute;
+    left: 0;
+    bottom: 8.5rem;
+    width: min(30rem, 36vw);
+  }
+
+  .regle {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 2.25rem;
+    margin: 0 var(--bord);
+  }
+}
+
+/* ====================================================================== */
+/* Repli sans WebGL : les étapes en liste                                  */
+/* ====================================================================== */
+
+.repli {
+  padding: 5rem 0 4rem;
+}
+
+.liste {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2.5rem;
+  padding: 0 var(--bord);
+}
+
+@media (min-width: 1024px) {
+  .liste {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+.item {
+  padding-top: 1rem;
+  border-top: 1px solid rgb(255 255 255 / 0.2);
+}
+
+.itemNumero {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-kaia-vert);
+}
+
+.itemTitre {
+  margin-top: 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.itemTexte {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: rgb(255 255 255 / 0.78);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .defile {
+    transition: opacity 300ms ease;
+  }
+
+  .defile[data-pos="avant"],
+  .defile[data-pos="apres"] {
+    transform: none;
+  }
+
+  .detail {
+    animation-name: d-fondu;
+    animation-duration: 300ms;
+  }
+
+  @keyframes d-fondu {
+    from {
+      opacity: 0;
+    }
+  }
+}

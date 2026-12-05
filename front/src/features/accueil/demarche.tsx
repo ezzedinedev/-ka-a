@@ -1,0 +1,186 @@
+"use client";
+
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ETAPES } from "./demarche-data";
+import type { Maquette } from "./maquette";
+import styles from "./demarche.module.css";
+
+const N = ETAPES.length;
+const deux = (n: number) => String(n).padStart(2, "0");
+
+let webgl: boolean | null = null;
+const lireWebgl = () => {
+  if (webgl === null) {
+    try {
+      webgl = !!document.createElement("canvas").getContext("webgl2");
+    } catch {
+      webgl = false;
+    }
+  }
+  return webgl;
+};
+const rien = () => () => {};
+
+function avancement(el: HTMLElement) {
+  const course = el.offsetHeight - innerHeight;
+  return course > 0 ? Math.min(1, Math.max(0, -el.getBoundingClientRect().top / course)) : 0;
+}
+
+/** Aller à une étape : on défile jusqu'au moment où la maquette la montre. */
+function allerA(el: HTMLElement, i: number) {
+  const course = el.offsetHeight - innerHeight;
+  const haut = el.getBoundingClientRect().top + scrollY;
+  const doux = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  scrollTo({ top: haut + (Math.min(N - 1, Math.max(0, i)) / (N - 1)) * course, behavior: doux ? "auto" : "smooth" });
+}
+
+const TITRE = "Notre démarche";
+const CHAPEAU = "De la première étude à la vie du bâtiment, une même équipe vous accompagne à chaque étape.";
+
+/**
+ * « Notre démarche » : du plan au bâtiment. Sur le bleu nuit d'un tirage de plan, une maquette
+ * blanche se construit au fil du défilement, une étape de la démarche par chapitre : le terrain vu
+ * du dessus, le tracé, la construction, le suivi, puis le bâtiment habité. La règle graduée en bas
+ * dit où l'on en est et mène à chaque étape. Sans WebGL, les cinq étapes en liste.
+ */
+export function Demarche() {
+  const peut3d = useSyncExternalStore(rien, lireWebgl, () => null);
+  const [perdu, setPerdu] = useState(false);
+  const [active, setActive] = useState(0);
+  const [pret, setPret] = useState(false);
+  const section = useRef<HTMLElement>(null);
+  const toile = useRef<HTMLCanvasElement>(null);
+  const texte = useRef<HTMLDivElement>(null);
+  const regle = useRef<HTMLOListElement>(null);
+  const maquette = useRef<Maquette | null>(null);
+
+  const en3d = peut3d === true && !perdu;
+
+  useEffect(() => {
+    const el = section.current;
+    const canvas = toile.current;
+    if (!en3d || !el || !canvas) return;
+    let annule = false;
+    const doux = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const proche = new IntersectionObserver(
+      ([x]) => {
+        if (!x.isIntersecting || maquette.current) return;
+        proche.disconnect();
+        import("./maquette").then(({ creerMaquette }) => {
+          if (annule) return;
+          maquette.current = creerMaquette(canvas, {
+            doux,
+            onEtape: setActive,
+            onPerte: () => setPerdu(true),
+            gauche: () => {
+              const t = texte.current;
+              if (!t || innerWidth < 1024) return 0;
+              return t.getBoundingClientRect().right - canvas.getBoundingClientRect().left + 32;
+            },
+          });
+          maquette.current.suivre(avancement(el));
+          setPret(true);
+        });
+      },
+      { rootMargin: "800px 0px" },
+    );
+    proche.observe(el);
+
+    let image = 0;
+    const lire = () => {
+      image = 0;
+      const p = avancement(el);
+      regle.current?.style.setProperty("--p", String(p));
+      maquette.current?.suivre(p);
+    };
+    const demander = () => {
+      if (!image) image = requestAnimationFrame(lire);
+    };
+    lire();
+    addEventListener("scroll", demander, { passive: true });
+    addEventListener("resize", demander);
+
+    return () => {
+      annule = true;
+      proche.disconnect();
+      cancelAnimationFrame(image);
+      removeEventListener("scroll", demander);
+      removeEventListener("resize", demander);
+      maquette.current?.detruire();
+      maquette.current = null;
+    };
+  }, [en3d]);
+
+  const entete = (
+    <div className={styles.entete}>
+      <h2 id="demarche-titre" className={styles.titre}>
+        {TITRE}
+      </h2>
+      <p className={styles.chapeau}>{CHAPEAU}</p>
+    </div>
+  );
+
+  if (!en3d) {
+    return (
+      <section aria-labelledby="demarche-titre" className={`${styles.section} ${styles.repli}`}>
+        {entete}
+        <ol className={styles.liste}>
+          {ETAPES.map((e, i) => (
+            <li key={e.titre} className={styles.item}>
+              <span className={styles.itemNumero}>{deux(i + 1)}</span>
+              <h3 className={styles.itemTitre}>{e.titre}</h3>
+              <p className={styles.itemTexte}>{e.texte}</p>
+              <p className={styles.metiers}>{e.metiers}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    );
+  }
+
+  const e = ETAPES[active];
+
+  return (
+    <section ref={section} aria-labelledby="demarche-titre" className={styles.section} data-pret={pret || undefined}>
+      <div className={styles.scene}>
+        <canvas ref={toile} className={styles.toile} aria-hidden="true" />
+        {entete}
+
+        <div ref={texte} className={styles.etape} aria-live="polite">
+          <p className={styles.compteur} aria-hidden="true">
+            <span className={styles.masque}>
+              {ETAPES.map((x, i) => (
+                <span key={x.titre} className={styles.defile} data-pos={i < active ? "avant" : i > active ? "apres" : "ici"}>
+                  {deux(i + 1)}
+                </span>
+              ))}
+            </span>
+            <span className={styles.total}>/ {deux(N)}</span>
+          </p>
+          <div key={active} className={styles.detail}>
+            <h3 className={styles.etapeTitre}>{e.titre}</h3>
+            <p className={styles.etapeTexte}>{e.texte}</p>
+            <p className={styles.metiers}>{e.metiers}</p>
+          </div>
+        </div>
+
+        <ol ref={regle} className={styles.regle} aria-label="Étapes de la démarche">
+          {ETAPES.map((x, i) => (
+            <li key={x.titre}>
+              <button
+                type="button"
+                className={styles.graduation}
+                aria-current={i === active ? "step" : undefined}
+                onClick={() => section.current && allerA(section.current, i)}
+              >
+                <span className={styles.graduationNumero}>{deux(i + 1)}</span>
+                <span className={styles.graduationNom}>{x.titre}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}

@@ -1,5 +1,6 @@
 import { GlassHighlight } from "@/components/glass-highlight";
 import { SiteNav } from "@/components/site-nav/site-nav";
+import { Demarche } from "@/features/accueil/demarche";
 import { Expertises } from "@/features/accueil/expertises";
 import { Hero } from "@/features/accueil/hero";
 import { Projets } from "@/features/accueil/projets";
@@ -14,6 +15,7 @@ export default function Accueil() {
         <Hero />
         <Expertises />
         <Projets />
+        <Demarche />
       </main>
       <GlassHighlight />
     </>
