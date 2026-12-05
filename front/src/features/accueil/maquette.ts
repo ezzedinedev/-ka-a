@@ -2,11 +2,11 @@
  * « Du plan au bâtiment » : une maquette blanche, générique, qui se construit au fil de la démarche.
  * Ce n'est pas un projet de KAÏA : c'est un schéma en volume, à la manière des maquettes d'étude.
  *
- *   s = 0  Étudier      vue du dessus : la parcelle et les courbes de niveau
- *   s = 1  Concevoir    la trame structurelle et les arêtes du volume se tracent
- *   s = 2  Construire   la caméra bascule en perspective, planchers et poteaux montent
- *   s = 3  Suivre       vitrages et brise-soleil se posent, les points de suivi s'allument
- *   s = 4  Faire vivre  les fenêtres s'éclairent, les arbres poussent
+ *   s = 0  Étudier      le terrain naturel en relief, ses courbes de niveau, la course du soleil
+ *   s = 1  Concevoir    vue en plan : murs, cloisons, trame structurelle, arêtes du volume
+ *   s = 2  Construire   terrassement, la grue se dresse, planchers et poteaux montent niveau par niveau
+ *   s = 3  Suivre       un plan de relevé balaie le bâtiment, brise-soleil et points de suivi
+ *   s = 4  Faire vivre  la grue est démontée, le soir tombe, les fenêtres s'éclairent, les arbres poussent
  *
  * Module chargé à la demande ; rendu seulement pendant un mouvement, arrêté hors écran.
  */
@@ -16,9 +16,9 @@ import {
   Color,
   CylinderGeometry,
   DirectionalLight,
+  DoubleSide,
   EdgesGeometry,
   Float32BufferAttribute,
-  GridHelper,
   Group,
   HemisphereLight,
   IcosahedronGeometry,
@@ -75,6 +75,17 @@ const lisse = (a: number, b: number, x: number) => {
 };
 const sortie = (t: number) => 1 - Math.pow(1 - t, 3);
 
+/* Le terrain naturel : une colline douce, dont les courbes de niveau sont des isolignes exactes. */
+const COLLINE = { x: -2, z: 1, e: 0.72, h: 3.6 };
+const forme = (t: number) => 1 + 0.08 * Math.sin(3 * t) + 0.05 * Math.cos(5 * t);
+function altitude(x: number, z: number) {
+  const u = x - COLLINE.x;
+  const v = (z - COLLINE.z) / COLLINE.e;
+  const d = Math.hypot(u, v) / forme(Math.atan2(v, u));
+  const t = borne(1 - ((d - 5) / 3.4 + 1) / 6);
+  return COLLINE.h * t * t * (3 - 2 * t);
+}
+
 /** Interpolation d'une suite de valeurs, une par étape. */
 const cle = (valeurs: number[], s: number) => {
   const i = Math.min(valeurs.length - 2, Math.max(0, Math.floor(s)));
@@ -107,7 +118,8 @@ export function creerMaquette(canvas: HTMLCanvasElement, o: OptionsMaquette): Ma
   const camera = new PerspectiveCamera(32, 1, 0.5, 200);
   const cible = new Vector3(0.5, 5.2, 0);
 
-  scene.add(new HemisphereLight("#ffffff", "#24356e", 1.5));
+  const ciel = new HemisphereLight("#ffffff", "#24356e", 1.5);
+  scene.add(ciel);
   const soleil = new DirectionalLight("#ffffff", 1.8);
   soleil.position.set(-14, 22, 12);
   soleil.castShadow = true;
@@ -121,22 +133,40 @@ export function creerMaquette(canvas: HTMLCanvasElement, o: OptionsMaquette): Ma
   const maquette = new Group();
   scene.add(maquette);
 
-  /* ---------- Le papier : trame fine du plan, sol qui reçoit les ombres ---------- */
-  const trame = new GridHelper(80, 80, "#ffffff", "#ffffff");
-  const matTrame = trame.material as LineBasicMaterial;
-  matTrame.transparent = true;
-  matTrame.opacity = 0.05;
-  garder(trame.geometry);
-  garder(matTrame);
-  trame.position.y = -0.02;
-  scene.add(trame);
-
+  /* ---------- Le papier : un maillage d'un mètre, qui épouse le relief du terrain naturel ---------- */
   const sol = new Mesh(garder(new PlaneGeometry(80, 80)), garder(new ShadowMaterial({ opacity: 0.32 })));
   sol.rotation.x = -Math.PI / 2;
   sol.receiveShadow = true;
   scene.add(sol);
 
-  /* ---------- Étudier : parcelle et courbes de niveau ---------- */
+  const nuit = new Color(NUIT);
+  const crepuscule = new Color("#060f30");
+  const blanc = new Color("#ffffff");
+  const base: number[] = []; // x, z, altitude de chaque sommet du maillage
+  const ligne = (x0: number, z0: number, x1: number, z1: number) => {
+    const n = Math.round(Math.hypot(x1 - x0, z1 - z0) * 2);
+    for (let j = 0; j < n; j++)
+      for (const t of [j / n, (j + 1) / n]) {
+        const x = x0 + (x1 - x0) * t;
+        const z = z0 + (z1 - z0) * t;
+        base.push(x, z, altitude(x, z));
+      }
+  };
+  for (let c = -40; c <= 40; c++) {
+    ligne(c, -40, c, 40);
+    ligne(-40, c, 40, c);
+  }
+  const nbMaillage = base.length / 3;
+  const posMaillage = new Float32Array(nbMaillage * 3);
+  const couleurMaillage = new Float32Array(nbMaillage * 3);
+  const geoMaillage = garder(new BufferGeometry());
+  geoMaillage.setAttribute("position", new Float32BufferAttribute(posMaillage, 3));
+  geoMaillage.setAttribute("color", new Float32BufferAttribute(couleurMaillage, 3));
+  const maillage = new LineSegments(geoMaillage, garder(new LineBasicMaterial({ vertexColors: true })));
+  maillage.position.y = -0.02;
+  scene.add(maillage);
+
+  /* ---------- Étudier : parcelle, courbes de niveau, course du soleil ---------- */
   const matParcelle = garder(new LineDashedMaterial({ color: "#ffffff", dashSize: 0.6, gapSize: 0.4, transparent: true, opacity: 0.55 }));
   const parcelle = new LineLoop(
     garder(
@@ -152,16 +182,53 @@ export function creerMaquette(canvas: HTMLCanvasElement, o: OptionsMaquette): Ma
   parcelle.computeLineDistances();
   maquette.add(parcelle);
 
-  const matCourbes = garder(new LineBasicMaterial({ color: "#8fa6e8", transparent: true, opacity: 0.6 }));
-  for (let k = 0; k < 5; k++) {
+  // Les courbes de niveau sont les isolignes exactes du relief (k = 0 près du sommet).
+  const matCourbes = garder(new LineBasicMaterial({ color: "#8fa6e8", transparent: true, opacity: 0.7 }));
+  const hauteursCourbes: number[] = [];
+  const courbes = [0, 1, 2, 3, 4].map((k) => {
+    const d = 5 + 3.4 * k;
     const pts: Vector3[] = [];
-    for (let j = 0; j <= 120; j++) {
-      const t = (j / 120) * Math.PI * 2;
-      const r = 1 + 0.08 * Math.sin(3 * t + k) + 0.05 * Math.cos(5 * t - k * 0.7);
-      pts.push(new Vector3(-2 + Math.cos(t) * (5 + 3.4 * k) * r, 0.01, 1 + Math.sin(t) * (3.6 + 2.4 * k) * r));
+    for (let j = 0; j <= 160; j++) {
+      const t = (j / 160) * Math.PI * 2;
+      pts.push(new Vector3(COLLINE.x + Math.cos(t) * d * forme(t), 0, COLLINE.z + Math.sin(t) * d * forme(t) * COLLINE.e));
     }
-    maquette.add(new Line(garder(new BufferGeometry().setFromPoints(pts)), matCourbes));
+    hauteursCourbes.push(altitude(pts[0].x, pts[0].z) + 0.03);
+    const l = new Line(garder(new BufferGeometry().setFromPoints(pts)), matCourbes);
+    maquette.add(l);
+    return l;
+  });
+
+  let reliefPose = -1;
+  /** Relief du terrain : 1 = terrain naturel, 0 = terrassé. Ne recalcule que si la valeur change. */
+  const poserRelief = (relief: number) => {
+    if (Math.abs(relief - reliefPose) < 1e-3) return;
+    reliefPose = relief;
+    const c = new Color();
+    for (let k = 0; k < nbMaillage; k++) {
+      const h = base[k * 3 + 2] * relief;
+      posMaillage.set([base[k * 3], h, base[k * 3 + 1]], k * 3);
+      c.copy(nuit).lerp(blanc, 0.06 + 0.3 * (h / COLLINE.h));
+      couleurMaillage.set([c.r, c.g, c.b], k * 3);
+    }
+    geoMaillage.attributes.position.needsUpdate = true;
+    geoMaillage.attributes.color.needsUpdate = true;
+    courbes.forEach((l, k) => (l.position.y = Math.max(0.02, hauteursCourbes[k] * relief)));
+  };
+
+  // La course du soleil, d'est en ouest, et le soleil posé dessus.
+  const matCourse = garder(new LineDashedMaterial({ color: "#ffd28a", dashSize: 0.5, gapSize: 0.45, transparent: true, opacity: 0.8 }));
+  const ptsCourse: Vector3[] = [];
+  for (let j = 0; j <= 64; j++) {
+    const t = (j / 64) * Math.PI;
+    ptsCourse.push(new Vector3(-Math.cos(t) * 17, 0.3 + Math.sin(t) * 12, -1.5 - Math.sin(t) * 5));
   }
+  const course = new Line(garder(new BufferGeometry().setFromPoints(ptsCourse)), matCourse);
+  course.computeLineDistances();
+  maquette.add(course);
+  const matAstre = garder(new MeshBasicMaterial({ color: "#ffd28a", transparent: true }));
+  const astre = new Mesh(garder(new SphereGeometry(0.6, 24, 16)), matAstre);
+  astre.position.copy(ptsCourse[22]);
+  maquette.add(astre);
 
   /* ---------- Concevoir : la trame structurelle (axes) puis les arêtes du volume ---------- */
   const axesX = [-LARG / 2, -LARG / 6, LARG / 6, LARG / 2];
@@ -175,6 +242,25 @@ export function creerMaquette(canvas: HTMLCanvasElement, o: OptionsMaquette): Ma
   const axes = new LineSegments(geoAxes, matAxes);
   maquette.add(axes);
   const nbAxes = ptsAxes.length / 3;
+
+  // Le plan du rez-de-chaussée : murs de façade, puis cloisons.
+  const ptsPlan: number[] = [];
+  const mur = (x0: number, z0: number, x1: number, z1: number) => ptsPlan.push(x0, 0.05, z0, x1, 0.05, z1);
+  const [gx, dx, az, bz] = [-LARG / 2, LARG / 2, -PROF / 2, PROF / 2];
+  mur(gx, az, dx, az);
+  mur(dx, az, dx, bz);
+  mur(dx, bz, gx, bz);
+  mur(gx, bz, gx, az);
+  mur(-LARG / 6, az, -LARG / 6, 1.2);
+  mur(gx, 1.2, -LARG / 6 - 1.1, 1.2);
+  mur(-LARG / 6, 0, LARG / 2, 0);
+  mur(LARG / 6 + 2.3, 0, LARG / 6 + 2.3, bz);
+  mur(LARG / 6, az, LARG / 6, -1.4);
+  const geoPlan = garder(new BufferGeometry());
+  geoPlan.setAttribute("position", new Float32BufferAttribute(ptsPlan, 3));
+  const matPlan = garder(new LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.95 }));
+  maquette.add(new LineSegments(geoPlan, matPlan));
+  const nbPlan = ptsPlan.length / 3;
 
   const boitesNiveaux = [0, 1, 2].map((k) => ({ l: LARG, h: HN, p: PROF, x: 0, y: k * HN + HN / 2, z: 0 }));
   boitesNiveaux.push({
@@ -270,6 +356,78 @@ export function creerMaquette(canvas: HTMLCanvasElement, o: OptionsMaquette): Ma
     return { g, halo };
   });
 
+  /* ---------- Construire : la grue à tour ---------- */
+  const HM = 14.5; // hauteur du mât
+  const matGrue = garder(new LineBasicMaterial({ color: "#cfd8f5" }));
+  /** Treillis de section a, de longueur l le long de +y : quatre membrures et des diagonales. */
+  const treillis = (l: number, a: number) => {
+    const p: number[] = [];
+    const h = a / 2;
+    const coins = [
+      [-h, -h],
+      [h, -h],
+      [h, h],
+      [-h, h],
+    ];
+    for (const [x, z] of coins) p.push(x, 0, z, x, l, z);
+    for (let y = 0; y < l - 1e-6; y += a) {
+      const y2 = Math.min(l, y + a);
+      for (let c = 0; c < 4; c++) {
+        const [x0, z0] = coins[c];
+        const [x1, z1] = coins[(c + 1) % 4];
+        p.push(x0, y, z0, x1, y2, z1, x0, y2, z0, x1, y2, z1);
+      }
+    }
+    const g = garder(new BufferGeometry());
+    g.setAttribute("position", new Float32BufferAttribute(p, 3));
+    return new LineSegments(g, matGrue);
+  };
+  const ombrer = (m: Mesh) => {
+    m.castShadow = true;
+    return m;
+  };
+  const grue = new Group();
+  grue.position.set(9.6, 0, -6.6);
+  maquette.add(grue);
+  const mat = treillis(HM, 0.9);
+  grue.add(mat);
+  const tete = new Group(); // cabine, flèche, contre-flèche : tournent ensemble
+  grue.add(tete);
+  const cabine = ombrer(new Mesh(garder(new BoxGeometry(1.3, 1.1, 1.3)), matBlanc));
+  cabine.position.set(0, 0.55, 0.9);
+  tete.add(cabine);
+  const fleche = treillis(11, 0.8);
+  fleche.rotation.z = Math.PI / 2; // le long de -x
+  fleche.position.y = 1.4;
+  tete.add(fleche);
+  const contre = treillis(4, 0.8);
+  contre.rotation.z = -Math.PI / 2;
+  contre.position.y = 1.4;
+  tete.add(contre);
+  const lest = ombrer(new Mesh(garder(new BoxGeometry(1.4, 1.2, 1)), matBlanc));
+  lest.position.set(3.5, 1.0, 0);
+  tete.add(lest);
+  const geoTirants = garder(new BufferGeometry());
+  geoTirants.setAttribute("position", new Float32BufferAttribute([0, 1.8, 0, 0, 4.2, 0, 0, 4.2, 0, -10.6, 1.8, 0, 0, 4.2, 0, 3.9, 1.8, 0], 3));
+  tete.add(new LineSegments(geoTirants, matGrue));
+  const posCable = new Float32Array(6);
+  const geoCable = garder(new BufferGeometry());
+  geoCable.setAttribute("position", new Float32BufferAttribute(posCable, 3));
+  tete.add(new LineSegments(geoCable, matGrue));
+  const charge = ombrer(new Mesh(garder(new BoxGeometry(1.2, 0.5, 0.8)), matBlanc));
+  tete.add(charge);
+
+  /* ---------- Suivre : le plan de relevé qui balaie le bâtiment ---------- */
+  const geoReleve = garder(new PlaneGeometry(LARG + 2.6, PROF + 2.6));
+  const matReleve = garder(new MeshBasicMaterial({ color: VERT, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide }));
+  const releve = new Mesh(geoReleve, matReleve);
+  releve.rotation.x = -Math.PI / 2;
+  maquette.add(releve);
+  const matBordReleve = garder(new LineBasicMaterial({ color: VERT, transparent: true, opacity: 0 }));
+  const bordReleve = new LineSegments(garder(new EdgesGeometry(geoReleve)), matBordReleve);
+  bordReleve.rotation.x = -Math.PI / 2;
+  maquette.add(bordReleve);
+
   /* ---------- Faire vivre : les arbres ---------- */
   const matTronc = garder(new MeshStandardMaterial({ color: "#d9d4c7", roughness: 1 }));
   const matFeuille = garder(new MeshStandardMaterial({ color: VERT, roughness: 0.8, flatShading: true }));
@@ -300,9 +458,10 @@ export function creerMaquette(canvas: HTMLCanvasElement, o: OptionsMaquette): Ma
   });
 
   /* ---------- Caméra : du plan (vue du dessus) à la perspective ---------- */
-  const POLAIRE = [0.02, 0.32, 0.98, 1.06, 1.1];
-  const AZIMUT = [-0.15, -0.3, -0.62, -0.1, 0.42];
-  const RAYON = [44, 44, 50, 49, 52];
+  // Étudier : vue oblique sur le relief ; Concevoir : vue en plan ; puis la perspective.
+  const POLAIRE = [0.82, 0.03, 1.0, 1.06, 1.12];
+  const AZIMUT = [-0.55, -0.3, -0.62, -0.1, 0.42];
+  const RAYON = [50, 44, 56, 54, 52];
 
   /* ---------- État et boucle ---------- */
   let s = 0;
@@ -351,9 +510,16 @@ export function creerMaquette(canvas: HTMLCanvasElement, o: OptionsMaquette): Ma
       o.onEtape(i);
     }
 
-    // Étudier : le terrain s'efface doucement quand le bâtiment arrive.
-    matCourbes.opacity = 0.6 - 0.42 * lisse(1.2, 2.6, s);
+    // Étudier : relief, courbes de niveau, soleil. Le terrassement aplanit tout au début du chantier.
+    poserRelief(1 - lisse(1.0, 1.2, s));
+    matCourbes.opacity = 0.7 - 0.55 * lisse(1.0, 1.4, s);
     matParcelle.opacity = 0.55 - 0.3 * lisse(1.2, 2.6, s);
+    const soleilVisible = 1 - lisse(0.55, 1.0, s);
+    matCourse.opacity = 0.8 * soleilVisible;
+    matAstre.opacity = soleilVisible;
+    course.visible = astre.visible = soleilVisible > 0.001;
+    geoPlan.setDrawRange(0, Math.round(lisse(0.3, 0.85, s) * (nbPlan / 2)) * 2);
+    matPlan.opacity = 0.95 - 0.85 * lisse(1.05, 1.5, s);
 
     // Concevoir : les axes puis les arêtes se tracent, et s'estompent sous la construction.
     geoAxes.setDrawRange(0, Math.round(lisse(0.12, 0.6, s) * (nbAxes / 2)) * 2);
@@ -363,12 +529,12 @@ export function creerMaquette(canvas: HTMLCanvasElement, o: OptionsMaquette): Ma
 
     // Construire : chaque niveau monte à son tour (dalle, puis poteaux).
     niveaux.forEach((n, k) => {
-      const t = sortie(lisse(1.12 + k * 0.17, 1.38 + k * 0.17, s));
+      const t = sortie(lisse(1.38 + k * 0.11, 1.55 + k * 0.11, s));
       n.dalle.visible = t > 0.001;
       n.dalle.scale.set(1, Math.max(0.001, t), 1);
       n.dalle.position.y = k * HN + (DALLE / 2) * t - (1 - t) * 0.8;
       n.poteaux.forEach((p, j) => {
-        const u = sortie(lisse(1.2 + k * 0.17 + j * 0.008, 1.4 + k * 0.17 + j * 0.008, s));
+        const u = sortie(lisse(1.43 + k * 0.11 + j * 0.006, 1.59 + k * 0.11 + j * 0.006, s));
         p.visible = u > 0.001;
         p.scale.y = Math.max(0.001, u * n.hauteur);
         p.position.y = k * HN + DALLE + (u * n.hauteur) / 2;
@@ -379,11 +545,31 @@ export function creerMaquette(canvas: HTMLCanvasElement, o: OptionsMaquette): Ma
     const vitre = lisse(2.12, 2.5, s);
     matVitre.opacity = 0.32 * vitre;
     vitrages.forEach((v) => (v.visible = vitre > 0.001));
-    lames.forEach((l, j) => {
-      const u = sortie(lisse(2.2 + (j / lames.length) * 0.5, 2.3 + (j / lames.length) * 0.5, s));
+    // Le plan de relevé monte le long du bâtiment ; les brise-soleil se posent à son passage.
+    const releveY = 0.3 + lisse(2.15, 2.85, s) * 14.6;
+    const releveVu = lisse(2.1, 2.2, s) * (1 - lisse(2.85, 2.98, s));
+    releve.position.y = bordReleve.position.y = releveY;
+    releve.visible = bordReleve.visible = releveVu > 0.001;
+    matReleve.opacity = 0.16 * releveVu;
+    matBordReleve.opacity = 0.9 * releveVu;
+    lames.forEach((l) => {
+      const u = sortie(borne((releveY - (l.position.y - 1.4)) / 1.4));
       l.visible = u > 0.001;
       l.scale.y = Math.max(0.001, u);
     });
+
+    // La grue se dresse au début du chantier, tourne pendant les travaux, est démontée à la fin.
+    const montage = sortie(lisse(1.2, 1.38, s)) * (1 - lisse(3.05, 3.3, s));
+    grue.visible = montage > 0.001;
+    mat.scale.y = Math.max(0.001, montage);
+    tete.position.y = HM * montage;
+    tete.visible = montage > 0.97;
+    tete.rotation.y = 0.5 + (s - 1.2) * 1.7;
+    const chariot = 4 + 5 * (0.5 + 0.5 * Math.sin(s * 4.2));
+    const crochet = Math.min(HM - 2, 2.4 + borne((s - 1.38) / 0.6) * 3 * HN) - HM;
+    posCable.set([-chariot, 1.4, 0, -chariot, crochet + 0.25, 0]);
+    geoCable.attributes.position.needsUpdate = true;
+    charge.position.set(-chariot, crochet, 0);
     const suivi = lisse(2.55, 2.9, s) * (1 - lisse(3.25, 3.7, s));
     points.forEach(({ g, halo }, j) => {
       g.visible = suivi > 0.001;
@@ -393,8 +579,13 @@ export function creerMaquette(canvas: HTMLCanvasElement, o: OptionsMaquette): Ma
       (halo.material as MeshBasicMaterial).opacity = 0.35 * (1 - f);
     });
 
-    // Faire vivre : fenêtres éclairées, arbres qui poussent.
-    matVitre.emissiveIntensity = 0.85 * lisse(3.2, 3.8, s);
+    // Faire vivre : le soir tombe, les fenêtres s'éclairent, les arbres poussent.
+    const soir = lisse(3.3, 3.9, s);
+    ciel.intensity = 1.5 - 0.4 * soir;
+    soleil.intensity = 1.8 - 0.6 * soir;
+    (scene.background as Color).copy(nuit).lerp(crepuscule, soir);
+    matVitre.emissiveIntensity = 1.9 * lisse(3.2, 3.8, s);
+    matVitre.opacity = 0.32 * vitre + 0.3 * lisse(3.2, 3.8, s);
     arbres.forEach((a, j) => {
       const u = sortie(lisse(3.15 + j * 0.06, 3.5 + j * 0.06, s));
       a.visible = u > 0.001;
@@ -410,8 +601,8 @@ export function creerMaquette(canvas: HTMLCanvasElement, o: OptionsMaquette): Ma
       cible.y + r * Math.cos(pol),
       cible.z + r * Math.sin(pol) * Math.cos(azi),
     );
-    camera.up.set(0, 1, 0);
-    if (pol < 0.05) camera.up.set(-Math.sin(azi), 0, -Math.cos(azi));
+    // « Haut » de l'image = l'avant au sol : continu de la vue en plan à la perspective.
+    camera.up.set(-Math.sin(azi), 0, -Math.cos(azi));
     camera.lookAt(cible);
     renderer.render(scene, camera);
 
