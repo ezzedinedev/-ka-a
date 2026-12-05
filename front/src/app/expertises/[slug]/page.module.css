@@ -1,0 +1,539 @@
+/*
+ * Page d'une prestation. Même langage que l'accueil : fond blanc, cadre à encoches, bleu pour
+ * l'action, vert pour les repères. Chaque section a une seule idée.
+ */
+
+.hero,
+.couvre,
+.demarche,
+.preparer,
+.autres {
+  --bord: 1.25rem;
+  padding-inline: var(--bord);
+}
+
+@media (min-width: 768px) {
+  .hero,
+  .couvre,
+  .demarche,
+  .preparer,
+  .autres {
+    --bord: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero,
+  .couvre,
+  .demarche,
+  .preparer,
+  .autres {
+    --bord: 3rem;
+  }
+}
+
+.sectionTitre {
+  font-size: clamp(1.875rem, 3vw, 3rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.sectionChapeau {
+  max-width: 44ch;
+  margin-top: 0.875rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-gris);
+}
+
+/* ---------- Boutons ---------- */
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  width: max-content;
+  height: 3.5rem;
+  padding: 0.375rem 0.375rem 0.375rem 1.625rem;
+  border-radius: 999px;
+  background: var(--color-kaia-bleu);
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 200ms ease,
+    transform 160ms ease;
+}
+
+.action:hover {
+  background: var(--color-kaia-bleu-nuit);
+}
+
+.action:active {
+  transform: scale(0.98);
+}
+
+.pastille {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-kaia-bleu);
+  transition: transform 320ms var(--ease-kaia);
+}
+
+.action:hover .pastille {
+  transform: rotate(45deg);
+}
+
+.souligne {
+  padding-block: 0.25rem;
+  font-weight: 500;
+  color: var(--color-marine);
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 320ms var(--ease-kaia);
+}
+
+.souligne:hover {
+  background-size: 100% 1px;
+}
+
+/* ---------- Premier écran ---------- */
+
+.hero {
+  display: grid;
+  gap: 2.5rem;
+  padding-top: 6.5rem;
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: stretch;
+    gap: 4rem;
+    min-height: min(100svh, 56rem);
+    padding-top: 6.5rem;
+    padding-bottom: 2rem;
+  }
+}
+
+.texte {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 1rem;
+  animation: x-entre 900ms var(--ease-kaia) both;
+}
+
+@keyframes x-entre {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+.ariane ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  color: var(--color-gris);
+}
+
+.ariane li + li::before {
+  content: "/";
+  margin-right: 0.5rem;
+  color: #c6cdd8;
+}
+
+.ariane a:hover {
+  color: var(--color-kaia-bleu);
+}
+
+.ariane [aria-current] {
+  font-weight: 500;
+  color: var(--color-encre);
+}
+
+.rang {
+  margin-top: 2.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-kaia-vert);
+}
+
+.titre {
+  margin-top: 0.75rem;
+  font-size: clamp(2.25rem, 4vw, 4rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+  color: var(--color-marine);
+}
+
+.chapeau {
+  max-width: 42ch;
+  margin-top: 1.25rem;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--color-gris);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+  margin-top: 2rem;
+}
+
+.visuel {
+  aspect-ratio: 4 / 3;
+  animation: x-cadre 1100ms var(--ease-kaia) 120ms both;
+}
+
+@media (min-width: 1024px) {
+  .visuel {
+    aspect-ratio: auto;
+    min-height: 32rem;
+  }
+}
+
+@keyframes x-cadre {
+  from {
+    opacity: 0;
+    clip-path: inset(6% 0 0 0 round 1.75rem);
+  }
+}
+
+.photo {
+  object-fit: cover;
+}
+
+.repere {
+  display: inline-flex;
+  align-items: center;
+  height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  background: var(--color-papier);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-marine);
+}
+
+.rond {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--color-kaia-bleu);
+  color: #fff;
+  transition:
+    background-color 200ms ease,
+    transform 320ms var(--ease-kaia);
+}
+
+.rond:hover {
+  background: var(--color-kaia-bleu-nuit);
+  transform: rotate(45deg);
+}
+
+.synthese {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 999px;
+  background: rgb(14 21 37 / 0.55);
+  backdrop-filter: blur(6px);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #fff;
+}
+
+/* ---------- Ce que couvre la prestation ---------- */
+
+.couvre {
+  display: grid;
+  gap: 2rem;
+  padding-block: 5rem;
+}
+
+@media (min-width: 1024px) {
+  .couvre {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 4rem;
+    padding-block: 8rem;
+  }
+}
+
+.domaines {
+  counter-reset: domaine;
+  border-top: 1px solid var(--color-filet);
+}
+
+.domaines li {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1.125rem 0;
+  border-bottom: 1px solid var(--color-filet);
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--color-marine);
+}
+
+/* Un petit carré de plan devant chaque domaine. */
+.domaines li::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1.5px solid var(--color-kaia-bleu);
+  border-radius: 2px;
+  translate: 0 -0.15em;
+}
+
+/* ---------- Dans la démarche ---------- */
+
+.demarche {
+  padding-block: 5rem;
+  background: var(--color-papier);
+}
+
+@media (min-width: 1024px) {
+  .demarche {
+    padding-block: 7rem;
+  }
+}
+
+.etapes {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 3rem;
+}
+
+@media (min-width: 1024px) {
+  .etapes {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+.etape {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding: 1.5rem 1.25rem 1.75rem;
+  border-radius: 1.25rem;
+  background: #fff;
+  color: var(--color-gris);
+}
+
+.etape:not([data-ici]) .etapeTitre,
+.etape:not([data-ici]) .etapeTexte {
+  opacity: 0.62;
+}
+
+.etape[data-ici] {
+  background: var(--color-kaia-bleu);
+  color: rgb(255 255 255 / 0.85);
+  box-shadow: 0 18px 40px -22px rgb(15 51 165 / 0.7);
+}
+
+.etapeNumero {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-kaia-vert);
+}
+
+.etape[data-ici] .etapeNumero {
+  color: #b8e3a8;
+}
+
+.etapeTitre {
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--color-encre);
+}
+
+.etape[data-ici] .etapeTitre {
+  color: #fff;
+}
+
+.etapeTexte {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.etapeIci {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: max-content;
+  max-width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.etapeIci::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-kaia-vert);
+}
+
+/* ---------- Préparer la demande ---------- */
+
+.preparer {
+  display: grid;
+  gap: 2.5rem;
+  padding-block: 5rem;
+}
+
+@media (min-width: 1024px) {
+  .preparer {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: 4rem;
+    padding-block: 8rem;
+  }
+
+  .preparer > .action {
+    grid-column: 2;
+  }
+}
+
+.conseils {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.conseil {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--color-filet);
+  border-radius: 1.25rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--color-marine);
+}
+
+.conseilIcone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: rgb(15 51 165 / 0.07);
+  color: var(--color-kaia-bleu);
+}
+
+/* ---------- Les autres expertises ---------- */
+
+.autres {
+  padding-bottom: 6rem;
+}
+
+.autresTete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding-top: 3rem;
+  border-top: 1px solid var(--color-filet);
+}
+
+.autresListe {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+@media (min-width: 768px) {
+  .autresListe {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .autresListe {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+.autre {
+  display: grid;
+  gap: 0.75rem;
+  transition: transform 300ms var(--ease-kaia);
+}
+
+.autre:hover {
+  transform: translateY(-2px);
+}
+
+.autreImage {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--color-papier);
+}
+
+.autreImage img {
+  object-fit: cover;
+  transition: transform 700ms var(--ease-kaia);
+}
+
+.autre:hover .autreImage img {
+  transform: scale(1.03);
+}
+
+.autreNom {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-marine);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .texte,
+  .visuel {
+    animation: none;
+  }
+
+  .autre,
+  .autreImage img,
+  .pastille,
+  .rond {
+    transition-duration: 1ms;
+  }
+
+  .autre:hover,
+  .autre:hover .autreImage img {
+    transform: none;
+  }
+}

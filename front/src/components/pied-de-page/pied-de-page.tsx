@@ -8,6 +8,7 @@ import styles from "./pied-de-page.module.css";
 /* Mêmes pages que la navigation principale. Hors accueil, elles restent à construire. */
 const SITE = [
   { href: "/agence", label: "L’agence" },
+  { href: "/expertises", label: "Nos expertises" },
   { href: "/projets", label: "Nos projets" },
   { href: "/parlons-de-votre-projet", label: "Parlons de votre projet" },
   { href: "/espace-client", label: "Espace client" },

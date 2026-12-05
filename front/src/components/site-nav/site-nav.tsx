@@ -11,6 +11,7 @@ type Lien = { href: string; label: string };
 const LIENS: readonly Lien[] = [
   { href: "/", label: "Accueil" },
   { href: "/agence", label: "L’agence" },
+  { href: "/expertises", label: "Nos expertises" },
   { href: "/projets", label: "Nos projets" },
 ];
 const ESPACE_CLIENT: Lien = { href: "/espace-client", label: "Espace client" };

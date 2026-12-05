@@ -10,6 +10,8 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  // Adresse publique du site, pour les liens canoniques et les images de partage (domaine à confirmer par KAÏA).
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.kaiadeveloppement.com"),
   title: "KAÏA · Architecture et développement immobilier à Abidjan",
   description:
     "De la conception architecturale à la réalisation, KAÏA accompagne particuliers, entreprises et institutions dans leurs projets de construction.",

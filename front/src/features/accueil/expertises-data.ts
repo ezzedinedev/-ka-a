@@ -16,6 +16,10 @@ export type Expertise = {
   court: string;
   /** Description du cahier des charges : proposition éditoriale, à faire approuver par KAÏA. */
   description: string;
+  /** Ce que couvre la prestation : découpage de la description du cahier des charges (§4), rien de plus. */
+  domaines: readonly string[];
+  /** Étape de la démarche (demarche-data) où la prestation intervient, s'il y en a une. */
+  etapes?: readonly number[];
   image: StaticImageData;
   alt: string;
   /** Cadrage de la photo dans la lame (object-position). */
@@ -35,6 +39,8 @@ export const EXPERTISES: readonly Expertise[] = [
     court: "Architecture",
     description:
       "Conception de bâtiments et d’espaces adaptés aux usages, au contexte et aux exigences environnementales, de l’esquisse aux plans.",
+    domaines: ["Conception de bâtiments et d’espaces", "Adaptation aux usages et au contexte", "Prise en compte des exigences environnementales", "Études et esquisses", "Avant-projets et plans", "Visualisations"],
+    etapes: [1],
     image: architecture,
     alt: "Image de synthèse : villa contemporaine aux façades ocre et beige, brise-soleil ajourés et palmiers.",
     position: "38% 55%",
@@ -46,6 +52,8 @@ export const EXPERTISES: readonly Expertise[] = [
     court: "Génie civil",
     description:
       "Études techniques des ouvrages et infrastructures : analyse des contraintes, principes structurels, dimensionnement et coordination technique.",
+    domaines: ["Études techniques des ouvrages et infrastructures", "Analyse des contraintes", "Principes structurels", "Études de dimensionnement", "Coordination technique"],
+    etapes: [0],
     image: genieCivil,
     alt: "Grue à tour au-dessus d’une structure en béton en cours de construction.",
     position: "50% 40%",
@@ -56,6 +64,8 @@ export const EXPERTISES: readonly Expertise[] = [
     court: "Gestion de projets",
     description:
       "Organisation, planification, coordination des intervenants, suivi technique des travaux, contrôle des objectifs et assistance à la réception.",
+    domaines: ["Organisation et planification", "Coordination des intervenants", "Suivi technique des travaux", "Contrôle des objectifs", "Assistance à la réception"],
+    etapes: [2, 3],
     image: management,
     alt: "Ingénieure en casque blanc consultant un plan sur un terrain.",
     position: "50% 30%",
@@ -66,6 +76,8 @@ export const EXPERTISES: readonly Expertise[] = [
     court: "Urbanisme",
     description:
       "Analyse des territoires, planification spatiale, études urbaines, programmation et aménagement durable des espaces et des équipements.",
+    domaines: ["Analyse des territoires", "Planification spatiale", "Études urbaines", "Programmation", "Aménagement durable des espaces et des équipements"],
+    etapes: [0],
     image: urbanisme,
     alt: "Vue aérienne d’échangeurs routiers au cœur d’une grande ville.",
     position: "50% 55%",
@@ -76,6 +88,8 @@ export const EXPERTISES: readonly Expertise[] = [
     court: "Patrimoine",
     description:
       "Accompagnement dans la connaissance, l’entretien, la préservation et la valorisation du patrimoine bâti et immobilier.",
+    domaines: ["Connaissance du patrimoine bâti et immobilier", "Entretien", "Préservation", "Valorisation"],
+    etapes: [4],
     image: patrimoine,
     alt: "Deux techniciennes en casque examinant un mur ouvert lors d’un diagnostic.",
     position: "40% 35%",
@@ -86,6 +100,7 @@ export const EXPERTISES: readonly Expertise[] = [
     court: "Recherche et innovation",
     description:
       "Études exploratoires, recherche appliquée, expérimentation de méthodes, de matériaux et de solutions au service de l’innovation et de la durabilité.",
+    domaines: ["Études exploratoires", "Recherche appliquée", "Expérimentation de méthodes et de matériaux", "Solutions pour l’innovation et la durabilité"],
     image: recherche,
     alt: "Architecte assemblant une maquette d’aménagement à la pince.",
     position: "55% 45%",
@@ -96,6 +111,7 @@ export const EXPERTISES: readonly Expertise[] = [
     court: "Solutions digitales",
     description:
       "Analyse des besoins numériques, conception de solutions digitales adaptées aux métiers et accompagnement de leur mise en œuvre.",
+    domaines: ["Analyse des besoins numériques", "Conception de solutions adaptées aux métiers", "Accompagnement de la mise en œuvre"],
     image: digital,
     alt: "Plans de façade affichés sur l’écran d’un poste de conception.",
     position: "62% 50%",
@@ -106,8 +122,13 @@ export const EXPERTISES: readonly Expertise[] = [
     court: "Formation et conseil",
     description:
       "Renforcement des compétences, accompagnement technique, missions d’expertise et conseil dans les domaines d’intervention de KAÏA.",
+    domaines: ["Renforcement des compétences", "Accompagnement technique", "Missions d’expertise", "Conseil professionnel"],
     image: formation,
     alt: "Deux professionnels échangeant devant un projet de maison en 3D sur un ordinateur portable.",
     position: "55% 50%",
   },
 ];
+
+export function trouverExpertise(slug: string) {
+  return EXPERTISES.find((e) => e.slug === slug);
+}

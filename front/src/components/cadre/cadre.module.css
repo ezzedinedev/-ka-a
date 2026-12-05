@@ -1,0 +1,66 @@
+/* Cadre à encoches (voir cadre.tsx), même dessin que celui du premier écran. */
+
+.zone {
+  position: relative;
+}
+
+.cadre {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--r);
+  background: var(--color-papier);
+}
+
+.encoche {
+  position: absolute;
+  z-index: 2;
+  background: var(--fond);
+}
+
+.encoche::before,
+.encoche::after {
+  content: "";
+  position: absolute;
+  width: var(--r);
+  height: var(--r);
+  pointer-events: none;
+}
+
+.hautGauche {
+  top: 0;
+  left: 0;
+  padding: 0 0.625rem 0.625rem 0;
+  border-bottom-right-radius: var(--r);
+}
+
+.hautGauche::before {
+  top: 0;
+  left: 100%;
+  background: radial-gradient(circle at 100% 100%, transparent calc(var(--r) - 0.5px), var(--fond) var(--r));
+}
+
+.hautGauche::after {
+  top: 100%;
+  left: 0;
+  background: radial-gradient(circle at 100% 100%, transparent calc(var(--r) - 0.5px), var(--fond) var(--r));
+}
+
+.basDroite {
+  right: 0;
+  bottom: 0;
+  padding: 0.625rem 0 0 0.625rem;
+  border-top-left-radius: var(--r);
+}
+
+.basDroite::before {
+  right: 100%;
+  bottom: 0;
+  background: radial-gradient(circle at 0 0, transparent calc(var(--r) - 0.5px), var(--fond) var(--r));
+}
+
+.basDroite::after {
+  right: 0;
+  bottom: 100%;
+  background: radial-gradient(circle at 0 0, transparent calc(var(--r) - 0.5px), var(--fond) var(--r));
+}
