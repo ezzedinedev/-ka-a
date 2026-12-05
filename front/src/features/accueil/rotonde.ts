@@ -1,20 +1,21 @@
 /**
- * La salle de Fada : les rendus de l'aérogare sont accrochés comme des tirages sur un hémicycle,
- * dans l'ordre d'une visite. À l'arrêt, la caméra s'approche du tirage regardé ; dès qu'on bouge,
- * elle recule au centre de la salle et l'on voit l'hémicycle entier.
+ * La salle de Fada : les rendus de l'aérogare sont accrochés en tirages cintrés sur un hémicycle,
+ * dans l'ordre d'une visite, au-dessus d'un sol miroir. Le défilement de la page fait avancer la
+ * visite : la caméra marque une pause face à chaque tirage, recule au centre de la salle pendant
+ * qu'elle tourne vers le suivant, et un tracé bleu se dessine au sol à mesure qu'on avance.
  *
- * Module chargé à la demande (import dynamique) quand la section approche : three.js ne pèse rien
- * sur le premier écran. Le rendu ne tourne que pendant un mouvement (rotation, entrée, glisser,
- * parallaxe) et s'arrête hors écran. Aucun bâtiment n'est modélisé : seuls les rendus fournis sont
- * montrés, la 3D ne fait que les mettre en espace.
+ * Module chargé à la demande (import dynamique) quand la section approche. Le rendu ne tourne que
+ * pendant un mouvement et s'arrête hors écran. Aucun bâtiment n'est modélisé : seuls les rendus
+ * fournis sont montrés, la 3D ne fait que les mettre en espace.
  */
 import {
   BackSide,
-  CylinderGeometry,
   CanvasTexture,
   CircleGeometry,
   Color,
+  CylinderGeometry,
   DirectionalLight,
+  DoubleSide,
   Fog,
   Group,
   HemisphereLight,
@@ -37,9 +38,11 @@ export type Tirage = { url: (largeur: number) => string; largeur: number; hauteu
 
 export type OptionsRotonde = {
   tirages: readonly Tirage[];
-  /** Mode doux : pas d'entrée, pas de parallaxe, changements immédiats. */
+  /** Mode doux : pas d'entrée, pas de recul ni de parallaxe, on passe d'un tirage à l'autre sans rotation. */
   doux: boolean;
   onActive: (i: number) => void;
+  /** Appui sur un tirage : la page défile jusqu'à lui. */
+  onChoisir: (i: number) => void;
   onPret: () => void;
   onPerte: () => void;
   /** Largeur (px) occupée à gauche de la toile par la fiche posée dessus ; 0 si rien n'est posé. */
@@ -47,16 +50,17 @@ export type OptionsRotonde = {
 };
 
 export type Rotonde = {
-  aller: (i: number) => void;
-  /** Vue suivante (+1) ou précédente (-1), comptée depuis la vue visée : les clics rapides s'additionnent. */
-  decaler: (d: number) => void;
+  /** Avancement de la visite, de 0 (premier tirage) à 1 (dernier), lu sur le défilement. */
+  suivre: (p: number) => void;
   /** Lance l'entrée (les tirages montent du sol) ; sans effet en mode doux ou si déjà faite. */
   entrer: () => void;
+  /** À rappeler quand la mise en page change (la fiche change de taille). */
+  mesurer: () => void;
   detruire: () => void;
 };
 
 const PAPIER = "#f4f6f8";
-const SOL = "#e8ecf1";
+const SOL = "#eef1f5";
 const BLEU = "#0f33a5";
 const VERT = "#5aae3e";
 
@@ -66,6 +70,7 @@ const ECART = 1.15; // espace entre deux tirages, mesuré sur le pourtour
 const FORMAT_MIN = 1.3;
 const FORMAT_MAX = 3;
 const SOL_Y = -H / 2 - 0.8;
+const SEGMENTS_TRACE = 480;
 
 const amorti = (vitesse: number, dt: number) => 1 - Math.exp(-vitesse * dt);
 const sortieExpo = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
@@ -88,18 +93,12 @@ function segment(r: number, h: number, l: number) {
   return g;
 }
 
-/** Ombre portée douce, dessinée une fois sur un petit canevas. */
-function textureOmbre() {
+/** Petite texture dessinée une fois sur un canevas. */
+function peindre(l: number, h: number, dessin: (g: CanvasRenderingContext2D) => void) {
   const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 64;
-  const g = c.getContext("2d")!;
-  const d = g.createRadialGradient(128, 32, 0, 128, 32, 128);
-  d.addColorStop(0, "rgba(11, 26, 74, 0.26)");
-  d.addColorStop(0.45, "rgba(11, 26, 74, 0.08)");
-  d.addColorStop(1, "rgba(11, 26, 74, 0)");
-  g.fillStyle = d;
-  g.fillRect(0, 0, 256, 64);
+  c.width = l;
+  c.height = h;
+  dessin(c.getContext("2d")!);
   const t = new CanvasTexture(c);
   t.colorSpace = SRGBColorSpace;
   return t;
@@ -111,8 +110,7 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
 
   const scene = new Scene();
   scene.background = new Color(PAPIER);
-
-  const camera = new PerspectiveCamera(40, 1, 0.1, 80);
+  const camera = new PerspectiveCamera(40, 1, 0.1, 90);
 
   scene.add(new HemisphereLight("#ffffff", "#d9dee6", 2.2));
   const soleil = new DirectionalLight("#ffffff", 1.4);
@@ -133,44 +131,83 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
       s += l + ECART;
     }
   }
+  const premier = angles[0];
+  const dernier = angles[N - 1];
 
   scene.fog = new Fog(PAPIER, R * 0.8, R * 2.2);
 
   const salle = new Group();
   scene.add(salle);
 
-  /* ---------- Le sol : un disque clair, un cercle bleu fin et un repère par tirage ---------- */
   const jetables: { dispose: () => void }[] = [];
   const garder = <T extends { dispose: () => void }>(x: T) => (jetables.push(x), x);
 
-  const sol = new Mesh(garder(new CircleGeometry(R * 3, 96)), garder(new MeshBasicMaterial({ color: SOL })));
+  /* ---------- Le sol miroir : un disque clair, translucide, sous lequel on voit les reflets ---------- */
+  const sol = new Mesh(
+    garder(new CircleGeometry(R * 3, 96)),
+    garder(new MeshBasicMaterial({ color: SOL, transparent: true, opacity: 0.72, depthWrite: false })),
+  );
   sol.rotation.x = -Math.PI / 2;
   sol.position.y = SOL_Y;
+  sol.renderOrder = 2;
   scene.add(sol);
 
-  const cercle = new Mesh(
-    garder(new RingGeometry(R - 1.02, R - 1, 160)),
-    garder(new MeshBasicMaterial({ color: BLEU, transparent: true, opacity: 0.22, depthWrite: false })),
-  );
-  cercle.rotation.x = -Math.PI / 2;
-  cercle.position.y = SOL_Y + 0.004;
-  salle.add(cercle);
+  /* ---------- Le tracé de la visite : un arc fin sur toute la salle, et sa part parcourue en bleu ---------- */
+  const arc = (r1: number, r2: number, couleur: string, opacite: number) => {
+    // Repère miroir (x inversé) : l'angle du tracé croît comme celui des tirages.
+    const g = garder(new RingGeometry(r1, r2, SEGMENTS_TRACE, 1, Math.PI / 2 + premier - 0.25, dernier - premier + 0.5));
+    const m = new Mesh(
+      g,
+      garder(new MeshBasicMaterial({ color: couleur, transparent: true, opacity: opacite, depthWrite: false, side: DoubleSide })),
+    );
+    m.rotation.x = -Math.PI / 2;
+    m.scale.x = -1;
+    m.position.y = SOL_Y + 0.004;
+    m.renderOrder = 3;
+    salle.add(m);
+    return m;
+  };
+  arc(R - 1.015, R - 0.985, BLEU, 0.18);
+  const trace = arc(R - 1.035, R - 0.965, BLEU, 0.9);
+  const indexTrace = trace.geometry.index!.count / SEGMENTS_TRACE;
 
-  const ombre = garder(textureOmbre());
+  /* ---------- Les tirages, leurs reflets, leurs ombres ---------- */
+  const ombre = garder(
+    peindre(256, 64, (g) => {
+      const d = g.createRadialGradient(128, 32, 0, 128, 32, 128);
+      d.addColorStop(0, "rgba(11, 26, 74, 0.26)");
+      d.addColorStop(0.45, "rgba(11, 26, 74, 0.08)");
+      d.addColorStop(1, "rgba(11, 26, 74, 0)");
+      g.fillStyle = d;
+      g.fillRect(0, 0, 256, 64);
+    }),
+  );
+  // Le reflet s'efface en s'éloignant du sol (bas du tirage opaque, milieu transparent).
+  const fondu = garder(
+    peindre(4, 128, (g) => {
+      const d = g.createLinearGradient(0, 128, 0, 0);
+      d.addColorStop(0, "#fff");
+      d.addColorStop(0.55, "#000");
+      g.fillStyle = d;
+      g.fillRect(0, 0, 4, 128);
+    }),
+  );
+
   const chargeur = new TextureLoader();
   const largeurTexture = canvas.clientWidth > 1000 ? 1920 : 1080;
   const anisotropie = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  const geoRepere = garder(new PlaneGeometry(0.035, 0.7));
+  let premiere = false;
+  let detruit = false;
 
   type Piece = {
     groupe: Group;
-    cadre: Mesh;
+    reflet: Group;
     image: MeshBasicMaterial;
+    miroir: MeshBasicMaterial;
     ombre: MeshBasicMaterial;
     repere: MeshBasicMaterial;
   };
-
-  const geoRepere = garder(new PlaneGeometry(0.035, 0.7));
-  let premiere = false;
 
   const pieces: Piece[] = o.tirages.map((t, i) => {
     const l = largeurs[i];
@@ -181,7 +218,6 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
     groupe.rotation.y = -a;
     salle.add(groupe);
 
-    // Tirage cintré : un morceau du cylindre de la salle, vu de l'intérieur, sur un fond blanc.
     const cadre = new Mesh(
       garder(segment(R + 0.06, H + MARGE * 2, l + MARGE * 2)),
       garder(new MeshStandardMaterial({ color: "#ffffff", roughness: 0.85, side: BackSide })),
@@ -190,23 +226,40 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
     cadre.userData.i = i;
     groupe.add(cadre);
 
+    const geoImage = garder(segment(R, H, l));
     const image = garder(new MeshBasicMaterial({ color: "#dde2e9", side: BackSide }));
-    const plan = new Mesh(garder(segment(R, H, l)), image);
+    const plan = new Mesh(geoImage, image);
     plan.position.z = R;
     plan.userData.i = i;
     groupe.add(plan);
+
+    // Reflet : le même tirage retourné sous le sol, vu à travers le sol translucide.
+    const reflet = new Group();
+    reflet.position.copy(groupe.position);
+    reflet.rotation.y = -a;
+    salle.add(reflet);
+    const miroir = garder(
+      new MeshBasicMaterial({ color: "#dde2e9", alphaMap: fondu, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide }),
+    );
+    const copie = new Mesh(geoImage, miroir);
+    copie.position.z = R;
+    copie.scale.y = -1;
+    copie.renderOrder = 1;
+    reflet.add(copie);
 
     const matOmbre = garder(new MeshBasicMaterial({ map: ombre, transparent: true, depthWrite: false }));
     const tache = new Mesh(garder(new PlaneGeometry(l * 1.1, 1.3)), matOmbre);
     tache.rotation.x = -Math.PI / 2;
     tache.position.set(0, SOL_Y + 0.002, 0.7);
+    tache.renderOrder = 3;
     groupe.add(tache);
 
-    // Repère au sol, sur le cercle, face au tirage.
+    // Repère au sol, sur le tracé, face au tirage.
     const repere = garder(new MeshBasicMaterial({ color: BLEU, transparent: true, opacity: 0.5, depthWrite: false }));
     const trait = new Mesh(geoRepere, repere);
     trait.rotation.x = -Math.PI / 2;
-    trait.position.set(0, SOL_Y + 0.006, 1.35);
+    trait.position.set(0, SOL_Y + 0.006, 1.0);
+    trait.renderOrder = 4;
     groupe.add(trait);
 
     chargeur.load(t.url(largeurTexture), (tex: Texture) => {
@@ -223,9 +276,11 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
         tex.repeat.y = vrai / formats[i];
         tex.offset.y = (1 - tex.repeat.y) / 2;
       }
-      image.map = tex;
-      image.color.set("#ffffff");
-      image.needsUpdate = true;
+      for (const m of [image, miroir]) {
+        m.map = tex;
+        m.color.set("#ffffff");
+        m.needsUpdate = true;
+      }
       if (!premiere) {
         premiere = true;
         o.onPret();
@@ -233,23 +288,22 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
       demander();
     });
 
-    return { groupe, cadre, image, ombre: matOmbre, repere };
+    return { groupe, reflet, image, miroir, ombre: matOmbre, repere };
   });
 
   /* ---------- État ---------- */
-  let detruit = false;
   let visible = false;
   let largeur = 1;
   let hauteur = 1;
-  let rot = angles[0];
-  let cible = angles[0];
-  let distance = R * 1.1;
+  let rot = premier;
+  let cible = premier;
   const loin = R * 1.1;
-  let active = 0;
-  let entree = o.doux ? 1 : 0; // 0 → 1 pendant l'entrée, sinon 1
-  let entreeLancee = o.doux;
+  let distance = loin;
   let pres = 10; // recul de la caméra face au tirage actif
   let libre = 1; // largeur de toile laissée libre par la fiche
+  let active = 0;
+  let entree = o.doux ? 1 : 0; // 0 → 1 pendant l'entrée
+  let entreeLancee = o.doux;
   const parallaxe = { x: 0, y: 0, cx: 0, cy: 0 };
 
   /** Recul de la caméra pour que le tirage actif tienne dans le cadre, en hauteur comme en largeur. */
@@ -264,23 +318,12 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
 
   const plusProche = (x: number) => {
     let meilleur = 0;
-    let ecart = Infinity;
     angles.forEach((a, i) => {
-      const e = Math.abs(a - x);
-      if (e < ecart) {
-        ecart = e;
-        meilleur = i;
-      }
+      if (Math.abs(a - x) < Math.abs(angles[meilleur] - x)) meilleur = i;
     });
     return meilleur;
   };
 
-  const angleVers = (i: number) => angles[i];
-  const premier = angles[0];
-  const dernier = angles[N - 1];
-  /** Au-delà des bouts de l'hémicycle, la salle résiste (effet élastique). */
-  const borner = (x: number) =>
-    x < premier ? premier - (premier - x) * 0.3 : x > dernier ? dernier + (x - dernier) * 0.3 : x;
   /** Recul : 0 face à un tirage, 1 au centre de la salle. */
   const recul = () =>
     o.doux ? 0 : Math.min(1, Math.max(Math.abs(cible - rot) / 0.5, Math.abs(rot - angles[plusProche(rot)]) / 0.22));
@@ -288,7 +331,6 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
   /* ---------- Boucle, seulement quand quelque chose bouge ---------- */
   let image = 0;
   let avant = 0;
-  let glisse = false;
 
   const demander = () => {
     if (!image && visible && !detruit) {
@@ -301,18 +343,17 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
     image = 0;
     const dt = Math.min(0.05, (maintenant - avant) / 1000);
     avant = maintenant;
-    let bouge = glisse;
+    let bouge = false;
 
     // Pendant l'entrée, la salle attend que les tirages soient levés avant de tourner.
     const attente = entreeLancee && entree < 0.5;
-    if (!glisse && !attente) {
-      rot += (cible - rot) * amorti(3.2, dt);
+    if (!attente) {
+      rot += (cible - rot) * amorti(o.doux ? 60 : 3.6, dt);
       if (Math.abs(cible - rot) > 1e-4) bouge = true;
       else rot = cible;
     }
-    const k = attente ? 1 : recul();
-    const voulu = pres + (loin - pres) * k;
-    distance += (voulu - distance) * amorti(2.6, dt);
+    const voulu = pres + (loin - pres) * (attente ? 1 : recul());
+    distance += (voulu - distance) * amorti(o.doux ? 60 : 2.6, dt);
     if (Math.abs(voulu - distance) > 1e-3) bouge = true;
 
     parallaxe.cx += (parallaxe.x - parallaxe.cx) * amorti(3, dt);
@@ -338,15 +379,24 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
       o.onActive(i);
     }
 
+    // Part du tracé parcourue : jusqu'au point de la salle qu'on regarde.
+    const fait = Math.min(1, Math.max(0, (rot - premier + 0.25) / (dernier - premier + 0.5)));
+    trace.geometry.setDrawRange(0, Math.round(fait * SEGMENTS_TRACE) * indexTrace);
+
     pieces.forEach((p, k) => {
       const e = Math.abs(angles[k] - rot);
       // Les tirages montent du sol l'un après l'autre, en partant de celui qu'on regarde.
       const retard = Math.min(0.4, e * 0.18);
       const t = sortieExpo(Math.max(0, (entree - retard) / (1 - retard)));
-      p.groupe.position.y = -(1 - t) * (H + 2.6);
+      const leve = -(1 - t) * (H + 2.6);
+      p.groupe.position.y = leve;
+      p.reflet.position.y = 2 * SOL_Y - leve;
       p.ombre.opacity = t;
       // Le tirage regardé est en pleine lumière, les autres s'éteignent.
-      p.image.color.setScalar(p.image.map ? 1 - 0.45 * lisse(0.03, 0.6, e) : 0.87);
+      const lumiere = p.image.map ? 1 - 0.45 * lisse(0.03, 0.6, e) : 0.87;
+      p.image.color.setScalar(lumiere);
+      p.miroir.color.setScalar(lumiere);
+      p.miroir.opacity = 0.5 * t * t * t;
       p.repere.color.set(k === active ? VERT : BLEU);
       p.repere.opacity = k === active ? 1 : 0.45;
     });
@@ -375,87 +425,41 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
     dessiner();
   };
 
-  /* ---------- Glisser, toucher un tirage ---------- */
+  /* ---------- Souris : parallaxe ; appui sur un tirage : on y va ---------- */
   const rayon = new Raycaster();
   const point = new Vector2();
-  let depart = { x: 0, rot: 0, t: 0 };
-  let derniers: { x: number; t: number }[] = [];
-  let parcouru = 0;
-  let pointeur: number | null = null;
-
-  /** Radians par pixel : le tirage suit le doigt. */
-  const parPixel = () => {
-    const unites = 2 * distance * Math.tan((camera.fov * Math.PI) / 360);
-    return unites / hauteur / R;
-  };
-
-  const appui = (e: PointerEvent) => {
-    if (pointeur !== null || (e.pointerType === "mouse" && e.button !== 0)) return;
-    pointeur = e.pointerId;
-    glisse = true;
-    parcouru = 0;
-    depart = { x: e.clientX, rot, t: e.timeStamp };
-    derniers = [{ x: e.clientX, t: e.timeStamp }];
-    canvas.setPointerCapture(e.pointerId);
-    canvas.dataset.glisse = "";
-    demander();
-  };
+  let appui = { x: 0, y: 0 };
 
   const deplacement = (e: PointerEvent) => {
-    if (e.pointerId !== pointeur) {
-      if (e.pointerType === "mouse" && !o.doux) {
-        const r = canvas.getBoundingClientRect();
-        parallaxe.x = ((e.clientX - r.left) / r.width - 0.5) * 2;
-        parallaxe.y = -((e.clientY - r.top) / r.height - 0.5) * 2;
-        demander();
-      }
-      return;
-    }
-    const dx = e.clientX - depart.x;
-    parcouru = Math.max(parcouru, Math.abs(dx));
-    rot = borner(depart.rot - dx * parPixel());
-    cible = rot;
-    derniers.push({ x: e.clientX, t: e.timeStamp });
-    if (derniers.length > 5) derniers.shift();
+    if (e.pointerType !== "mouse" || o.doux) return;
+    const r = canvas.getBoundingClientRect();
+    parallaxe.x = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    parallaxe.y = -((e.clientY - r.top) / r.height - 0.5) * 2;
     demander();
   };
-
-  const relache = (e: PointerEvent) => {
-    if (e.pointerId !== pointeur) return;
-    pointeur = null;
-    glisse = false;
-    delete canvas.dataset.glisse;
-
-    if (parcouru < 6 && e.type === "pointerup") {
-      // Un simple appui : on va au tirage touché.
-      const r = canvas.getBoundingClientRect();
-      point.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-      rayon.setFromCamera(point, camera);
-      const touche = rayon.intersectObjects(pieces.map((p) => p.groupe), true).find((x) => x.object.userData.i !== undefined);
-      cible = touche ? angleVers(touche.object.userData.i as number) : angleVers(plusProche(rot));
-    } else {
-      // Élan du geste, puis on se pose sur le tirage le plus proche.
-      const a = derniers[0];
-      const b = derniers[derniers.length - 1];
-      const v = b.t > a.t ? (b.x - a.x) / (b.t - a.t) : 0; // px/ms
-      const projete = rot - v * 180 * parPixel();
-      cible = angles[plusProche(projete)];
-    }
-    if (o.doux) rot = cible;
-    demander();
-  };
-
   const sortie = () => {
     parallaxe.x = 0;
     parallaxe.y = 0;
     demander();
   };
+  const enfonce = (e: PointerEvent) => {
+    appui = { x: e.clientX, y: e.clientY };
+  };
+  const clic = (e: MouseEvent) => {
+    if (Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 6) return;
+    const r = canvas.getBoundingClientRect();
+    point.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    rayon.setFromCamera(point, camera);
+    const touche = rayon
+      .intersectObjects(pieces.map((p) => p.groupe), true)
+      .find((x) => x.object.userData.i !== undefined);
+    if (touche) o.onChoisir(touche.object.userData.i as number);
+  };
 
-  canvas.addEventListener("pointerdown", appui);
   canvas.addEventListener("pointermove", deplacement);
-  canvas.addEventListener("pointerup", relache);
-  canvas.addEventListener("pointercancel", relache);
   canvas.addEventListener("pointerleave", sortie);
+  canvas.addEventListener("pointerdown", enfonce);
+  canvas.addEventListener("click", clic);
 
   const perte = (e: Event) => {
     e.preventDefault();
@@ -479,32 +483,33 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
   mesurer();
 
   return {
-    aller(i) {
-      cible = angleVers(((i % N) + N) % N);
+    suivre(p) {
+      // Chaque tirage tient la scène une moitié de chapitre ; la rotation se fait dans l'autre moitié.
+      const x = Math.min(1, Math.max(0, p)) * (N - 1);
+      const i = Math.min(N - 2, Math.floor(x));
+      const t = o.doux ? Math.round(x - i) : lisse(0.25, 0.75, x - i);
+      cible = angles[i] + (angles[i + 1] - angles[i]) * t;
       if (o.doux) rot = cible;
       demander();
-    },
-    decaler(d) {
-      this.aller(plusProche(cible) + d);
     },
     entrer() {
       if (entreeLancee) return;
       entreeLancee = true;
-      // Les tirages montent, la salle est vue du centre, puis la caméra tourne et s'approche du premier.
-      rot = angles[0] - 0.35;
+      // Les tirages montent, la salle est vue du centre, puis la caméra tourne et s'approche.
+      rot = cible - 0.35;
       distance = loin;
       demander();
     },
+    mesurer,
     detruire() {
       detruit = true;
       cancelAnimationFrame(image);
       taille.disconnect();
       vue.disconnect();
-      canvas.removeEventListener("pointerdown", appui);
       canvas.removeEventListener("pointermove", deplacement);
-      canvas.removeEventListener("pointerup", relache);
-      canvas.removeEventListener("pointercancel", relache);
       canvas.removeEventListener("pointerleave", sortie);
+      canvas.removeEventListener("pointerdown", enfonce);
+      canvas.removeEventListener("click", clic);
       canvas.removeEventListener("webglcontextlost", perte);
       jetables.forEach((x) => x.dispose());
       renderer.dispose();

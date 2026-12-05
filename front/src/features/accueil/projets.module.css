@@ -1,17 +1,34 @@
 /*
- * « Nos projets » : la rotonde (voir projets.tsx et rotonde.ts).
- * Grand écran : la salle occupe toute la section ; titre en haut à gauche, fiche en bas à gauche,
- * commandes en bas à droite, posés sur la scène.
+ * « Nos projets » : la salle de Fada (voir projets.tsx et rotonde.ts).
+ * La section mesure un écran plus un chapitre par vue ; la scène y reste figée (sticky) et le
+ * défilement fait avancer la visite.
+ * Grand écran : la salle occupe toute la scène ; titre en haut à gauche, fiche en bas à gauche,
+ * commandes en bas à droite, posés dessus.
  * Téléphone et tablette : titre, salle, commandes et fiche les uns sous les autres.
  */
 
 .section {
   --r: 1.75rem;
   --bord: 1.25rem;
+  --chapitre: 45svh;
   position: relative;
   padding: 5rem 0 3.5rem;
   background: var(--color-papier);
-  overflow: hidden;
+  overflow: clip;
+}
+
+.section:not(.repli) {
+  height: calc(100svh + (8 - 1) * var(--chapitre));
+  padding: 0;
+}
+
+.scene {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  padding: 5.25rem 0 1.25rem;
 }
 
 @media (min-width: 768px) {
@@ -49,22 +66,18 @@
 
 .salle {
   position: relative;
-  height: clamp(15rem, 42svh, 26rem);
-  margin-top: 1rem;
+  flex: 1 1 auto;
+  min-height: 9rem;
+  margin-top: 0.5rem;
 }
 
 .toile {
   display: block;
   width: 100%;
   height: 100%;
-  touch-action: pan-y;
-  cursor: grab;
+  cursor: pointer;
   opacity: 0;
   transition: opacity 900ms var(--ease-kaia);
-}
-
-.toile[data-glisse] {
-  cursor: grabbing;
 }
 
 .section[data-pret] .toile {
@@ -170,6 +183,11 @@
 
 .bouton:active {
   transform: scale(0.95);
+}
+
+.bouton:disabled {
+  opacity: 0.4;
+  pointer-events: none;
 }
 
 /* ---------- Fiche du projet ---------- */
@@ -308,21 +326,24 @@
 @media (min-width: 1024px) {
   .section:not(.repli) {
     --bord: 3rem;
-    height: 100svh;
+    --chapitre: 50svh;
+  }
+
+  .scene {
+    display: block;
     min-height: 44rem;
     padding: 0;
   }
 
-  .section:not(.repli) .entete {
+  .scene .entete {
     position: absolute;
     top: 6.25rem;
     left: 0;
   }
 
-  .section:not(.repli) .salle {
+  .scene .salle {
     position: absolute;
     inset: 0;
-    height: auto;
     margin: 0;
   }
 
@@ -344,12 +365,37 @@
     margin-right: 0.875rem;
   }
 
-  .section:not(.repli) .carte {
+  .scene .carte {
     position: absolute;
     left: var(--bord);
     bottom: 3rem;
     width: min(26rem, 32vw);
     margin: 0;
+  }
+}
+
+/* Téléphone : la fiche se resserre pour laisser la place à la salle. */
+@media (max-width: 1023px) {
+  .scene .carte {
+    padding: 1.125rem 1.25rem 1rem;
+  }
+
+  /* La phrase dit déjà la phase, le maître d'ouvrage et le groupement : elle remplace le tableau. */
+  .scene .fiche2 {
+    display: none;
+  }
+
+  .scene .carteTexte {
+    font-size: 0.875rem;
+  }
+
+  .scene .carteTitre {
+    margin-top: 0.625rem;
+    font-size: 1.25rem;
+  }
+
+  .scene .carteBas {
+    margin-top: 0.875rem;
   }
 }
 

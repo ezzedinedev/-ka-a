@@ -24,6 +24,21 @@ const lireWebgl = () => {
 };
 const rien = () => () => {};
 
+/** Avancement de la visite : 0 quand la section touche le haut de l'écran, 1 quand elle le quitte. */
+function avancement(el: HTMLElement) {
+  const course = el.offsetHeight - innerHeight;
+  return course > 0 ? Math.min(1, Math.max(0, -el.getBoundingClientRect().top / course)) : 0;
+}
+
+/** Aller à une vue : on défile jusqu'au moment où la scène la montre de face. */
+function allerA(el: HTMLElement, i: number) {
+  const course = el.offsetHeight - innerHeight;
+  const haut = el.getBoundingClientRect().top + scrollY;
+  const j = Math.min(N - 1, Math.max(0, i));
+  const doux = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  scrollTo({ top: haut + (j / (N - 1)) * course, behavior: doux ? "auto" : "smooth" });
+}
+
 function Fleche({ sens = "droite" }: { sens?: "gauche" | "droite" | "diagonale" }) {
   const d = sens === "diagonale" ? "M3.5 10.5 10.5 3.5M5 3.5h5.5V9" : "M2.5 7h9M8 3.5 11.5 7 8 10.5";
   return (
@@ -35,8 +50,9 @@ function Fleche({ sens = "droite" }: { sens?: "gauche" | "droite" | "diagonale" 
 
 /**
  * « Nos projets » : l'aérogare de Fada N'Gourma en 3D. Ses huit rendus sont accrochés sur un
- * hémicycle, dans l'ordre d'une visite ; on parcourt la salle au doigt, à la souris, avec les
- * flèches ou en touchant un tirage. La fiche du projet reste lisible en HTML à côté de la scène.
+ * hémicycle, dans l'ordre d'une visite. La scène reste à l'écran pendant que la section défile, et
+ * le défilement fait avancer la visite ; les flèches et l'appui sur un tirage font défiler la page
+ * jusqu'à la vue voulue. La fiche du projet reste lisible en HTML à côté de la scène.
  * Sans WebGL (ou si le contexte est perdu), les mêmes vues en bande de cartes.
  */
 export function Projets() {
@@ -44,7 +60,7 @@ export function Projets() {
   const [perdu, setPerdu] = useState(false);
   const [active, setActive] = useState(0);
   const [pret, setPret] = useState(false);
-  const [touche, setTouche] = useState(false);
+  const [parti, setParti] = useState(false);
   const section = useRef<HTMLElement>(null);
   const toile = useRef<HTMLCanvasElement>(null);
   const rotonde = useRef<Rotonde | null>(null);
@@ -73,6 +89,7 @@ export function Projets() {
             })),
             doux,
             onActive: setActive,
+            onChoisir: (i) => allerA(el, i),
             onPret: () => setPret(true),
             onPerte: () => setPerdu(true),
             gauche: () => {
@@ -81,6 +98,7 @@ export function Projets() {
               return fiche.getBoundingClientRect().right - canvas.getBoundingClientRect().left + 32;
             },
           });
+          rotonde.current.suivre(avancement(el));
           entree.observe(el);
         });
       },
@@ -93,12 +111,29 @@ export function Projets() {
           entree.disconnect();
         }
       },
-      { threshold: 0.35 },
+      { rootMargin: "0px 0px -45% 0px" },
     );
     proche.observe(el);
 
+    // Le défilement fait avancer la visite.
+    let image = 0;
+    const lire = () => {
+      image = 0;
+      const p = avancement(el);
+      rotonde.current?.suivre(p);
+      if (p > 0.02) setParti(true);
+    };
+    const demander = () => {
+      if (!image) image = requestAnimationFrame(lire);
+    };
+    addEventListener("scroll", demander, { passive: true });
+    addEventListener("resize", demander);
+
     return () => {
       annule = true;
+      cancelAnimationFrame(image);
+      removeEventListener("scroll", demander);
+      removeEventListener("resize", demander);
       proche.disconnect();
       entree.disconnect();
       rotonde.current?.detruire();
@@ -106,10 +141,7 @@ export function Projets() {
     };
   }, [en3d]);
 
-  const decaler = (d: number) => {
-    setTouche(true);
-    rotonde.current?.decaler(d);
-  };
+  const aller = (i: number) => section.current && allerA(section.current, i);
 
   const vue = VUES[active];
 
@@ -183,29 +215,31 @@ export function Projets() {
 
   return (
     <section ref={section} aria-labelledby="projets-titre" className={styles.section} data-pret={pret || undefined}>
+      <div className={styles.scene}>
       {titre}
 
       <div className={styles.salle}>
-        <canvas ref={toile} className={styles.toile} aria-hidden="true" onPointerDown={() => setTouche(true)} />
+        <canvas ref={toile} className={styles.toile} aria-hidden="true" />
       </div>
 
       <div className={styles.commandes}>
-        <p className={styles.indice} data-cache={touche || undefined} aria-hidden="true">
+        <p className={styles.indice} data-cache={parti || undefined} aria-hidden="true">
           <span className={styles.indiceTrait} />
-          Faites glisser pour parcourir la salle
+          Défilez pour parcourir la salle
         </p>
         <p className={styles.compteur} aria-hidden="true">
           <span className={styles.compteurActif}>{deux(active + 1)}</span> / {deux(N)}
         </p>
-        <button type="button" className={styles.bouton} onClick={() => decaler(-1)} aria-label="Vue précédente">
+        <button type="button" className={styles.bouton} onClick={() => aller(active - 1)} disabled={active === 0} aria-label="Vue précédente">
           <Fleche sens="gauche" />
         </button>
-        <button type="button" className={styles.bouton} onClick={() => decaler(1)} aria-label="Vue suivante">
+        <button type="button" className={styles.bouton} onClick={() => aller(active + 1)} disabled={active === N - 1} aria-label="Vue suivante">
           <Fleche />
         </button>
       </div>
 
       {carte(vue)}
+      </div>
     </section>
   );
 }
