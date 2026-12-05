@@ -1,5 +1,5 @@
 /**
- * Envoi d'une demande de prestation à l'API Laravel (cahier des charges §5.3 : les données sont
+ * Envoi des formulaires publics à l'API Laravel (cahier des charges §5.3 : les données sont
  * contrôlées côté serveur, l'administration reçoit une notification). Le navigateur ne fait que
  * transmettre : toute règle qui compte est vérifiée par l'API.
  *
@@ -14,10 +14,20 @@ export type ResultatEnvoi =
 
 const API = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
 
-export async function envoyerDemande(donnees: FormData): Promise<ResultatEnvoi> {
+/** Demande de prestation (page « Parlons de votre projet »). */
+export function envoyerDemande(donnees: FormData) {
+  return envoyer("demandes", donnees);
+}
+
+/** Message libre (page Contact) : question, partenariat, candidature, presse. */
+export function envoyerMessage(donnees: FormData) {
+  return envoyer("messages", donnees);
+}
+
+async function envoyer(ressource: "demandes" | "messages", donnees: FormData): Promise<ResultatEnvoi> {
   if (!API) return { ok: false, raison: "non-branche" };
   try {
-    const reponse = await fetch(`${API}/api/v1/demandes`, {
+    const reponse = await fetch(`${API}/api/v1/${ressource}`, {
       method: "POST",
       body: donnees,
       headers: { Accept: "application/json" },

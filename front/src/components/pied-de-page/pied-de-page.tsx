@@ -10,6 +10,7 @@ const SITE = [
   { href: "/agence", label: "L’agence" },
   { href: "/expertises", label: "Nos expertises" },
   { href: "/projets", label: "Nos projets" },
+  { href: "/contact", label: "Contact" },
   { href: "/parlons-de-votre-projet", label: "Parlons de votre projet" },
   { href: "/espace-client", label: "Espace client" },
 ] as const;

@@ -1,0 +1,436 @@
+/*
+ * Page Contact. Les trois lignes directes sont écrites en grand, comme sur une plaque d'entrée :
+ * c'est ce que l'on vient chercher ici. Le reste (message, pays) se tient derrière.
+ */
+
+.hero,
+.message,
+.pays {
+  --bord: 1.25rem;
+  padding-inline: var(--bord);
+}
+
+@media (min-width: 768px) {
+  .hero,
+  .message,
+  .pays {
+    --bord: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero,
+  .message,
+  .pays {
+    --bord: 3rem;
+  }
+}
+
+.sectionTitre {
+  font-size: clamp(1.875rem, 3vw, 3rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.sectionTexte {
+  max-width: 40ch;
+  margin-top: 0.875rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-gris);
+}
+
+/* ---------- Premier écran ---------- */
+
+.hero {
+  display: grid;
+  gap: 3rem;
+  padding-top: 7rem;
+  padding-bottom: 5rem;
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    align-items: end;
+    gap: 4rem;
+    min-height: min(100svh, 52rem);
+    padding-top: 8.5rem;
+    padding-bottom: 6rem;
+  }
+}
+
+.tete {
+  animation: c-entre 900ms var(--ease-kaia) both;
+}
+
+.titre {
+  font-size: clamp(3rem, 7vw, 6.5rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.06em;
+  color: var(--color-marine);
+}
+
+.chapeau {
+  max-width: 34ch;
+  margin-top: 1.5rem;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--color-gris);
+}
+
+@keyframes c-entre {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+.lignes {
+  border-top: 1px solid var(--color-filet);
+}
+
+.ligne {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 1px solid var(--color-filet);
+  animation: c-entre 900ms var(--ease-kaia) both;
+}
+
+.ligne:nth-child(2) {
+  animation-delay: 90ms;
+}
+
+.ligne:nth-child(3) {
+  animation-delay: 180ms;
+}
+
+.ligneLien {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 1.25rem;
+  min-width: 0;
+  padding: 1.5rem 0;
+}
+
+@media (min-width: 1024px) {
+  .ligneLien {
+    gap: 1.75rem;
+    padding: 2rem 0;
+  }
+}
+
+.ligneIcone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid var(--color-filet);
+  border-radius: 50%;
+  color: var(--color-kaia-bleu);
+  transition:
+    background-color 260ms ease,
+    border-color 260ms ease,
+    color 260ms ease;
+}
+
+@media (min-width: 1024px) {
+  .ligneIcone {
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+}
+
+.ligneIcone svg,
+.ligneIcone img {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.ligneLien:hover .ligneIcone {
+  border-color: var(--color-kaia-bleu);
+  background: var(--color-kaia-bleu);
+  color: #fff;
+}
+
+.ligneLien:hover .ligneIconeMarque {
+  border-color: #25d366;
+  background: #fff;
+}
+
+.ligneTexte {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.ligneNom {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-kaia-vert);
+}
+
+.ligneValeur {
+  overflow-wrap: anywhere;
+  font-size: clamp(1.625rem, 3.6vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-marine);
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+  transition:
+    background-size 420ms var(--ease-kaia),
+    color 200ms ease;
+}
+
+/* L'adresse est longue : un cran plus petite pour tenir sur une ligne. */
+.ligneCourriel {
+  font-size: clamp(1.125rem, 2.2vw, 2.5rem);
+  overflow-wrap: normal;
+}
+
+.ligneLien:hover .ligneValeur {
+  color: var(--color-kaia-bleu);
+  background-size: 100% 2px;
+}
+
+.ligneLien:focus-visible {
+  outline-offset: 4px;
+  border-radius: 0.5rem;
+}
+
+.ligneFleche {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--color-kaia-bleu);
+  color: #fff;
+  transition: transform 320ms var(--ease-kaia);
+}
+
+.ligneLien:hover .ligneFleche {
+  transform: rotate(45deg);
+}
+
+/* Bouton « Copier » */
+.copier {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding: 0 1rem 0 0.75rem;
+  border: 1px solid var(--color-filet);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-marine);
+  cursor: pointer;
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease,
+    color 200ms ease,
+    transform 160ms ease;
+}
+
+.copier:hover {
+  border-color: var(--color-kaia-bleu);
+  color: var(--color-kaia-bleu);
+}
+
+.copier:active {
+  transform: scale(0.96);
+}
+
+.copier[data-etat="copie"] {
+  border-color: var(--color-kaia-vert);
+  background: var(--color-kaia-vert);
+  color: #fff;
+}
+
+.copier[data-etat="echec"] {
+  border-color: #b42318;
+  color: #b42318;
+}
+
+.copierIcone {
+  display: grid;
+  place-items: center;
+}
+
+/* Sur téléphone, le bouton garde son icône seule : le texte lu reste dans aria-label. */
+@media (max-width: 639px) {
+  .copier {
+    width: 2.75rem;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .copierTexte {
+    display: none;
+  }
+}
+
+/* ---------- Message ---------- */
+
+.message {
+  display: grid;
+  gap: 3rem;
+  padding-block: 5rem;
+  background: var(--color-papier);
+}
+
+@media (min-width: 1024px) {
+  .message {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: 4rem;
+    padding-block: 7rem;
+  }
+
+  .messageTete {
+    position: sticky;
+    top: 7rem;
+    align-self: start;
+  }
+}
+
+.messageCorps {
+  padding: 1.5rem;
+  border-radius: 1.75rem;
+  background: #fff;
+}
+
+@media (min-width: 768px) {
+  .messageCorps {
+    padding: 2.5rem;
+  }
+}
+
+/* La carte « Un projet » : le petit bâtiment du pied de page, déjà allumé. */
+.projet {
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 2.5rem;
+  padding: 1.75rem 1.75rem 1.5rem;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: var(--color-kaia-bleu);
+  color: #fff;
+  transition: transform 300ms var(--ease-kaia);
+}
+
+.projet:hover {
+  transform: translateY(-2px);
+}
+
+.projetTexte {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.projetTitre {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.projetSous {
+  max-width: 34ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: rgb(255 255 255 / 0.78);
+}
+
+.projetDessin {
+  width: 100%;
+  height: auto;
+  max-height: 8.5rem;
+  color: #fff;
+  border-bottom: 1px solid rgb(255 255 255 / 0.4);
+}
+
+.projetAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-weight: 600;
+}
+
+.projetPastille {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-kaia-bleu);
+  transition: transform 320ms var(--ease-kaia);
+}
+
+.projet:hover .projetPastille {
+  transform: rotate(45deg);
+}
+
+/* ---------- Pays ---------- */
+
+.pays {
+  display: grid;
+  gap: 2rem;
+  padding-block: 5rem 6rem;
+}
+
+@media (min-width: 1024px) {
+  .pays {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: 4rem;
+    padding-block: 7rem 8rem;
+  }
+}
+
+.paysListe li {
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--color-filet);
+  font-size: clamp(2.25rem, 5.5vw, 5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  color: var(--color-marine);
+}
+
+.paysListe li:first-child {
+  padding-top: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tete,
+  .ligne {
+    animation: none;
+  }
+
+  .ligneValeur,
+  .ligneFleche,
+  .projet,
+  .projetPastille,
+  .copier {
+    transition-duration: 1ms;
+  }
+
+  .projet:hover {
+    transform: none;
+  }
+}

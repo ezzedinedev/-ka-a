@@ -1,0 +1,136 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { IconeCourriel, IconeTelephone, IconeWhatsApp } from "@/components/icones/icones";
+import { Batiment } from "@/components/pied-de-page/batiment";
+import { PiedDePage } from "@/components/pied-de-page/pied-de-page";
+import { SiteNav } from "@/components/site-nav/site-nav";
+import { COORDONNEES } from "@/features/accueil/coordonnees";
+import { Copier } from "@/features/contact/copier";
+import { FormulaireMessage } from "@/features/contact/message";
+import styles from "@/features/contact/contact.module.css";
+
+export const metadata: Metadata = {
+  title: "Contact · KAÏA",
+  description: "Appelez, écrivez ou envoyez un message à KAÏA, présente en Côte d’Ivoire et au Burkina Faso.",
+  alternates: { canonical: "/contact" },
+};
+
+/*
+ * Page Contact (cahier des charges §3.2 : coordonnées, localisation, formulaire et liens sociaux).
+ * Ni adresse de bureau, ni carte, ni réseaux sociaux : KAÏA ne les a pas encore communiqués, et le
+ * cahier interdit de publier un contenu non vérifié. Ils viendront ici quand ils seront connus.
+ */
+
+function Fleche() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+      <path d="M3.5 10.5 10.5 3.5M5 3.5h5.5V9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export default function Contact() {
+  return (
+    <>
+      <SiteNav current="/contact" />
+      <main id="contenu" tabIndex={-1} className="outline-none">
+        {/* ---------- Les trois lignes directes ---------- */}
+        <section aria-labelledby="contact-titre" className={styles.hero}>
+          <div className={styles.tete}>
+            <h1 id="contact-titre" className={styles.titre}>
+              Contact
+            </h1>
+            <p className={styles.chapeau}>Une question, un partenariat, une candidature : appelez-nous, écrivez-nous, ou laissez un message plus bas.</p>
+          </div>
+
+          <ul className={styles.lignes}>
+            <li className={styles.ligne}>
+              <a href={COORDONNEES.telephone.lien} className={styles.ligneLien}>
+                <span className={styles.ligneIcone}>
+                  <IconeTelephone />
+                </span>
+                <span className={styles.ligneTexte}>
+                  <span className={styles.ligneNom}>Appeler</span>
+                  <span className={styles.ligneValeur}>{COORDONNEES.telephone.affiche}</span>
+                </span>
+              </a>
+              <Copier valeur={COORDONNEES.telephone.affiche.replace(/\s/g, "")} nom="le numéro" />
+            </li>
+            <li className={styles.ligne}>
+              <a href={`mailto:${COORDONNEES.courriel}`} className={styles.ligneLien}>
+                <span className={styles.ligneIcone}>
+                  <IconeCourriel />
+                </span>
+                <span className={styles.ligneTexte}>
+                  <span className={styles.ligneNom}>Écrire</span>
+                  <span className={`${styles.ligneValeur} ${styles.ligneCourriel}`}>
+                    {/* Coupure permise après « @ » seulement, jamais au milieu du domaine. */}
+                    {COORDONNEES.courriel.split("@")[0]}@<wbr />
+                    {COORDONNEES.courriel.split("@")[1]}
+                  </span>
+                </span>
+              </a>
+              <Copier valeur={COORDONNEES.courriel} nom="l’adresse e-mail" />
+            </li>
+            <li className={styles.ligne}>
+              <a href={COORDONNEES.whatsapp} target="_blank" rel="noopener noreferrer" className={styles.ligneLien}>
+                <span className={`${styles.ligneIcone} ${styles.ligneIconeMarque}`}>
+                  <IconeWhatsApp />
+                </span>
+                <span className={styles.ligneTexte}>
+                  <span className={styles.ligneNom}>Discuter</span>
+                  <span className={styles.ligneValeur}>
+                    WhatsApp<span className="sr-only"> (nouvel onglet)</span>
+                  </span>
+                </span>
+                <span className={styles.ligneFleche} aria-hidden="true">
+                  <Fleche />
+                </span>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        {/* ---------- Message ---------- */}
+        <section aria-labelledby="message-titre" className={styles.message}>
+          <div className={styles.messageTete}>
+            <h2 id="message-titre" className={styles.sectionTitre}>
+              Laissez-nous un message
+            </h2>
+            <p className={styles.sectionTexte}>Nous vous répondons par e-mail, ou par téléphone si vous nous laissez un numéro.</p>
+
+            <Link href="/parlons-de-votre-projet" className={styles.projet}>
+              <span className={styles.projetTexte}>
+                <span className={styles.projetTitre}>Un projet à nous confier ?</span>
+                <span className={styles.projetSous}>Le formulaire de demande nous donne tout ce qu’il faut pour vous répondre juste.</span>
+              </span>
+              <Batiment avance={100} className={styles.projetDessin} />
+              <span className={styles.projetAction}>
+                Parlons de votre projet
+                <span className={styles.projetPastille}>
+                  <Fleche />
+                </span>
+              </span>
+            </Link>
+          </div>
+
+          <div className={styles.messageCorps}>
+            <FormulaireMessage />
+          </div>
+        </section>
+
+        {/* ---------- Là où nous intervenons ---------- */}
+        <section aria-labelledby="pays-titre" className={styles.pays}>
+          <h2 id="pays-titre" className={styles.sectionTitre}>
+            Là où nous intervenons
+          </h2>
+          <ul className={styles.paysListe}>
+            <li>Côte d’Ivoire</li>
+            <li>Burkina Faso</li>
+          </ul>
+        </section>
+      </main>
+      <PiedDePage />
+    </>
+  );
+}
