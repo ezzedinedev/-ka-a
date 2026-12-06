@@ -1,6 +1,6 @@
 # KAÏA : passation pour un agent de code
 
-Lis tout ce fichier avant de toucher au code. Il décrit le projet, la charte à respecter, l'état actuel et ce qui reste à faire, dans l'ordre. En cas de doute, **la charte et les règles ci-dessous priment sur tes habitudes**.
+Lis tout ce fichier avant de toucher au code. Il décrit le projet, la charte à respecter, **la méthode de travail des interfaces avec les skills (§4)**, l'état actuel et ce qui reste à faire, dans l'ordre. En cas de doute, **la charte et les règles ci-dessous priment sur tes habitudes**.
 
 ---
 
@@ -8,7 +8,7 @@ Lis tout ce fichier avant de toucher au code. Il décrit le projet, la charte à
 
 Plateforme web de **KAÏA**, agence d'architecture et de développement immobilier présente en **Côte d'Ivoire** (+225) et au **Burkina Faso** (+226). Le cahier des charges V3.0 (« Plateforme web institutionnelle et suivi technique des chantiers ») prévoit quatre espaces :
 
-1. **Site public**, avec CMS : presque terminé (voir §6).
+1. **Site public**, avec CMS : presque terminé (voir §7).
 2. **Administration** : visites de chantier, avancement pondéré, effectifs, Gantt, validation par la direction seule, publication en instantané, rapports PDF, SMS par une API existante. **Aucune donnée financière.**
 3. **Portail client** : suivi de son chantier, **lecture seule**.
 4. **Portail entreprise** : dépôt d'observations.
@@ -105,7 +105,100 @@ Le fond de page est **blanc**. Pas de nouvelle couleur sans demande ; pas de vio
 
 ---
 
-## 4. Conventions de code
+## 4. Méthode d'interface : le niveau attendu est « premium »
+
+L'utilisateur ne veut pas du correct, il veut du **hors pair**. Il note chaque écran sur 10.
+- Plusieurs premières versions ont été notées 4 à 5/10, puis refaites : un premier écran recopié d'une autre page, des listes de texte, un accordéon, une grille de cartes standard.
+- Ce qui a été bien noté (7 à 8/10) avait **une idée de composition propre à la page**, un mouvement qui raconte quelque chose, et un vrai soin du détail.
+
+Ta cible : **8/10 minimum avant de montrer quoi que ce soit.**
+
+### 4.1 Les skills à utiliser
+
+Les skills sont des guides de travail. **Lis le `SKILL.md` du skill, et les références qu'il cite, avant de faire la partie concernée.** Ne te contente pas de son nom.
+- `impeccable` est installé pour toi dans `C:\Users\ADMIN\.agents\skills\impeccable\`.
+- Les autres sont dans `C:\Users\ADMIN\.claude\skills\<nom>\SKILL.md`.
+
+| Le travail en cours | Skill à lire et suivre |
+|---|---|
+| Choisir l'idée d'une nouvelle page ou section (composition, rythme, hiérarchie) | `frontend-design`, puis `design-taste-frontend` pour le jugement de composition |
+| Écran d'application (administration, portails, tableaux, formulaires métier) | `premium-ui-ux-intelligence` (mode « Operate » de `impeccable`) |
+| Décider ce qui bouge, comment et pourquoi ; vérifier le mode doux | `design-motion-principles` (mode *create*, puis *audit*) |
+| Récit au défilement (sections figées, chapitres, progression) | `scroll-experience` |
+| Code GSAP | `gsap-core`, `gsap-timeline`, `gsap-react`, `gsap-performance` |
+| Scène three.js, WebGL | `3d-web-experience`, `site-3d-immersif` (uniquement là où la 3D est prévue) |
+| Composants React, frontières client/serveur | `react-patterns`, `nextjs-turbopack` |
+| Tailwind v4 | `tailwind-patterns` |
+| Critique d'un écran terminé, puis finition | `impeccable` : commande `critique`, puis `polish` |
+| Accessibilité, réactivité, performance d'un écran | `impeccable` : `audit` et `adapt` ; `core-web-vitals` pour Lighthouse |
+| API Laravel : architecture, sécurité, tests, vérification finale | `laravel-patterns`, `laravel-security`, `laravel-tdd`, `laravel-verification` |
+| Bug ou comportement inattendu | `superpowers:systematic-debugging` s'il est disponible ; sinon, cause d'abord et correctif ensuite |
+| SEO de l'étape 1 (plan du site, robots, métadonnées, JSON-LD) | `seo-technical-audit`, `seo-schema` |
+
+**Priorité en cas de conflit : les règles du §2 et la charte du §3 gagnent toujours sur un skill.**
+- `design-taste-frontend` s'utilise pour son jugement seulement. N'utilise **pas** son kit, ses scripts de tirage de palette ou de héros, ni sa règle « pas de légende sous une image » : la mention « Image de synthèse » est obligatoire ici.
+- `impeccable` ne doit ni repeindre l'identité ni réécrire la charte. On est en **raffinement** de l'identité existante, jamais en refonte, sauf demande.
+
+### 4.2 Déroulé pour chaque écran
+
+1. **Cadrer en cinq lignes.**
+   - À quoi sert l'écran et pour qui : visiteur, client, entreprise, direction.
+   - L'action principale attendue.
+   - Le contenu réel disponible, et ce qui manque.
+2. **Lire les skills** du tableau qui s'appliquent.
+3. **Une idée, pas une liste d'options.**
+   - Écris une proposition courte : la composition propre à cet écran, le moment de mouvement qui raconte quelque chose, et ce qui le distingue des pages existantes.
+   - L'utilisateur dit « Construit » ou « vas-y » pour lancer : alors construis sans redemander.
+   - S'il a déjà dit de construire, ne t'arrête pas pour proposer.
+4. **Construire avec les briques existantes** : `Cadre`, `Revelation`/`Mots`, boutons pilule, pastilles d'icônes, tokens de couleur. Crée une brique nouvelle seulement si elle sert vraiment l'idée, et range-la dans `components/` si elle peut resservir.
+5. **Vérifier pour de vrai** avec Playwright. Chromium est dans `%LOCALAPPDATA%\ms-playwright\chromium-1248\chrome-win64\chrome.exe` ; bloque `*kaspersky-labs.com*`.
+   - Captures à 1440, 1024 et 390 px.
+   - Mode doux et page sans JavaScript.
+   - Zéro débordement horizontal, zéro erreur console, aucun élément resté caché.
+   - **Regarde les captures** avant de conclure.
+6. **Critique sévère** avec `impeccable critique`.
+   - Note l'écran sur 10, honnêtement.
+   - **En dessous de 8, refais l'idée**, ne te contente pas de retoucher.
+7. **Finition** avec `impeccable polish`, puis commit et compte rendu en français, sans complaisance.
+
+### 4.3 Ce que « premium » veut dire ici
+
+- **Une composition propre à chaque page.**
+  - On ne reprend jamais le premier écran d'une autre page.
+  - Pas de grille de cartes identiques, d'accordéon, de carrousel ni d'onglets minutés par défaut.
+  - Un seul moment fort par page, parfois deux sur une page longue.
+- **Le mouvement a un sens.** Il montre une progression, une construction ou une ouverture, jamais une décoration.
+  - Entrées une seule fois.
+  - Courbe `--ease-kaia`.
+  - Durées autour de 200 à 500 ms pour l'interface, plus longues seulement pour un récit au défilement.
+  - Interactions fréquentes rapides ou sans animation.
+- **Les détails d'état sont tous soignés.**
+  - Survol, focus visible, appui.
+  - Désactivé, chargement (squelette plutôt que roue qui tourne), vide, erreur avec une solution, succès.
+- **La typographie est travaillée.**
+  - Titres serrés et équilibrés (`text-wrap: balance`).
+  - Chiffres tabulaires dans les tableaux et indicateurs.
+  - Lignes de 60 à 75 caractères pour la lecture.
+- **La réactivité est pensée par taille d'écran.**
+  - À 390 px, la composition est repensée, pas seulement empilée.
+  - Cibles tactiles de 44 px minimum.
+- **L'accessibilité fait partie de la qualité.**
+  - Contraste AA, sémantique juste, `aria` utiles.
+  - Navigation au clavier complète, mode doux.
+- **Performance** :
+  - images `next/image` aux bonnes tailles ;
+  - 3D et grosses bibliothèques chargées après le premier affichage ;
+  - pas de JavaScript inutile côté client.
+- **Écrans d'application (administration, portails)** :
+  - précision et retenue, même charte ;
+  - données denses mais lisibles ;
+  - pas de 3D ni d'effet de vitrine ;
+  - le soin se voit dans les détails : alignements, filets, états, retours immédiats.
+- **Les textes de l'interface** sont en français clair, avec des boutons « verbe + objet » (« Envoyer ma demande », « Valider la visite ») et la typographie française.
+
+---
+
+## 5. Conventions de code
 
 - Noms de fichiers, composants, variables et commentaires **en français**, comme le reste du code : `Ouverture`, `envoyer`, `PRESTATIONS`, etc.
 - Une fonctionnalité vit dans `front/src/features/<nom>/` : composant, `*.module.css`, `*-data.ts`. La route est dans `front/src/app/<route>/page.tsx` avec son `page.module.css`.
@@ -122,7 +215,7 @@ Le fond de page est **blanc**. Pas de nouvelle couleur sans demande ; pas de vio
 
 ---
 
-## 5. Commandes
+## 6. Commandes
 
 ```bash
 # Front (port 3100 en développement)
@@ -144,7 +237,7 @@ Le fichier `front/.env.local` (non versionné) contient `NEXT_PUBLIC_API_URL=/` 
 
 ---
 
-## 6. État actuel (au 2026-12-06)
+## 7. État actuel (au 2026-12-06)
 
 **Pages publiques faites :**
 - `/` : accueil avec splash, premier écran, métiers, projets en 3D, démarche, phrase « Parlons de votre projet » et pied de page ;
@@ -171,7 +264,7 @@ Derniers commits : `9eab0ee` (agence), `3937bdf` (API), `43c18fd` (branchement d
 
 ---
 
-## 7. Ce qui reste à faire, dans cet ordre
+## 8. Ce qui reste à faire, dans cet ordre
 
 Pour chaque étape :
 - les tests d'abord, côté Laravel (PHPUnit) ;
@@ -218,7 +311,7 @@ Pour chaque étape :
 
 ---
 
-## 8. En attente de KAÏA (ne pas inventer à leur place)
+## 9. En attente de KAÏA (ne pas inventer à leur place)
 
 - **Validations** :
   - tous les textes rédigés : agence, mot du directeur, démarche, expertises ;
@@ -233,9 +326,10 @@ Pour chaque étape :
 
 ---
 
-## 9. Avant de dire « fini »
+## 10. Avant de dire « fini »
 
 - [ ] `php artisan test` est vert, `npx tsc --noEmit` et `npx eslint` sont propres.
+- [ ] `impeccable critique` donne au moins 8/10, puis `impeccable polish` est passé (§4).
 - [ ] Vérifié dans un navigateur à 1440, 1024 et 390 px, en mode doux et sans JavaScript.
 - [ ] Aucun texte en anglais visible, typographie française respectée.
 - [ ] Aucune donnée inventée, aucune image générée.
