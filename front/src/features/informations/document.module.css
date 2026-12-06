@@ -1,0 +1,174 @@
+.barre,
+.document {
+  width: min(82rem, 90%);
+  margin-inline: auto;
+}
+.barre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 1.1rem;
+  gap: 1rem;
+}
+.barre a,
+.sommaire a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.barre a {
+  color: var(--color-kaia-bleu);
+  font-weight: 600;
+  font-size: 0.925rem;
+}
+.accueil {
+  gap: 1rem;
+}
+.barre a:hover,
+.sommaire a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.entete {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.8fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: end;
+  padding: clamp(2rem, 6vw, 6rem) 0 2.4rem;
+}
+.entete h1 {
+  color: var(--color-marine);
+  font-size: clamp(2.4rem, 6.1vw, 5.5rem);
+  line-height: 1;
+  letter-spacing: -0.055em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.entete p {
+  max-width: 42ch;
+  line-height: 1.55;
+  color: var(--color-gris);
+  font-size: clamp(1rem, 1.35vw, 1.22rem);
+}
+.filet {
+  height: 2px;
+  background: var(--color-kaia-bleu);
+}
+.document {
+  padding-bottom: clamp(3rem, 7vw, 7rem);
+}
+.lecture,
+.registre {
+  display: grid;
+  grid-template-columns: minmax(12rem, 0.56fr) minmax(0, 1.2fr);
+  gap: clamp(2rem, 6vw, 6rem);
+}
+.lecture {
+  margin-top: clamp(2rem, 4vw, 4rem);
+}
+.sommaire {
+  position: sticky;
+  top: 2rem;
+  align-self: start;
+  display: grid;
+  justify-items: start;
+}
+.sommaire h2 {
+  font-weight: 700;
+  margin-bottom: 0.65rem;
+  color: var(--color-marine);
+}
+.sommaire a {
+  color: var(--color-kaia-bleu);
+}
+.corps {
+  max-width: 62ch;
+}
+.corps section {
+  scroll-margin-top: 1.5rem;
+}
+.corps section + section,
+.registre + .registre {
+  border-top: 1px solid var(--color-filet);
+}
+.corps section + section {
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+}
+.corps h2,
+.registre h2 {
+  color: var(--color-marine);
+  font-size: clamp(1.5rem, 2.7vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.corps h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-top: 1.4rem;
+}
+.corps p,
+.registre p,
+.registre dl {
+  line-height: 1.65;
+}
+.corps p {
+  margin-top: 0.75rem;
+}
+.corps p a,
+.registre a {
+  color: var(--color-kaia-bleu);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+.registre {
+  padding-block: clamp(1.6rem, 3vw, 3rem);
+}
+.registre dl > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  padding: 0.85rem 0;
+}
+.registre dl > div:first-child {
+  padding-top: 0;
+}
+.registre dl > div + div {
+  border-top: 1px solid var(--color-filet);
+}
+.registre dt {
+  font-weight: 600;
+}
+.registre dd {
+  color: var(--color-gris);
+}
+.registre dd a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+@media (max-width: 760px) {
+  .entete,
+  .lecture,
+  .registre {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .sommaire {
+    position: static;
+    border-bottom: 1px solid var(--color-filet);
+    padding-bottom: 1rem;
+  }
+  .registre dl > div {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+}
+@media (max-height: 480px) {
+  .sommaire {
+    position: static;
+  }
+}

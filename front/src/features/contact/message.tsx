@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { LiensAccord } from "@/features/informations/liens-accord";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { IconeCourriel, IconeWhatsApp } from "@/components/icones/icones";
 import { COORDONNEES } from "@/features/accueil/coordonnees";
@@ -305,13 +305,11 @@ export function FormulaireMessage() {
             </svg>
           </span>
           <span>
-            J’accepte que KAÏA utilise ces informations pour me répondre.{" "}
-            <Link href="/confidentialite" className={f.lienTexte}>
-              Données personnelles
-            </Link>
+            J’accepte que KAÏA utilise ces informations pour me répondre.
           </span>
         </label>
         <Erreur id={id("accord-erreur")} texte={visible("accord")} />
+        <LiensAccord />
       </div>
 
       {etat.nom === "echec" && (

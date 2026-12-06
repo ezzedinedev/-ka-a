@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LiensAccord } from "@/features/informations/liens-accord";
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { IconeCourriel, IconeTelephone, IconeWhatsApp } from "@/components/icones/icones";
 import { COORDONNEES } from "@/features/accueil/coordonnees";
@@ -985,13 +986,11 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
                 </svg>
               </span>
               <span>
-                J’accepte que KAÏA utilise ces informations pour étudier ma demande et me recontacter.{" "}
-                <Link href="/confidentialite" className={styles.lienTexte}>
-                  Données personnelles
-                </Link>
+                J’accepte que KAÏA utilise ces informations pour étudier ma demande et me recontacter.
               </span>
             </label>
             <Message id={idErreur("accord")} texte={visible("accord")} />
+            <LiensAccord />
           </div>
         </fieldset>
 
