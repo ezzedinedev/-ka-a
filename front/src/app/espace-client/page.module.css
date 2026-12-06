@@ -1,0 +1,183 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  grid-template-areas: "marque photo" "entete photo" "formulaire photo";
+  align-content: center;
+  column-gap: clamp(2.25rem, 6vw, 6rem);
+  row-gap: 1.7rem;
+  max-width: 96rem;
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: clamp(2rem, 4vw, 4rem) clamp(2rem, 5vw, 5rem);
+}
+
+.retour {
+  grid-area: marque;
+  align-self: start;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 2.75rem;
+  color: var(--color-gris);
+  font-size: 0.875rem;
+}
+
+.retour span {
+  border-left: 1px solid var(--color-filet);
+  padding-inline-start: 1rem;
+}
+
+.retour:hover span,
+.retour:focus-visible span {
+  color: var(--color-kaia-bleu);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.entete {
+  grid-area: entete;
+  align-self: end;
+}
+
+.entete h1 {
+  margin: 0;
+  color: var(--color-marine);
+  font-size: clamp(3rem, 5.9vw, 5.65rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.entete p {
+  max-width: 38ch;
+  margin-top: 1.35rem;
+  color: var(--color-gris);
+  font-size: clamp(1rem, 1.25vw, 1.15rem);
+  line-height: 1.6;
+  text-wrap: balance;
+}
+
+.contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 2.75rem;
+  color: var(--color-kaia-bleu);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+}
+
+.contact:hover,
+.contact:active {
+  color: var(--color-kaia-bleu-nuit);
+  text-decoration-thickness: 2px;
+}
+
+.photo {
+  grid-area: photo;
+  min-height: clamp(34rem, 47vw, 43rem);
+}
+
+.photo img {
+  object-fit: cover;
+  object-position: 35% 60%;
+}
+
+.legende {
+  display: block;
+  padding: 0.5rem 0.1rem 0.25rem 0.8rem;
+  color: var(--color-marine);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.formulaire {
+  grid-area: formulaire;
+  align-self: start;
+  width: min(100%, 26rem);
+  border-top: 1px solid var(--color-filet);
+  padding-top: 1.4rem;
+}
+
+.formulaire fieldset {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.formulaire legend {
+  padding: 0 0 1rem;
+  font-size: 1.125rem;
+  color: var(--color-marine);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.formulaire label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.formulaire input {
+  width: 100%;
+  min-height: 2.875rem;
+  margin: 0.4rem 0 1rem;
+  padding-inline: 0.875rem;
+  border: 1px solid var(--color-filet);
+  border-radius: 0.7rem;
+  background: var(--color-papier);
+}
+
+.formulaire button {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.625rem;
+  min-height: 2.875rem;
+  margin-top: 0.125rem;
+  padding-inline: 1.25rem;
+  border-radius: 999px;
+  background: var(--color-papier);
+  color: var(--color-gris);
+  font-weight: 600;
+}
+
+@media (max-width: 719px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "marque" "entete" "formulaire" "photo";
+    align-content: start;
+    gap: 1.2rem;
+    padding: 1.25rem 1.25rem 2.5rem;
+  }
+
+  .retour {
+    margin-bottom: 0.75rem;
+  }
+
+  .retour img {
+    width: 3.1rem;
+    height: auto;
+  }
+
+  .entete p {
+    margin-top: 0.875rem;
+  }
+
+  .photo {
+    min-height: 0;
+    height: clamp(8.5rem, 33vw, 13rem);
+  }
+
+  .photo img {
+    object-position: 50% 65%;
+  }
+
+  .formulaire {
+    width: 100%;
+    border-top: 0;
+    padding-top: 0;
+  }
+}
