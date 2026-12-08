@@ -1,0 +1,138 @@
+.page {
+  width: min(90%, 84rem);
+  margin-inline: auto;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding-block: 1.5rem clamp(2rem, 6vh, 4rem);
+}
+.marque {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  min-height: 44px;
+}
+.message {
+  align-self: center;
+  text-align: center;
+  padding-block: 2rem;
+}
+.numero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.025em;
+  color: var(--color-kaia-bleu);
+  font-size: clamp(7rem, 25vw, 22rem);
+  font-weight: 700;
+  line-height: 0.9;
+  font-variant-numeric: lining-nums;
+}
+.ouverture {
+  display: block;
+  position: relative;
+  width: 0.58em;
+  height: 0.75em;
+  transform: translateY(0.03em);
+  border: 0.075em solid currentColor;
+  border-radius: 40% / 32%;
+  overflow: hidden;
+  background: var(--color-papier);
+}
+.ouverture img {
+  object-fit: cover;
+  object-position: 54% center;
+}
+.message h1 {
+  margin: clamp(1.2rem, 3vh, 2.4rem) 0 0.75rem;
+  font-size: clamp(2.3rem, 4.3vw, 4rem);
+  letter-spacing: -0.05em;
+  line-height: 1.04;
+  font-weight: 700;
+  color: var(--color-marine);
+  text-wrap: balance;
+}
+.message p {
+  color: var(--color-gris);
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  line-height: 1.55;
+  text-wrap: balance;
+}
+.issues {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.75rem;
+  margin-top: 1.75rem;
+}
+.accueil,
+.projets {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-weight: 600;
+}
+.accueil {
+  gap: 1rem;
+  padding: 0.35rem 0.35rem 0.35rem 1.25rem;
+  background: var(--color-kaia-bleu);
+  border-radius: 999px;
+  color: white;
+}
+.accueil span {
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  background: white;
+  color: var(--color-kaia-bleu);
+}
+.accueil:hover,
+.accueil:active {
+  background: var(--color-kaia-bleu-nuit);
+}
+.projets {
+  color: var(--color-kaia-bleu);
+  text-decoration: underline;
+  text-underline-offset: 0.23em;
+}
+.projets:hover,
+.projets:active {
+  color: var(--color-kaia-bleu-nuit);
+  text-decoration-thickness: 2px;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .ouverture[data-vu] img {
+    animation: ouvrir 480ms var(--ease-kaia);
+  }
+  @keyframes ouvrir {
+    from {
+      transform: scale(1.12);
+    }
+  }
+}
+@media (max-width: 479px) {
+  .numero {
+    font-size: clamp(7rem, 38vw, 11rem);
+  }
+  .issues {
+    flex-direction: column;
+  }
+  .marque img {
+    width: 3.1rem;
+    height: auto;
+  }
+}
+@media (max-width: 479px) and (max-height: 640px) {
+  .page {
+    padding-block: 1rem;
+  }
+  .message {
+    padding-block: 1rem;
+  }
+  .issues {
+    margin-top: 1rem;
+  }
+}
