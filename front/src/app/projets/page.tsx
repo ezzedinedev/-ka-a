@@ -14,7 +14,7 @@ import styles from "./page.module.css";
 export const metadata: Metadata = {
   title: "Nos projets · KAÏA",
   description:
-    "Les projets de KAÏA : l’aérogare de Fada N’Gourma, des équipements, de l’habitat, des lieux de culte et des intérieurs en études, et des chantiers livrés à Abidjan.",
+    "Une sélection de projets de KAÏA : l’aérogare de Fada N’Gourma, des équipements, de l’habitat, des lieux de culte et des intérieurs en études, et des chantiers livrés à Abidjan.",
   alternates: { canonical: "/projets" },
 };
 
@@ -69,8 +69,8 @@ export default async function PageProjets() {
           </h1>
           <div className={styles.enteteDroite}>
             <p className={styles.chapeau}>
-              Des études en images de synthèse, de l’équipement public à l’intérieur d’un appartement, et des chantiers livrés, montrés en photos, avant et
-              après.
+              Une sélection de nos projets : des études en images de synthèse, de l’équipement public à l’intérieur d’un appartement, et des chantiers livrés,
+              montrés en photos, avant et après.
             </p>
             <dl className={styles.reperes}>
               {reperes.map((r, i) => (
@@ -116,15 +116,15 @@ export default async function PageProjets() {
           </div>
         </section>
 
-        {/* ---------- Tous les projets ---------- */}
+        {/* ---------- Les autres projets de la sélection ---------- */}
         <section aria-labelledby="tous-titre" className={styles.tous}>
           <div className={styles.tousTete}>
             <span className={styles.filetHaut} data-revele="trait" aria-hidden="true" />
             <h2 id="tous-titre" className={styles.sectionTitre} data-revele="monte">
-              Tous nos projets
+              D’autres projets choisis
             </h2>
             <p className={styles.sectionChapeau} data-revele="monte">
-              Choisissez une famille pour affiner. Chaque projet s’ouvre sur sa fiche et toutes ses vues.
+              Quelques-uns de nos projets, pas tous. Choisissez une famille pour affiner ; ceux qui ont une fiche s’ouvrent sur toutes leurs vues.
             </p>
           </div>
           <Catalogue cartes={cartes} familles={FAMILLES} />
