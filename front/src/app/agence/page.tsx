@@ -10,6 +10,7 @@ import { COORDONNEES } from "@/features/accueil/coordonnees";
 import { EXPERTISES } from "@/features/accueil/expertises-data";
 import { VUES as VUES_FADA } from "@/features/accueil/projets-data";
 import { AgenceMotion } from "@/features/agence/agence-motion";
+import { Engagements } from "@/features/agence/engagements";
 import { CONVICTION, DIRECTEUR, ENGAGEMENTS, HISTOIRE, PRESENCE } from "@/features/agence/agence-data";
 import { Metiers } from "@/features/agence/metiers";
 import { Recit } from "@/features/agence/recit";
@@ -96,14 +97,14 @@ const TITRE: readonly (readonly [string, boolean])[] = [
 
 /**
  * « L'agence » (cahier des charges §3.2) :
- * 1. l'ouverture : la photo de l'équipe se découvre derrière des lames de brise-soleil qui pivotent ;
+ * 1. l'ouverture : l'équipe se découvre derrière un brise-soleil dont les lames s'ouvrent ;
  * 2. la conviction, en très grand, qui s'allume mot à mot au défilement ;
  * 3. l'histoire, trois chapitres : l'image reste à l'écran et change à chaque chapitre ;
- * 4. les huit métiers, en liste typographique : la photo du métier suit la souris ;
- * 5. le mot du directeur général, sur marine ;
+ * 4. les huit métiers en planche de photos : celle qu'on survole s'ouvre comme une lame ;
+ * 5. les engagements, en séquence sur bleu : un seul à la fois occupe la scène ;
  * 6. sur le terrain : des projets réels défilent à l'horizontale pendant qu'on descend ;
- * 7. les engagements, numérotés, dont les filets se tirent ;
- * 8. les deux pays qui glissent en sens contraires, et la demande.
+ * 7. le mot du directeur général, sur marine ;
+ * 8. les deux pays qui glissent en sens contraires, et la demande, qui s'ouvre en brise-soleil.
  * Textes : features/agence/agence-data.ts (à faire valider par KAÏA). Le parcours de M. Bonego
  * viendra dans la section 5 quand il l'aura transmis : rien n'y est écrit d'ici là.
  * Mode doux : tout est lisible et fixe, aucun état de départ n'est écrit côté serveur.
@@ -116,7 +117,7 @@ export default async function Agence() {
     const p = projets.find((projet) => projet.slug === slug && projet.aUneFiche);
     const vue = p?.vues[p.couverture];
     if (!p || !vue) return [];
-    return [{ slug: p.slug, titre: p.titre, lieu: p.lieu ?? p.pays ?? "", etat: p.etat ?? "", image: vue.image, alt: vue.alt, synthese: !p.photos }];
+    return [{ slug: p.slug, titre: p.titre, lieu: p.lieu ?? p.pays ?? "", image: vue.image, alt: vue.alt, synthese: !p.photos }];
   });
   // Deux vraies photos de chantiers livrés, glissées dans la phrase de la conviction.
   const pastilles = ["epp-abia-koumassi", "chefferie-abia-koumassi"].flatMap((slug, k) => {
@@ -124,7 +125,7 @@ export default async function Agence() {
     const vue = p?.vues[p.couverture];
     return vue ? [{ apres: k === 0 ? 1 : 3, image: vue.image }] : [];
   });
-  const metiers = EXPERTISES.map((e) => ({ slug: e.slug, court: e.court, titre: e.titre, image: e.image, alt: e.alt, position: e.position }));
+  const metiers = EXPERTISES.map((e) => ({ slug: e.slug, court: e.court, titre: e.titre, image: e.image, position: e.position }));
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -141,18 +142,32 @@ export default async function Agence() {
       <SiteNav current="/agence" />
       <main id="contenu" tabIndex={-1} className="outline-none">
         {/* ---------- 1. L'ouverture ---------- */}
-        <section aria-labelledby="agence-titre" className={styles.ouverture} data-ouverture="">
-          <div className={styles.scene}>
+        <section aria-labelledby="agence-titre" className={styles.ouverture}>
+          <div className={styles.ouvertureTete}>
+            <h1 id="agence-titre" className={styles.titre}>
+              {TITRE.map(([mot, accent], i) => (
+                <Fragment key={i}>
+                  <span className="mots-mot">
+                    <span className={accent ? styles.accent : undefined} style={{ "--i": i, "--d": "150ms" } as CSSProperties}>
+                      {mot}
+                    </span>
+                  </span>
+                  {i < TITRE.length - 1 && " "}
+                </Fragment>
+              ))}
+            </h1>
+            <div className={styles.ouvertureCote}>
+              <p className={styles.devise}>{COORDONNEES.slogan}</p>
+              <p className={styles.ouvertureTexte}>{CONVICTION.suite}</p>
+            </div>
+          </div>
+
+          <div className={styles.ouvertureImage}>
             <Cadre
               className={styles.ouvertureCadre}
               fond="#fff"
               rayon="2rem"
-              haut={
-                <span className={styles.repere}>
-                  <span className={styles.point} aria-hidden="true" />
-                  L’agence KAÏA
-                </span>
-              }
+              haut={<span className={styles.repere}>Sur nos chantiers</span>}
               bas={
                 <a href="#mot-du-directeur" className={styles.versMot}>
                   Le mot du directeur
@@ -170,33 +185,16 @@ export default async function Agence() {
                 fill
                 priority
                 placeholder="blur"
-                sizes="100vw"
+                sizes="(min-width: 1440px) 1280px, 100vw"
                 className={styles.ouverturePhoto}
-                data-ouverture-photo=""
               />
-              <span className={styles.voile} aria-hidden="true" />
-              <div className={styles.ouvertureTete} data-ouverture-texte="">
-                <h1 id="agence-titre" className={styles.titre}>
-                  {TITRE.map(([mot, accent], i) => (
-                    <Fragment key={i}>
-                      <span className="mots-mot">
-                        <span className={accent ? styles.accent : undefined} style={{ "--i": i, "--d": "900ms" } as CSSProperties}>
-                          {mot}
-                        </span>
-                      </span>
-                      {i < TITRE.length - 1 && " "}
-                    </Fragment>
-                  ))}
-                </h1>
-                <div className={styles.ouvertureCote}>
-                  <p className={styles.devise}>{COORDONNEES.slogan}</p>
-                  <p className={styles.ouvertureTexte}>{CONVICTION.suite}</p>
-                </div>
-              </div>
-              {/* Les lames du brise-soleil : elles pivotent une à une au chargement et laissent voir l'équipe. */}
-              <span className={styles.lames} aria-hidden="true">
-                {Array.from({ length: 9 }, (_, i) => (
-                  <span key={i} className={styles.lame} style={{ "--i": i } as CSSProperties} />
+              {/*
+               * Le brise-soleil : des lames qui pivotent sur leur axe et s'ouvrent une à une au chargement,
+               * pour laisser voir l'équipe (agence-motion.tsx, data-brise-soleil).
+               */}
+              <span className={styles.lames} data-brise-soleil="" aria-hidden="true">
+                {Array.from({ length: 14 }, (_, i) => (
+                  <span key={i} className={styles.lame} />
                 ))}
               </span>
             </Cadre>
@@ -247,8 +245,41 @@ export default async function Agence() {
           <Metiers metiers={metiers} />
         </section>
 
-        {/* ---------- 5. Le mot du directeur général ---------- */}
-        <section id="mot-du-directeur" aria-labelledby="mot-titre" className={styles.mot}>
+        {/* ---------- 5. Les engagements ---------- */}
+        <Engagements
+          engagements={engagements}
+          tete={
+            <div className={styles.engagementsTete}>
+              <p className={styles.etiquetteClaire}>Nos engagements</p>
+              <h2 id="engagements-titre" className={`${styles.sectionTitre} ${styles.engagementsTitre}`} data-titre="">
+                <Titre texte="Ce que vous pouvez attendre de nous" />
+              </h2>
+            </div>
+          }
+        />
+
+        {/* ---------- 6. Sur le terrain ---------- */}
+        {terrain.length > 0 && (
+          <Terrain
+            projets={terrain}
+            tete={
+              <>
+                <p className={styles.etiquette}>Sur le terrain</p>
+                <h2 id="terrain-titre" className={styles.sectionTitre} data-titre="">
+                  <Titre texte="Des chantiers, des deux côtés" />
+                </h2>
+                <p className={styles.chapeau}>Une sélection : des chantiers livrés, d’autres en cours, d’autres encore à l’étude.</p>
+                <Link href="/projets" className={styles.lienFleche}>
+                  Voir nos projets
+                  <Fleche />
+                </Link>
+              </>
+            }
+          />
+        )}
+
+        {/* ---------- 7. Le mot du directeur général ---------- */}
+        <section id="mot-du-directeur" aria-labelledby="mot-titre" className={styles.mot} data-feuille="">
           <div className={styles.motGrille}>
             <div className={styles.motPortrait}>
               <Cadre
@@ -325,48 +356,6 @@ export default async function Agence() {
           </div>
         </section>
 
-        {/* ---------- 6. Sur le terrain ---------- */}
-        {terrain.length > 0 && (
-          <Terrain
-            projets={terrain}
-            tete={
-              <>
-                <p className={styles.etiquette}>Sur le terrain</p>
-                <h2 id="terrain-titre" className={styles.sectionTitre} data-titre="">
-                  <Titre texte="Des chantiers, des deux côtés" />
-                </h2>
-                <p className={styles.chapeau}>Une sélection : des chantiers livrés, d’autres en cours, d’autres encore à l’étude.</p>
-                <Link href="/projets" className={styles.lienFleche}>
-                  Voir nos projets
-                  <Fleche />
-                </Link>
-              </>
-            }
-          />
-        )}
-
-        {/* ---------- 7. Les engagements ---------- */}
-        <section aria-labelledby="engagements-titre" className={styles.engagements}>
-          <div className={styles.entete}>
-            <p className={styles.etiquette}>Nos engagements</p>
-            <h2 id="engagements-titre" className={styles.sectionTitre} data-titre="">
-              <Titre texte="Ce que vous pouvez attendre de nous" />
-            </h2>
-          </div>
-          <ol className={styles.engagementsListe} data-fiche="">
-            {engagements.map((e, i) => (
-              <li key={e.titre} className={styles.engagement} data-fait="">
-                <span className={styles.filet} data-filet="" aria-hidden="true" />
-                <span className={styles.engagementNumero} aria-hidden="true">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3 className={styles.engagementTitre}>{e.titre}</h3>
-                <p className={styles.engagementTexte}>{e.texte}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
         {/* ---------- 8. Les deux pays, la demande ---------- */}
         <section aria-labelledby="presence-titre" className={styles.presence}>
           <h2 id="presence-titre" className={styles.etiquette}>
@@ -381,7 +370,13 @@ export default async function Agence() {
             ))}
           </ul>
 
-          <div className={styles.appel} data-pose="">
+          <div className={styles.appel} data-pose="" data-revele="lames">
+            {/* Le brise-soleil de l'ouverture, une dernière fois : ses lames s'ouvrent sur la demande. */}
+            <span className={styles.appelLames} aria-hidden="true">
+              {Array.from({ length: 9 }, (_, i) => (
+                <span key={i} className={styles.appelLame} style={{ "--i": i } as CSSProperties} />
+              ))}
+            </span>
             <p className={styles.appelSurtitre}>Côte d’Ivoire · Burkina Faso</p>
             <p className={styles.appelTexte}>Un projet à nous confier ?</p>
             <Link href="/parlons-de-votre-projet" className={styles.action}>

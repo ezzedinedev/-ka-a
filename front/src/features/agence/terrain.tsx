@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
 import styles from "./terrain.module.css";
 
-type ProjetTerrain = { slug: string; titre: string; lieu: string; etat: string; image: StaticImageData; alt: string; synthese: boolean };
+type ProjetTerrain = { slug: string; titre: string; lieu: string; image: StaticImageData; alt: string; synthese: boolean };
 
 /**
  * « Sur le terrain » : quelques projets réels, à l'horizontale.
@@ -89,7 +89,6 @@ export function Terrain({ projets, tete }: { projets: readonly ProjetTerrain[]; 
                     <span className={styles.voile} aria-hidden="true" />
                     <span className={styles.haut}>
                       <span className={styles.numero}>{String(i + 1).padStart(2, "0")}</span>
-                      {p.etat && <span className={styles.etat}>{p.etat}</span>}
                     </span>
                     <span className={styles.legende}>
                       <span className={styles.titre}>{p.titre}</span>

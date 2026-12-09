@@ -8,7 +8,6 @@
 .histoire,
 .metiers,
 .motGrille,
-.engagements,
 .presence {
   --bord: 1.25rem;
   padding-inline: var(--bord);
@@ -20,7 +19,6 @@
   .histoire,
   .metiers,
   .motGrille,
-  .engagements,
   .presence {
     --bord: 2rem;
   }
@@ -32,7 +30,6 @@
   .histoire,
   .metiers,
   .motGrille,
-  .engagements,
   .presence {
     --bord: 3rem;
   }
@@ -78,7 +75,8 @@
     column-gap: 4rem;
   }
 
-  .entete > .etiquette {
+  .entete > .etiquette,
+  .entete > .etiquetteClaire {
     grid-column: 1 / -1;
   }
 
@@ -144,113 +142,60 @@
 
 /* ---------- 1. L'ouverture ---------- */
 
-/*
- * Par défaut (sans script, mode doux) : un écran, la photo dans son cadre à encoches.
- * Avec [data-actif] (agence-motion.tsx) : la section s'allonge, la scène reste à l'écran et le
- * cadre s'ouvre jusqu'aux bords pendant qu'on descend.
- */
 .ouverture {
   position: relative;
-  height: 100svh;
-  min-height: 36rem;
-  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-height: 100svh;
+  padding-top: 6.5rem;
+  padding-bottom: var(--bord);
 }
 
-.ouverture[data-actif] {
-  height: 185svh;
-}
-
-.scene {
-  position: relative;
-  height: 100svh;
-  min-height: 36rem;
-}
-
-.ouverture[data-actif] .scene {
-  position: sticky;
-  top: 0;
-}
-
-.ouvertureCadre {
+/* La grille de plan, en filigrane derrière le titre. */
+.ouverture::before {
+  content: "";
   position: absolute;
-  top: 5.5rem;
-  left: var(--bord);
-  right: var(--bord);
-  bottom: var(--bord);
-}
-
-@media (min-width: 1024px) {
-  .ouvertureCadre {
-    top: 6.25rem;
-    bottom: 1.25rem;
-  }
-}
-
-.ouverturePhoto {
-  object-fit: cover;
-  object-position: 50% 30%;
-  animation: photo-pose 2400ms var(--ease-kaia) 250ms both;
-}
-
-/* Le voile : la photo s'assombrit vers le bas, où se pose le titre. */
-.voile {
-  position: absolute;
-  inset: 0;
+  inset: 0 0 45% 0;
+  z-index: -1;
   background:
-    linear-gradient(to top, rgb(11 26 74 / 0.92) 0%, rgb(11 26 74 / 0.55) 38%, rgb(11 26 74 / 0) 66%),
-    linear-gradient(to right, rgb(11 26 74 / 0.35), transparent 60%);
+    linear-gradient(to right, rgb(15 51 165 / 0.06) 1px, transparent 1px) 0 0 / 5rem 5rem,
+    linear-gradient(to bottom, rgb(15 51 165 / 0.06) 1px, transparent 1px) 0 0 / 5rem 5rem;
+  mask-image: linear-gradient(to bottom, #000 30%, transparent);
   pointer-events: none;
 }
 
+@media (min-width: 1024px) {
+  .ouverture {
+    padding-top: 7.25rem;
+    gap: 2rem;
+  }
+}
+
 .ouvertureTete {
-  position: absolute;
-  left: clamp(1.25rem, 3.5vw, 3.5rem);
-  right: clamp(1.25rem, 3.5vw, 3.5rem);
-  bottom: clamp(4.75rem, 8vw, 3.25rem);
   display: grid;
   gap: 1.25rem;
-  color: #fff;
 }
 
 @media (min-width: 1024px) {
   .ouvertureTete {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 21rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
     align-items: end;
     column-gap: 4rem;
-    bottom: 3.25rem;
   }
 }
 
-.repere {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.375rem 0.875rem 0.125rem 0.25rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
+.titre {
+  font-size: clamp(2.5rem, 5.4vw, 5.75rem);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.065em;
+  text-wrap: balance;
   color: var(--color-marine);
 }
 
-.point {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 999px;
-  background: var(--color-kaia-vert);
-  box-shadow: 0 0 0 0.3rem rgb(90 174 62 / 0.18);
-}
-
-.titre {
-  max-width: 13ch;
-  font-size: clamp(2.6rem, 7vw, 7.25rem);
-  font-weight: 700;
-  line-height: 0.9;
-  letter-spacing: -0.065em;
-  text-wrap: balance;
-  color: #fff;
-}
-
 .accent {
-  color: var(--color-kaia-vert);
+  color: var(--color-kaia-bleu);
 }
 
 .ouvertureCote {
@@ -264,18 +209,36 @@
   font-weight: 650;
   line-height: 1.35;
   letter-spacing: -0.02em;
+  color: var(--color-marine);
 }
 
 .ouvertureTexte {
   font-size: 0.9375rem;
   line-height: 1.6;
-  color: rgb(255 255 255 / 0.78);
+  color: var(--color-gris);
 }
 
-@media (max-width: 767px) {
-  .ouvertureTexte {
-    display: none;
-  }
+.ouvertureImage {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: clamp(17rem, 44svh, 40rem);
+}
+
+.ouvertureCadre {
+  flex: 1;
+}
+
+.ouverturePhoto {
+  object-fit: cover;
+  object-position: 50% 32%;
+}
+
+.repere {
+  display: inline-block;
+  padding: 0.375rem 0.875rem 0.125rem 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-marine);
 }
 
 .versMot {
@@ -318,42 +281,43 @@
   translate: 0 3px;
 }
 
-/* Les lames du brise-soleil : elles pivotent sur leur arête, l'une après l'autre. */
+/*
+ * Le brise-soleil. Les lames n'existent qu'avec le script et sans mode doux ; elles sont alors
+ * fermées au premier affichage et agence-motion.tsx les fait pivoter sur leur axe. Si les scripts
+ * ne se montent pas (secours de layout.tsx), elles disparaissent et la photo reste nue.
+ */
 .lames {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: flex;
-  perspective: 1400px;
-  pointer-events: none;
+  display: none;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .lames {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    perspective: 1800px;
+    pointer-events: none;
+  }
+
+  :root[data-revele-secours] .lames {
+    display: none;
+  }
 }
 
 .lame {
   flex: 1;
-  background: var(--color-kaia-bleu);
-  transform-origin: left center;
-  animation: lame-pivote 1300ms var(--ease-kaia) both;
-  animation-delay: calc(450ms + var(--i) * 65ms);
+  /* Une lame éclairée de côté : plus claire sur le bord qui reçoit la lumière. */
+  background: linear-gradient(to right, var(--color-kaia-bleu) 0%, var(--color-kaia-bleu-nuit) 70%, var(--color-marine) 100%);
+  transform-origin: center center;
+  /* --a : l'angle de la lame, que agence-motion.tsx mène de 0 (fermée) à -90deg (ouverte). */
+  transform: rotateY(var(--a, 0deg));
+  will-change: transform;
 }
 
-.lame:nth-child(even) {
-  background: var(--color-kaia-bleu-nuit);
-}
-
-@keyframes lame-pivote {
-  0% {
-    transform: rotateY(0deg);
-  }
-
-  100% {
-    transform: rotateY(-92deg);
-    visibility: hidden;
-  }
-}
-
-@keyframes photo-pose {
-  from {
-    scale: 1.25;
+@media (max-width: 767px) {
+  .lame:nth-child(n + 9) {
+    display: none;
   }
 }
 
@@ -363,8 +327,14 @@
   display: grid;
   align-content: center;
   gap: 2.75rem;
-  min-height: 100svh;
   padding-block: 6rem;
+}
+
+@media (min-width: 1024px) {
+  .conviction {
+    min-height: 80svh;
+    padding-block: 7rem;
+  }
 }
 
 .convictionPhrase {
@@ -619,120 +589,21 @@
   background-size: 100% 2px;
 }
 
-/* ---------- 7. Les engagements ---------- */
+/* ---------- 5. Les engagements (le reste : features/agence/engagements.module.css) ---------- */
 
-.engagements {
-  padding-block: 6rem;
-  background: var(--color-papier);
-}
-
-@media (min-width: 1024px) {
-  .engagements {
-    padding-block: 8rem;
-  }
-}
-
-.engagementsListe {
-  margin: 3rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.engagement {
-  position: relative;
+.engagementsTete {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  column-gap: 1.25rem;
-  row-gap: 0.625rem;
-  padding-block: 2rem;
-  isolation: isolate;
+  justify-items: start;
+  gap: 1rem;
 }
 
-/* Au survol, la ligne se remplit de bleu depuis le bas, d'un bord à l'autre de l'écran. */
-.engagement::before {
-  content: "";
-  position: absolute;
-  inset: 0 calc(var(--bord) * -1);
-  z-index: -1;
-  background: var(--color-kaia-bleu);
-  clip-path: inset(100% 0 0 0);
-  transition: clip-path 650ms var(--ease-kaia);
-}
-
-.filet {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: var(--color-marine);
-  opacity: 0.18;
-}
-
-.engagementNumero {
-  grid-row: span 2;
-  min-width: 1.4em;
-  font-size: clamp(3rem, 7vw, 7.5rem);
-  font-weight: 700;
-  line-height: 0.85;
-  letter-spacing: -0.06em;
-  font-variant-numeric: tabular-nums;
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--color-kaia-bleu);
-  transition:
-    color 400ms ease,
-    -webkit-text-stroke-color 400ms ease;
-}
-
-.engagementTitre {
-  font-size: clamp(1.5rem, 3vw, 2.875rem);
-  font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -0.045em;
-  text-wrap: balance;
-  color: var(--color-marine);
-  transition:
-    translate 650ms var(--ease-kaia),
-    color 300ms ease;
-}
-
-.engagementTexte {
-  max-width: 44ch;
-  font-size: 1.0625rem;
-  line-height: 1.65;
-  color: var(--color-gris);
-  transition: color 300ms ease;
-}
-
-@media (hover: hover) {
-  .engagement:hover::before {
-    clip-path: inset(0 0 0 0);
-  }
-
-  .engagement:hover .engagementNumero {
-    color: var(--color-kaia-vert);
-    -webkit-text-stroke-color: var(--color-kaia-vert);
-  }
-
-  .engagement:hover .engagementTitre {
-    translate: 1rem 0;
-    color: #fff;
-  }
-
-  .engagement:hover .engagementTexte {
-    color: rgb(255 255 255 / 0.82);
-  }
+.engagementsTitre {
+  color: #fff;
 }
 
 @media (min-width: 1024px) {
-  .engagement {
-    grid-template-columns: 11rem minmax(0, 1.2fr) minmax(0, 1fr);
-    padding-block: 2.5rem;
-  }
-
-  .engagementNumero {
-    grid-row: auto;
+  .engagementsTitre {
+    font-size: clamp(2.5rem, 4vw, 4rem);
   }
 }
 
@@ -812,6 +683,51 @@
   pointer-events: none;
 }
 
+/*
+ * Les lames du brise-soleil sur la demande : fermées tant que le bloc n'est pas à l'écran, elles
+ * pivotent une à une quand il y arrive (data-vu, components/revelation). Sans script, en mode
+ * doux ou quand le secours a joué, elles n'existent pas.
+ */
+.appelLames {
+  display: none;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .appelLames {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    perspective: 1400px;
+    pointer-events: none;
+  }
+
+  .appelLame {
+    flex: 1;
+    background: var(--color-marine);
+    transform-origin: left center;
+    transform: rotateY(-92deg);
+    opacity: 0;
+    backface-visibility: hidden;
+    transition:
+      transform 1200ms var(--ease-kaia) calc(150ms + var(--i) * 65ms),
+      opacity 250ms linear calc(900ms + var(--i) * 65ms);
+  }
+
+  .appelLame:nth-child(even) {
+    background: var(--color-kaia-bleu-nuit);
+  }
+
+  :root:not([data-revele-secours]) .appel:not([data-vu]) .appelLame {
+    transform: rotateY(0deg);
+    opacity: 1;
+  }
+
+  :root[data-revele-secours] .appelLames {
+    display: none;
+  }
+}
+
 .appelSurtitre {
   position: relative;
   font-size: 0.9375rem;
@@ -873,18 +789,6 @@
 /* ---------- Mode doux ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .lames {
-    display: none;
-  }
-
-  .ouverturePhoto {
-    animation: none;
-  }
-
-  .engagement::before,
-  .engagementTitre,
-  .engagementNumero,
-  .engagementTexte,
   .lienFleche,
   .lienClair,
   .versMot,
@@ -892,9 +796,5 @@
   .action,
   .pastille {
     transition: none;
-  }
-
-  .engagement:hover .engagementTitre {
-    translate: none;
   }
 }

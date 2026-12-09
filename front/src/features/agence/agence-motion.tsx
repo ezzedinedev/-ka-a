@@ -6,8 +6,8 @@ import { useEffect } from "react";
 
 /**
  * Le mouvement propre à « L'agence », posé par attribut sur la page rendue côté serveur :
- * - data-ouverture : la section s'allonge (data-actif), sa scène reste à l'écran et le cadre à
- *   encoches s'ouvre jusqu'aux bords pendant qu'on descend ; la photo se pose, le titre monte ;
+ * - data-brise-soleil : les lames posées sur la photo de l'équipe pivotent une à une sur leur axe
+ *   au chargement, jusqu'à se mettre de chant et laisser voir l'équipe ;
  * - data-pastille-image : une photo glissée dans une phrase s'ouvre comme une pastille, au
  *   rythme où la phrase s'allume ;
  * - data-glisse="gauche" | "droite" : une ligne de très grand texte glisse dans ce sens pendant
@@ -22,22 +22,14 @@ export function AgenceMotion() {
     const mm = gsap.matchMedia();
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const ouverture = document.querySelector<HTMLElement>("[data-ouverture]");
-      const cadre = ouverture?.querySelector<HTMLElement>("[style*='--r']");
-      if (ouverture && cadre) {
-        ouverture.dataset.actif = "";
-        const encoches = Array.from(cadre.children).slice(1) as HTMLElement[];
-        const photo = ouverture.querySelector("[data-ouverture-photo]");
-        const texte = ouverture.querySelector("[data-ouverture-texte]");
+      // Le brise-soleil : les lames pivotent une à une sur leur axe jusqu'à se mettre de chant.
+      const brise = document.querySelector<HTMLElement>("[data-brise-soleil]");
+      if (brise) {
+        // En perspective, une lame de chant laisse encore voir un filet : le brise-soleil s'efface à la fin.
         gsap
-          .timeline({
-            scrollTrigger: { trigger: ouverture, start: "top top", end: "bottom bottom", scrub: 0.6, invalidateOnRefresh: true },
-            defaults: { ease: "none" },
-          })
-          .to(cadre, { top: 0, left: 0, right: 0, bottom: 0, "--r": "0rem", duration: 1 }, 0)
-          .to(encoches, { autoAlpha: 0, duration: 0.35 }, 0)
-          .fromTo(photo, { scale: 1.12 }, { scale: 1, duration: 1, immediateRender: false }, 0)
-          .to(texte, { yPercent: -18, duration: 1 }, 0);
+          .timeline({ delay: 0.35 })
+          .fromTo(brise.children, { "--a": "0deg" }, { "--a": "-90deg", duration: 1.6, ease: "expo.inOut", stagger: 0.05 })
+          .to(brise, { autoAlpha: 0, duration: 0.5 }, "-=0.6");
       }
 
       gsap.utils.toArray<HTMLElement>("[data-pastille-image]").forEach((pastille) => {
@@ -61,11 +53,6 @@ export function AgenceMotion() {
           { xPercent: 10 * sens, ease: "none", scrollTrigger: { trigger: ligne, start: "top bottom", end: "bottom top", scrub: 0.5 } },
         );
       });
-
-      ScrollTrigger.refresh();
-      return () => {
-        if (ouverture) delete ouverture.dataset.actif;
-      };
     });
 
     return () => mm.revert();

@@ -73,10 +73,10 @@ export function Recit({ chapitres }: { chapitres: readonly Chapitre[] }) {
             >
               <Image src={c.image} alt={c.alt} fill placeholder="blur" sizes="(max-width: 1023px) 92vw, 1px" className={styles.photoMobile} />
             </Cadre>
-            <p className={styles.repere}>
-              <span className={styles.numero}>{String(i + 1).padStart(2, "0")}</span>
-              {c.repere}
-            </p>
+            <span className={styles.grandNumero} aria-hidden="true">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <p className={styles.repere}>{c.repere}</p>
             <h3 className={styles.titre}>{c.titre}</h3>
             <p className={styles.texte}>{c.texte}</p>
           </li>

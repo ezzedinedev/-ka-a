@@ -37,9 +37,22 @@
   color: var(--color-kaia-bleu);
 }
 
-.numero {
+/* Le numéro du chapitre, géant et au trait ; il se remplit quand le chapitre est lu. */
+.grandNumero {
+  display: block;
+  margin-bottom: 1.25rem;
+  font-size: clamp(4rem, 9vw, 9rem);
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.07em;
   font-variant-numeric: tabular-nums;
-  color: var(--color-kaia-vert);
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--color-kaia-bleu);
+  transition: color 700ms var(--ease-kaia);
+}
+
+.chapitre[data-actif] .grandNumero {
+  color: var(--color-kaia-bleu);
 }
 
 .titre {
@@ -166,7 +179,8 @@
 @media (prefers-reduced-motion: reduce) {
   .vue,
   .vue .photo,
-  .chapitre {
+  .chapitre,
+  .grandNumero {
     transition: none;
   }
 
