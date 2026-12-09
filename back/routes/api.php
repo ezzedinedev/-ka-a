@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\Api\ContenuController;
 use App\Http\Controllers\Api\DemandeController;
 use App\Http\Controllers\Api\MessageController;
 use App\Http\Middleware\PotDeMiel;
 use Illuminate\Support\Facades\Route;
+
+Route::get('v1/contenus', [ContenuController::class, 'publications']);
 
 /*
  * API du site public KAÏA. Préfixe /api ajouté par bootstrap/app.php.
