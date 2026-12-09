@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { notFound } from "next/navigation";
 import { type CSSProperties, Fragment } from "react";
 import { Cadre } from "@/components/cadre/cadre";
@@ -14,6 +16,7 @@ import { FADA } from "@/features/accueil/projets-data";
 import { projetsPublies } from "@/features/contenus/publications";
 import { AvantApres } from "@/features/projets/avant-apres";
 import { GalerieProjet } from "@/features/projets/galerie-projet";
+import { ImmersionChantier } from "@/features/projets/immersion-chantier";
 import { FicheMotion } from "@/features/projets/fiche-motion";
 import { AVEC_FICHE } from "@/features/projets/projets-data";
 import styles from "./page.module.css";
@@ -103,6 +106,17 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
     { terme: "Images", valeur: { photos: "Photos du chantier", synthese: "Images de synthèse", mixte: "Images de synthèse et photos du chantier" }[nature] },
   ];
   const paires = (p.paires ?? []).map((x) => ({ titre: x.titre, avant: p.vues[x.avant], apres: p.vues[x.apres] }));
+  // Le film du chantier : la section ne paraît que si le fichier est bien dans public/videos.
+  const videos = join(process.cwd(), "public", "videos");
+  const film =
+    p.film && existsSync(join(videos, p.film.fichier))
+      ? {
+          src: `/videos/${p.film.fichier}`,
+          extrait: p.film.extrait && existsSync(join(videos, p.film.extrait)) ? `/videos/${p.film.extrait}` : undefined,
+          affiche: p.vues[p.film.affiche].image,
+          duree: `${Math.floor(p.film.duree / 60)}\u00a0min ${String(p.film.duree % 60).padStart(2, "0")}\u00a0s`,
+        }
+      : undefined;
   // Voir aussi : le projet suivant qui a une fiche (on repart du début après le dernier).
   const avecFiche = projets.filter((x) => x.aUneFiche);
   const rang = avecFiche.findIndex((x) => x.slug === p.slug);
@@ -266,6 +280,24 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
               </p>
             </div>
             <AvantApres paires={paires} />
+          </section>
+        )}
+
+        {/* ---------- Immersion : le film du chantier ---------- */}
+        {film && (
+          <section aria-labelledby="immersion-titre" className={styles.immersion}>
+            <div className={styles.immersionTete}>
+              <p className={styles.immersionSurtitre} data-revele="monte">
+                Le film du chantier
+              </p>
+              <h2 id="immersion-titre" className={styles.immersionTitre} data-titre="">
+                <TitreMots texte="Immersion avec nous dans le chantier" />
+              </h2>
+              <p className={styles.immersionChapeau} data-revele="monte">
+                Suivez la réhabilitation comme si vous y étiez. Lancez le film et montez le son.
+              </p>
+            </div>
+            <ImmersionChantier film={film.src} extrait={film.extrait} affiche={film.affiche} duree={film.duree} legende={`${p.titre}, ${p.lieu ?? p.pays}`} />
           </section>
         )}
 

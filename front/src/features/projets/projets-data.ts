@@ -59,6 +59,13 @@ export type Projet = {
   photos?: boolean;
   /** Paires avant / après (indices dans vues), telles que les rapports de chantier les associent. */
   paires?: readonly { titre: string; avant: number; apres: number }[];
+  /**
+   * Le film du chantier, servi depuis public/videos. `fichier` : le film entier (MP4 H.264, lecture
+   * progressive) ; `extrait` : une boucle muette de quelques secondes pour le cadre ; `duree` en
+   * secondes ; `affiche` : l'indice de la vue montrée avant la lecture. La section ne paraît que si
+   * le fichier du film est bien présent.
+   */
+  film?: { fichier: string; extrait?: string; duree: number; affiche: number };
 };
 
 /*
