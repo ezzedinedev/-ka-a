@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { CSSProperties } from "react";
+import { type CSSProperties, Fragment } from "react";
 import { Cadre } from "@/components/cadre/cadre";
 import { PiedDePage } from "@/components/pied-de-page/pied-de-page";
 import { Mots } from "@/components/revelation/mots";
@@ -11,15 +11,18 @@ import { SiteNav } from "@/components/site-nav/site-nav";
 import { EXPERTISES } from "@/features/accueil/expertises-data";
 import { Projets } from "@/features/accueil/projets";
 import { FADA } from "@/features/accueil/projets-data";
-import { AVEC_FICHE } from "@/features/projets/projets-data";
 import { projetsPublies } from "@/features/contenus/publications";
-import { Visite } from "@/features/projets/visite";
+import { AvantApres } from "@/features/projets/avant-apres";
+import { GalerieProjet } from "@/features/projets/galerie-projet";
+import { FicheMotion } from "@/features/projets/fiche-motion";
+import { AVEC_FICHE } from "@/features/projets/projets-data";
 import styles from "./page.module.css";
 
 /*
- * Fiche d'un projet (cahier des charges §5.3) : la vue de couverture en plein cadre, la fiche
- * (seulement ce qu'écrivent les documents de KAÏA), la visite des vues au défilement, puis la
- * demande et les autres projets. Pas d'année, de surface ni de montant : KAÏA ne les a pas donnés.
+ * Fiche d'un projet (cahier des charges §5.3) : la vue de couverture en plein cadre, le récit et
+ * la fiche (seulement ce qu'écrivent les documents de KAÏA), l'avant / après d'un chantier livré,
+ * la galerie de toutes les vues, puis la demande et le projet suivant. Pas d'année, de surface ni
+ * de montant : KAÏA ne les a pas donnés.
  */
 
 // Avec cacheComponents, « dynamicParams » n'existe plus : un slug inconnu tombe sur notFound().
@@ -47,6 +50,33 @@ function Fleche({ taille = 18, bas = false }: { taille?: number; bas?: boolean }
   );
 }
 
+/**
+ * Un titre dont les mots montent derrière leur ligne à l'entrée à l'écran (FicheMotion, data-titre).
+ * Un nombre en chiffres se compte (data-compte). Le texte reste continu pour les lecteurs d'écran.
+ */
+function TitreMots({ texte }: { texte: string }) {
+  const mots = texte.split(" ");
+  return mots.map((m, i) => (
+    <Fragment key={i}>
+      <span className={styles.ligneMot}>
+        <span data-m="">{/^\d+$/.test(m) ? <span data-compte={m}>{m}</span> : m}</span>
+      </span>
+      {i < mots.length - 1 && " "}
+    </Fragment>
+  ));
+}
+
+/** Le paragraphe d'ouverture, mot à mot : il s'allume au rythme du défilement (data-allume). */
+function Allume({ texte }: { texte: string }) {
+  const mots = texte.split(" ");
+  return mots.map((m, i) => (
+    <Fragment key={i}>
+      <span data-mot="">{m}</span>
+      {i < mots.length - 1 && " "}
+    </Fragment>
+  ));
+}
+
 const enLettres = ["zéro", "une", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"];
 
 export default async function PageProjet({ params }: PageProps<"/projets/[slug]">) {
@@ -59,8 +89,17 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
   const prestations = EXPERTISES.filter((e) => p.expertises?.includes(e.slug));
   const demande = `/parlons-de-votre-projet${prestations[0] ? `?prestation=${prestations[0].slug}` : ""}`;
   const nombre = enLettres[p.vues.length] ?? String(p.vues.length);
+  const mot = p.photos ? "photos" : "vues";
   const recit = p.recit ?? [];
-  const faits = p.fiche.length > 0 || prestations.length > 0;
+  // La fiche : la nature, puis les faits écrits dans les documents (à défaut, le lieu et la phase).
+  const faits = [
+    { terme: "Nature", valeur: p.categorie },
+    ...(p.fiche.length > 0
+      ? p.fiche
+      : [...(p.lieu || p.pays ? [{ terme: "Lieu", valeur: (p.lieu ?? p.pays) as string }] : []), ...(p.etat ? [{ terme: "Phase", valeur: p.etat }] : [])]),
+    { terme: "Images", valeur: p.photos ? "Photos du chantier" : "Images de synthèse" },
+  ];
+  const paires = (p.paires ?? []).map((x) => ({ titre: x.titre, avant: p.vues[x.avant], apres: p.vues[x.apres] }));
   // Voir aussi : le projet suivant qui a une fiche (on repart du début après le dernier).
   const avecFiche = projets.filter((x) => x.aUneFiche);
   const rang = avecFiche.findIndex((x) => x.slug === p.slug);
@@ -88,23 +127,19 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
     },
   ];
 
-  // La visite à plat : repli de la salle 3D sans WebGL, et visite des projets qui n'ont pas de salle.
-  const visitePlate = (
-    <section id="visite" aria-labelledby="visite-titre" className={styles.visite}>
-      <div className={styles.visiteTete}>
-        <h2 id="visite-titre" className={styles.sectionTitre} data-revele="monte">
-          {p.photos ? `Le chantier, en ${nombre} photos` : `La visite, en ${nombre} vues`}
+  // La galerie : toutes les vues, en mosaïque. Repli de la salle 3D du Fada sans WebGL.
+  const galerie = (
+    <section id="visite" aria-labelledby="visite-titre" className={styles.galerie}>
+      <div className={styles.galerieTete}>
+        <h2 id="visite-titre" className={styles.sectionTitre} data-titre="">
+          <TitreMots texte={p.photos ? `Le chantier en ${nombre} photos` : `Le projet en ${nombre} vues`} />
         </h2>
         <p className={styles.sectionChapeau} data-revele="monte">
-          {p.photos ? "Faites défiler : avant les travaux, puis après." : "Faites défiler : les vues se succèdent dans l’ordre d’une visite."}
+          {p.photos ? "Photos prises sur le chantier, avant et après les travaux." : "Toutes les vues sont des images de synthèse"}
+          {!p.photos && (p.concepteurs ? ` ; conception : ${p.concepteurs.join(" et ")}.` : ".")} Chacune s’ouvre en grand.
         </p>
       </div>
-      <Visite vues={p.vues} chapitres={p.chapitres} />
-      <p className={styles.mention}>
-        {p.etat && `Projet ${p.etat.toLowerCase()}. `}
-        {p.photos ? "Photos prises sur le chantier, avant et après les travaux" : "Toutes les vues sont des images de synthèse"}
-        {!p.photos && p.concepteurs && ` ; conception : ${p.concepteurs.join(" et ")}`}.
-      </p>
+      <GalerieProjet vues={p.vues} chapitres={p.chapitres} photos={p.photos} />
     </section>
   );
 
@@ -132,7 +167,7 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
             </p>
           </div>
 
-          <div className={styles.scene}>
+          <div className={styles.scene} data-recul="image">
             <div className={styles.sceneImage}>
               <Image src={couverture.image} alt={couverture.alt} fill priority placeholder="blur" sizes="100vw" className={styles.photo} />
             </div>
@@ -143,7 +178,7 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
               </h1>
             </div>
             <div className={styles.coin}>
-              <a href="#visite" className={styles.rond} aria-label={`Parcourir les ${p.vues.length} vues du projet`}>
+              <a href="#visite" className={styles.rond} aria-label={`Voir les ${p.vues.length} ${mot} du projet`}>
                 <Fleche taille={22} bas />
               </a>
             </div>
@@ -151,61 +186,88 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
 
           <div className={styles.heroBas}>
             <p className={styles.chapeau}>{p.description}</p>
-            <a href="#visite" className={styles.souligne}>
-              Parcourir les {nombre} {p.photos ? "photos" : "vues"}
+            <a href="#visite" className={styles.action}>
+              Voir les {p.vues.length} {mot}
+              <span className={styles.pastille}>
+                <Fleche bas />
+              </span>
             </a>
           </div>
         </section>
 
-        {/* ---------- La fiche ---------- */}
-        {(recit.length > 0 || faits) && (
-          <section aria-labelledby="fiche-titre" className={styles.fiche}>
-            <h2 id="fiche-titre" className={styles.ficheTitre} data-revele="monte">
-              Le projet
+        {/* ---------- Le projet : le récit à gauche, la fiche à droite ---------- */}
+        <section aria-labelledby="fiche-titre" className={`${styles.fiche} ${recit.length > 0 ? "" : styles.ficheSeule}`}>
+          <div className={styles.ficheTexte}>
+            <h2 id="fiche-titre" className={styles.sectionTitre} data-titre="">
+              <TitreMots texte="Le projet" />
             </h2>
-            <div className={styles.ficheCorps}>
-              {recit.length > 0 && (
-                <div className={styles.recit}>
-                  {recit.map((paragraphe, i) => (
-                    <p key={i} className={i === 0 ? styles.recitTete : undefined} data-revele="monte" style={{ "--d": `${i * 90}ms` } as CSSProperties}>
+            {recit.length > 0 && (
+              <div className={styles.recit}>
+                {recit.map((paragraphe, i) =>
+                  i === 0 ? (
+                    <p key={i} className={styles.recitTete} data-allume="">
+                      <Allume texte={paragraphe} />
+                    </p>
+                  ) : (
+                    <p key={i} data-revele="monte" style={{ "--d": `${(i - 1) * 90}ms` } as CSSProperties}>
                       {paragraphe}
                     </p>
-                  ))}
+                  ),
+                )}
+              </div>
+            )}
+          </div>
+
+          <aside className={styles.carte} aria-label="Fiche du projet" data-fiche="">
+            <dl className={styles.faits}>
+              {faits.map((f) => (
+                <div key={f.terme} className={styles.fait} data-fait="">
+                  <span className={styles.faitFilet} data-filet="" aria-hidden="true" />
+                  <dt>{f.terme}</dt>
+                  <dd>{f.valeur}</dd>
+                </div>
+              ))}
+              {prestations.length > 0 && (
+                <div className={styles.fait} data-fait="">
+                  <span className={styles.faitFilet} data-filet="" aria-hidden="true" />
+                  <dt>{prestations.length > 1 ? "Prestations de KAÏA" : "Prestation de KAÏA"}</dt>
+                  <dd className={styles.prestations}>
+                    {prestations.map((e) => (
+                      <Link key={e.slug} href={`/expertises/${e.slug}`} className={styles.prestation}>
+                        {e.titre}
+                        <Fleche taille={14} />
+                      </Link>
+                    ))}
+                  </dd>
                 </div>
               )}
-              {faits && (
-                <dl className={styles.ficheListe}>
-                  {p.fiche.map((f, i) => (
-                    <div key={f.terme} className={styles.ficheLigne} style={{ "--d": `${i * 90}ms` } as CSSProperties}>
-                      <span className={styles.filet} data-revele="trait" aria-hidden="true" />
-                      <dt data-revele="monte">{f.terme}</dt>
-                      <dd data-revele="monte">{f.valeur}</dd>
-                    </div>
-                  ))}
-                  {prestations.length > 0 && (
-                    <div className={styles.ficheLigne} style={{ "--d": `${p.fiche.length * 90}ms` } as CSSProperties}>
-                      <span className={styles.filet} data-revele="trait" aria-hidden="true" />
-                      <dt data-revele="monte">Prestation de KAÏA</dt>
-                      <dd data-revele="monte">
-                        {prestations.map((e) => (
-                          <Link key={e.slug} href={`/expertises/${e.slug}`} className={styles.prestation}>
-                            {e.titre}
-                            <Fleche taille={14} />
-                          </Link>
-                        ))}
-                      </dd>
-                    </div>
-                  )}
-                </dl>
-              )}
+            </dl>
+            <Link href={demande} className={styles.carteAction} data-fait="">
+              Un projet semblable{" "}? Parlons-en
+              <Fleche taille={16} />
+            </Link>
+          </aside>
+        </section>
+
+        {/* ---------- Avant / après : les paires des rapports de chantier ---------- */}
+        {paires.length > 0 && (
+          <section aria-labelledby="avant-apres-titre" className={styles.avantApres}>
+            <div className={styles.galerieTete}>
+              <h2 id="avant-apres-titre" className={styles.sectionTitre} data-titre="">
+                <TitreMots texte="Avant, après" />
+              </h2>
+              <p className={styles.sectionChapeau} data-revele="monte">
+                Les mêmes endroits, photographiés avant puis après les travaux. Faites glisser la poignée pour comparer.
+              </p>
             </div>
+            <AvantApres paires={paires} />
           </section>
         )}
 
         {/*
-          ---------- La visite ----------
-          La salle 3D de l'accueil (les rendus accrochés en hémicycle, la caméra qui tourne au
-          défilement) ; sans WebGL, la projection à plat, puis les vues empilées sans script.
+          ---------- La galerie ----------
+          Pour le Fada, la salle 3D de l'accueil (les rendus accrochés en hémicycle, la caméra qui
+          tourne au défilement) ; sans WebGL, la galerie. Pour les autres projets, la galerie.
         */}
         {p.slug === FADA.slug ? (
           <Projets
@@ -213,17 +275,17 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
             titre={`La visite, en ${nombre} vues`}
             chapeau="Faites défiler : la salle tourne d’une vue à l’autre."
             surFiche
-            repli={visitePlate}
+            repli={galerie}
           />
         ) : (
-          visitePlate
+          galerie
         )}
 
         {/* ---------- Votre projet ---------- */}
         <section aria-labelledby="votre-titre" className={styles.votre}>
-          <div className={styles.votreCarte} data-revele="monte">
-            <h2 id="votre-titre" className={styles.votreTitre}>
-              Un projet à nous confier ?
+          <div className={styles.votreCarte} data-pose="">
+            <h2 id="votre-titre" className={styles.votreTitre} data-titre="">
+              <TitreMots texte="Un projet à nous confier ?" />
             </h2>
             <p className={styles.votreTexte}>Décrivez-le en quelques lignes : nous vous répondons avec l’accompagnement adapté.</p>
             <Link href={demande} className={styles.actionClaire}>
@@ -242,8 +304,8 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
             <Link href={`/projets/${autre.slug}`} className={styles.suivante}>
               <span className={styles.suivanteTexte} data-revele="monte">
                 <span className={styles.suivanteRepere}>Projet suivant</span>
-                <span id="suite-titre" className={styles.suivanteTitre}>
-                  {autre.titre}
+                <span id="suite-titre" className={styles.suivanteTitre} data-titre="">
+                  <TitreMots texte={autre.titre} />
                 </span>
               </span>
               <Cadre
@@ -267,6 +329,11 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
       </main>
       <PiedDePage />
       <Revelation key={p.slug} />
+      <FicheMotion key={`motion-${p.slug}`} />
+      {/* Sans JavaScript, les entrées (Motion) ne joueraient pas : leurs états de départ sont levés. */}
+      <noscript>
+        <style>{"[data-entree]{clip-path:none!important}[data-entree] *,[data-entree-liste]>li{opacity:1!important;transform:none!important}"}</style>
+      </noscript>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
     </>
   );
