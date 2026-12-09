@@ -93,6 +93,9 @@ export const PROJETS_ETUDES: readonly Projet[] = [
       { titre: "La grande salle", avant: 2, apres: 17 },
       { titre: "Le bureau du chef", avant: 5, apres: 19 },
     ],
+    // Le film du chantier (dossier « Video »), de la séquence avant / après (2:47,5) jusqu’aux textes de
+    // fin (4:01,5), soit 1 min 14 s, compressé pour le web dans public/videos.
+    film: { fichier: "chefferie-abia-koumassi.mp4", extrait: "chefferie-abia-koumassi-extrait.mp4", duree: 74, affiche: 8 },
   },
   {
     slug: "epp-abia-koumassi",

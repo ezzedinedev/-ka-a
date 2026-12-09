@@ -294,7 +294,7 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
                 <TitreMots texte="Immersion avec nous dans le chantier" />
               </h2>
               <p className={styles.immersionChapeau} data-revele="monte">
-                Suivez la réhabilitation comme si vous y étiez. Lancez le film et montez le son.
+                Suivez le chantier comme si vous y étiez. Lancez le film et montez le son.
               </p>
             </div>
             <ImmersionChantier film={film.src} extrait={film.extrait} affiche={film.affiche} duree={film.duree} legende={`${p.titre}, ${p.lieu ?? p.pays}`} />
