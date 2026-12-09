@@ -1,0 +1,329 @@
+/*
+ * Primitives des écrans connectés : en-tête, boutons, champs, panneaux, états.
+ * Même charte que le site (globals.css) : blanc, bleu KAÏA, marine pour les titres, Plus Jakarta Sans.
+ * Les écrans y puisent au lieu de redéfinir chacun leurs boutons.
+ */
+
+.entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+}
+.entete h1 {
+  margin: 0;
+  color: var(--color-marine);
+  font-size: clamp(2rem, 1.4rem + 1.8vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.entete p {
+  max-width: 62ch;
+  margin: 0.6rem 0 0;
+  color: var(--color-gris);
+  font-size: 1rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* Boutons : plein bleu pour l'action de l'écran, secondaire cerclé, discret pour les gestes de ligne. */
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 46px;
+  padding: 0.6rem 1.3rem;
+  border: 1px solid var(--color-kaia-bleu);
+  border-radius: 999px;
+  background: var(--color-kaia-bleu);
+  color: #fff;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.25s var(--ease-kaia),
+    border-color 0.25s var(--ease-kaia),
+    color 0.25s var(--ease-kaia),
+    transform 0.15s var(--ease-kaia);
+}
+.bouton:hover {
+  background: var(--color-kaia-bleu-nuit);
+  border-color: var(--color-kaia-bleu-nuit);
+}
+.bouton:active {
+  transform: scale(0.97);
+}
+.bouton:disabled,
+.bouton[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+.bouton[data-variante="secondaire"] {
+  background: #fff;
+  color: var(--color-marine);
+  border-color: #b9c1cd;
+}
+.bouton[data-variante="secondaire"]:hover {
+  border-color: var(--color-kaia-bleu);
+  color: var(--color-kaia-bleu);
+}
+.bouton[data-variante="discret"] {
+  min-height: 40px;
+  padding: 0.45rem 0.85rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-kaia-bleu);
+}
+.bouton[data-variante="discret"]:hover {
+  background: rgb(15 51 165 / 0.07);
+}
+.bouton[data-variante="danger"] {
+  background: #b42318;
+  border-color: #b42318;
+}
+.bouton[data-variante="danger"]:hover {
+  background: #912018;
+  border-color: #912018;
+}
+.bouton[data-variante="discret"][data-ton="danger"] {
+  color: #b42318;
+}
+.bouton[data-variante="discret"][data-ton="danger"]:hover {
+  background: rgb(180 35 24 / 0.07);
+}
+
+/* Champs : filet assez contrasté pour être vu (3:1), le bleu au focus. */
+.champ {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.champ > label,
+.champ > span:first-child {
+  color: var(--color-marine);
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+.champ :is(input, select, textarea),
+.saisie {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid #8b94a3;
+  border-radius: 0.8rem;
+  background: #fff;
+  color: var(--color-encre);
+  font: inherit;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color 0.2s var(--ease-kaia),
+    box-shadow 0.2s var(--ease-kaia);
+}
+.champ textarea {
+  min-height: 7.5rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+.champ :is(input, select, textarea):hover,
+.saisie:hover {
+  border-color: var(--color-marine);
+}
+.champ :is(input, select, textarea):focus-visible,
+.saisie:focus-visible {
+  outline: none;
+  border-color: var(--color-kaia-bleu);
+  box-shadow: 0 0 0 3px rgb(15 51 165 / 0.18);
+}
+.champ :is(input, select, textarea)[aria-invalid="true"],
+.saisie[aria-invalid="true"] {
+  border-color: #b42318;
+}
+.aide {
+  margin: 0;
+  color: var(--color-gris);
+  font-size: 0.82rem;
+}
+.erreur {
+  margin: 0;
+  color: #b42318;
+  font-size: 0.84rem;
+  font-weight: 550;
+}
+
+/* Panneau : une surface papier, sans ombre ; les panneaux ne s'imbriquent pas. */
+.panneau {
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  border-radius: 1.25rem;
+  background: var(--color-papier);
+}
+.panneau > h2,
+.panneau > header h2 {
+  margin: 0;
+  color: var(--color-marine);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+/* Avis après une action : confirmation verte, échec rouge, tous deux annoncés. */
+.avis {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border-radius: 0.9rem;
+  background: rgb(90 174 62 / 0.12);
+  color: #24581a;
+  font-size: 0.92rem;
+  font-weight: 550;
+}
+.avis[data-ton="erreur"] {
+  background: rgb(180 35 24 / 0.08);
+  color: #912018;
+}
+.avis svg {
+  flex: none;
+  margin-top: 0.1rem;
+}
+
+.etat {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+  max-width: 44rem;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border-radius: 1.25rem;
+  background: var(--color-papier);
+}
+.etat[data-compact] {
+  max-width: none;
+  padding: 1.25rem 1.4rem;
+  gap: 1rem;
+}
+.etatIcone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-kaia-bleu);
+  box-shadow: inset 0 0 0 1px var(--color-filet);
+}
+.etat[data-compact] .etatIcone {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.etat :is(h1, h2, h3) {
+  margin: 0.2rem 0 0;
+  color: var(--color-marine);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.etat h3 {
+  font-size: 1rem;
+  letter-spacing: -0.015em;
+}
+.etat p {
+  max-width: 56ch;
+  margin: 0.45rem 0 0;
+  color: var(--color-gris);
+  line-height: 1.55;
+}
+.etat .bouton {
+  margin-top: 1.25rem;
+}
+
+.attente {
+  display: grid;
+  gap: 0.7rem;
+}
+.attente span:not(:global(.sr-only)) {
+  height: 4.25rem;
+  border-radius: 1rem;
+  background: linear-gradient(100deg, var(--color-papier) 40%, #fbfcfd 50%, var(--color-papier) 60%) 0 0 / 220% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .attente span:not(:global(.sr-only)) {
+    animation: miroiter 1.6s linear infinite;
+  }
+}
+@keyframes miroiter {
+  to {
+    background-position: -220% 0;
+  }
+}
+
+/* Barre d'avancement : un rail filet, un remplissage bleu ; le vert marque l'achevé. */
+.barre {
+  position: relative;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-filet);
+}
+.barre > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--color-kaia-bleu);
+  transition: width 0.9s var(--ease-kaia);
+}
+/* À l'arrivée, la barre se remplit depuis zéro jusqu'à sa valeur (mode doux : posée d'emblée). */
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    .barre > span {
+      width: 0 !important;
+    }
+  }
+}
+.barre[data-complet] > span {
+  background: var(--color-kaia-vert);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.75rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: rgb(15 51 165 / 0.08);
+  color: var(--color-kaia-bleu);
+  font-size: 0.8rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.badge::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.badge[data-ton="vert"] {
+  background: rgb(90 174 62 / 0.14);
+  color: #2f6b1f;
+}
+.badge[data-ton="neutre"] {
+  background: var(--color-papier);
+  color: var(--color-gris);
+}

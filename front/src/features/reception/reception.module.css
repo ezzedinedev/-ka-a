@@ -1,0 +1,353 @@
+.outil {
+  overflow-wrap: anywhere;
+}
+.outil a,
+.outil button {
+  touch-action: manipulation;
+}
+.retour:hover,
+.pagination a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.23em;
+}
+.collections {
+  display: flex;
+  gap: 2rem;
+  border-bottom: 1px solid var(--color-filet);
+}
+.collections a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0.5rem 0;
+  color: var(--color-gris);
+  font-weight: 650;
+  border-bottom: 3px solid transparent;
+}
+.collections a[aria-current] {
+  border-color: var(--color-kaia-bleu);
+  color: var(--color-kaia-bleu);
+}
+.collections a:hover {
+  color: var(--color-kaia-bleu);
+}
+.filtres {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  margin: 1.3rem 0;
+}
+.filtres a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 1rem;
+  border-radius: 2rem;
+  font-weight: 550;
+  font-size: 0.88rem;
+}
+.filtres a:hover {
+  background: var(--color-papier);
+}
+.filtres a[aria-current] {
+  color: white;
+  background: var(--color-kaia-bleu);
+}
+.etat,
+.chargement {
+  padding: 2.75rem 2.5rem;
+  background: var(--color-papier);
+  border-radius: 1.25rem;
+}
+.etat h2,
+.article h2 {
+  margin: 0;
+  color: var(--color-marine);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-size: 1.7rem;
+  line-height: 1.15;
+}
+.etat p {
+  max-width: 60ch;
+  color: var(--color-gris);
+  margin: 0.65rem 0 0;
+}
+.etat :is(.action, .lien) {
+  margin-top: 1rem;
+}
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  background: var(--color-kaia-bleu);
+  color: white;
+  border-radius: 2rem;
+  font-size: 0.9rem;
+  font-weight: 650;
+  padding: 0.65rem 1.25rem;
+  cursor: pointer;
+}
+.action:hover,
+.action:active {
+  background: var(--color-kaia-bleu-nuit);
+}
+.action:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.lien,
+.retour,
+.pagination a {
+  color: var(--color-kaia-bleu);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+.lien {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+.liste {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--color-filet);
+}
+.ligne {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(6rem, 0.45fr) 8.5rem 7rem 2rem;
+  justify-items: start;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.05rem 0.75rem;
+  border-bottom: 1px solid var(--color-filet);
+}
+.ligne:hover {
+  background: var(--color-papier);
+}
+.identite {
+  display: grid;
+  gap: 0.1rem;
+}
+.identite strong {
+  color: var(--color-marine);
+  font-weight: 700;
+}
+.identite span,
+.ligne time,
+.reference,
+.date {
+  color: var(--color-gris);
+  font-size: 0.875rem;
+}
+.ligne time,
+.reference,
+.date,
+.pagination,
+.bandeau {
+  font-variant-numeric: tabular-nums;
+}
+.statut {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.75rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: var(--color-papier);
+  color: var(--color-gris);
+  font-size: 0.8rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.statut::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.statut[data-nouveau="true"] {
+  background: rgb(15 51 165 / 0.08);
+  color: var(--color-kaia-bleu);
+}
+.fleche {
+  color: var(--color-gris);
+  justify-self: end;
+  transition:
+    color 0.25s var(--ease-kaia),
+    transform 0.25s var(--ease-kaia);
+}
+.ligne:hover .fleche {
+  color: var(--color-kaia-bleu);
+  transform: translateX(3px);
+}
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  justify-content: end;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+  font-size: 0.875rem;
+}
+.retour {
+  gap: 0.45rem;
+  margin-bottom: 0.8rem;
+}
+.bandeau {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  border-block: 1px solid var(--color-filet);
+  padding: 0.8rem 0;
+  font-size: 0.85rem;
+  color: var(--color-gris);
+}
+.dossier {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 32%);
+  gap: 3rem;
+  padding-top: 2rem;
+  align-items: start;
+}
+.article {
+  min-width: 0;
+}
+.article h2 {
+  font-size: 2rem;
+}
+.date {
+  margin-top: 0.4rem;
+}
+.texte {
+  line-height: 1.7;
+  white-space: pre-wrap;
+  max-width: 70ch;
+  margin: 1.6rem 0;
+}
+.precisions {
+  display: grid;
+  margin-top: 2rem;
+}
+.precisions div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 0.5fr) 1fr;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--color-filet);
+}
+.precisions dt {
+  color: var(--color-gris);
+}
+.contact {
+  display: grid;
+  align-content: start;
+  background: var(--color-papier);
+  padding: 1.4rem 1.5rem;
+  border-radius: 1.2rem;
+}
+.contact h3,
+.pieces h3 {
+  color: var(--color-marine);
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: -0.025em;
+  margin-bottom: 0.7rem;
+}
+.contact a:not(.action),
+.pieces a {
+  color: var(--color-kaia-bleu);
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.contact svg {
+  flex: none;
+}
+.contact .action {
+  justify-self: start;
+  margin-top: 1rem;
+}
+.contact p:not(:empty) {
+  margin-top: 1rem;
+}
+.pieces {
+  margin-top: 2rem;
+}
+.pieces ul {
+  list-style: none;
+  padding: 0;
+}
+@media (max-width: 800px) {
+  .ligne {
+    grid-template-columns: minmax(10rem, 1fr) 7.5rem 5rem 1rem;
+  }
+  .ligne .reference {
+    display: none;
+  }
+  .dossier {
+    gap: 1.5rem;
+  }
+}
+@media (max-width: 620px) {
+  .collections {
+    gap: 1.25rem;
+    font-size: 0.94rem;
+  }
+  .filtres {
+    margin: 0.85rem 0;
+    gap: 0.1rem;
+  }
+  .etat,
+  .chargement {
+    padding: 1.7rem 1.25rem;
+  }
+  .ligne {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0.25rem;
+    padding-inline: 0.15rem;
+  }
+  .ligne .identite {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .ligne .statut {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .ligne time {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .ligne .fleche {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .dossier {
+    grid-template-columns: 1fr;
+  }
+  .contact {
+    margin-top: 0.25rem;
+  }
+  .precisions div {
+    grid-template-columns: 1fr 1.3fr;
+  }
+  .pagination {
+    justify-content: start;
+  }
+}
+@media (scripting: none) {
+  .outil,
+  .chargement {
+    display: none;
+  }
+}

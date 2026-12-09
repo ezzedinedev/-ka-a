@@ -1,0 +1,147 @@
+.grille {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: start;
+}
+.colonne h2 {
+  margin: 0 0 1rem;
+  color: var(--color-marine);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.titreSection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.6rem;
+}
+.titreSection h2 {
+  margin: 0;
+}
+
+.taches,
+.chantiers {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tache {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  border-radius: 1.1rem;
+  background: var(--color-papier);
+  transition:
+    background-color 0.3s var(--ease-kaia),
+    box-shadow 0.3s var(--ease-kaia);
+}
+.tache:hover {
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px var(--color-filet),
+    0 14px 30px -20px rgb(11 26 74 / 0.35);
+}
+.tacheIcone {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-kaia-bleu);
+  box-shadow: inset 0 0 0 1px var(--color-filet);
+}
+.tacheTexte {
+  display: grid;
+  gap: 0.15rem;
+  line-height: 1.35;
+}
+.tacheTexte strong {
+  color: var(--color-marine);
+  font-weight: 650;
+}
+.tacheTexte span {
+  color: var(--color-gris);
+  font-size: 0.85rem;
+}
+.tacheNombre {
+  color: var(--color-kaia-bleu);
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.tache[data-vide] .tacheNombre {
+  color: var(--color-gris);
+  font-weight: 500;
+}
+.tacheFleche {
+  color: var(--color-gris);
+  transition: transform 0.3s var(--ease-kaia);
+}
+.tache:hover .tacheFleche {
+  color: var(--color-kaia-bleu);
+  transform: translateX(3px);
+}
+
+.chantiers {
+  gap: 0;
+  border-top: 1px solid var(--color-filet);
+}
+.chantiers li {
+  border-bottom: 1px solid var(--color-filet);
+}
+.chantier {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(9rem, 14rem);
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem 0.5rem;
+  border-radius: 0.6rem;
+  transition: background-color 0.25s var(--ease-kaia);
+}
+.chantier:hover {
+  background: var(--color-papier);
+}
+.chantierNom {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.chantierNom strong {
+  color: var(--color-marine);
+  font-weight: 650;
+}
+.chantierNom span {
+  color: var(--color-gris);
+  font-size: 0.85rem;
+}
+.chantierAvancement {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-marine);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (max-width: 72rem) {
+  .grille {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 30rem) {
+  .chantier {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+}

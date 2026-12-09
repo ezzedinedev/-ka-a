@@ -51,6 +51,7 @@
 }
 
 .entete p {
+  overflow-wrap: anywhere;
   max-width: 38ch;
   margin-top: 1.35rem;
   color: var(--color-gris);
@@ -120,14 +121,15 @@
   font-weight: 600;
 }
 
-.formulaire input {
+.formulaire input,
+.formulaire select {
   width: 100%;
   min-height: 2.875rem;
   margin: 0.4rem 0 1rem;
   padding-inline: 0.875rem;
-  border: 1px solid var(--color-filet);
+  border: 1px solid var(--color-gris);
   border-radius: 0.7rem;
-  background: var(--color-papier);
+  background: white;
 }
 
 .formulaire button {
@@ -139,9 +141,87 @@
   margin-top: 0.125rem;
   padding-inline: 1.25rem;
   border-radius: 999px;
+  background: var(--color-kaia-bleu);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.formulaire button:enabled:hover,
+.formulaire button:enabled:active {
+  background: var(--color-kaia-bleu-nuit);
+}
+
+.formulaire button:disabled {
+  cursor: default;
   background: var(--color-papier);
   color: var(--color-gris);
-  font-weight: 600;
+}
+
+.formulaire :is(input, select, button, a):focus-visible {
+  outline: 2px solid var(--color-kaia-bleu);
+  outline-offset: 3px;
+}
+
+.fleche {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: white;
+  color: var(--color-kaia-bleu);
+}
+
+.formulaire .contact {
+  margin-top: 0.4rem;
+}
+
+.champ {
+  min-width: 0;
+}
+
+.formulaire input[aria-invalid="true"] {
+  border: 2px solid var(--color-marine);
+  margin-bottom: 0.35rem;
+}
+
+.erreurChamp,
+.consigne {
+  margin-bottom: 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.consigne {
+  color: var(--color-gris);
+}
+
+.avis {
+  margin-bottom: 1rem;
+  padding: 0.8rem 1rem;
+  border-radius: 0.7rem;
+  background: var(--color-papier);
+  color: var(--color-marine);
+  line-height: 1.55;
+}
+
+.services {
+  display: grid;
+  justify-items: start;
+}
+
+.services button {
+  margin-top: 1rem;
+}
+
+.formulaire button.secondaire {
+  margin-top: 0.4rem;
+  padding-inline: 0;
+  background: transparent;
+  color: var(--color-kaia-bleu);
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
 }
 
 @media (max-width: 719px) {

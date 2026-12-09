@@ -1,0 +1,306 @@
+/*
+ * Coque de l'espace connecté. Bureau : un rail papier à gauche, l'écran sur blanc.
+ * Mobile : une barre haute (logo, menu) qui déplie la navigation et le compte.
+ */
+
+.coque {
+  --rail: 16.5rem;
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  min-height: 100svh;
+  /* Le papier du rail descend jusqu'au bas des pages longues, le rail lui-même reste collé en haut. */
+  background: linear-gradient(to right, var(--color-papier) calc(var(--rail) - 1px), var(--color-filet) 0 var(--rail), #fff 0);
+  color: var(--color-encre);
+}
+.coque :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--color-kaia-bleu);
+  outline-offset: 2px;
+}
+.coque :is(a, button) {
+  touch-action: manipulation;
+}
+.coque ::selection {
+  background: rgb(15 51 165 / 0.18);
+  color: var(--color-marine);
+}
+
+.evitement {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 30;
+  padding: 0.7rem 1.1rem;
+  border-radius: 999px;
+  background: var(--color-kaia-bleu);
+  color: #fff;
+  font-weight: 650;
+}
+.evitement:focus {
+  top: 1rem;
+}
+
+.rail {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+  height: 100svh;
+  padding: 1.6rem 1rem 1rem;
+}
+.marque {
+  display: inline-flex;
+  align-self: flex-start;
+  margin-left: 0.55rem;
+  border-radius: 0.5rem;
+}
+.bascule {
+  display: none;
+}
+.tiroir {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.navigation ul {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.navigation a {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 50px;
+  padding: 0.3rem 0.7rem 0.3rem 0.35rem;
+  border-radius: 999px;
+  color: var(--color-gris);
+  font-size: 0.93rem;
+  font-weight: 600;
+  transition:
+    background-color 0.3s var(--ease-kaia),
+    color 0.3s var(--ease-kaia),
+    box-shadow 0.3s var(--ease-kaia);
+}
+.pastille {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-marine);
+  box-shadow: inset 0 0 0 1px var(--color-filet);
+  transition:
+    background-color 0.3s var(--ease-kaia),
+    color 0.3s var(--ease-kaia),
+    box-shadow 0.3s var(--ease-kaia);
+}
+.libelle {
+  flex: 1;
+  min-width: 0;
+}
+.navigation a:hover {
+  color: var(--color-marine);
+  background: rgb(255 255 255 / 0.65);
+}
+.navigation a[aria-current="page"] {
+  color: var(--color-marine);
+  font-weight: 700;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgb(11 26 74 / 0.05),
+    0 10px 24px -14px rgb(11 26 74 / 0.3);
+}
+.navigation a[aria-current="page"] .pastille {
+  background: var(--color-kaia-bleu);
+  color: #fff;
+  box-shadow: none;
+}
+.compteur {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: var(--color-kaia-bleu);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* Un nouveau compte à traiter fait un petit bond : le compteur est remonté à chaque valeur (key). */
+@media (prefers-reduced-motion: no-preference) {
+  .compteur {
+    animation: compteur-bond 520ms var(--ease-kaia) both;
+  }
+}
+@keyframes compteur-bond {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+
+.squelette li {
+  height: 50px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.7);
+}
+
+.compte {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.9rem 0.75rem;
+  margin-top: auto;
+  padding: 1rem 0.6rem 0.25rem;
+  border-top: 1px solid var(--color-filet);
+}
+.initiales {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--color-marine);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.identite {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+.identite strong {
+  overflow: hidden;
+  color: var(--color-marine);
+  font-size: 0.9rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.identite span {
+  color: var(--color-gris);
+  font-size: 0.8rem;
+}
+.sortie {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.4rem 0.7rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-gris);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.25s var(--ease-kaia),
+    color 0.25s var(--ease-kaia);
+}
+.sortie:hover {
+  background: #fff;
+  color: var(--color-marine);
+}
+.sortie:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.principal {
+  min-width: 0;
+  padding: clamp(1.75rem, 3.5vw, 3.25rem) clamp(1.25rem, 4vw, 3.5rem) 5rem;
+  outline: none;
+}
+.contenu {
+  max-width: 82rem;
+  margin-inline: auto;
+}
+
+.attente {
+  display: grid;
+  gap: 1rem;
+}
+.attente span:not(:global(.sr-only)) {
+  border-radius: 1rem;
+  background: var(--color-papier);
+}
+.attente span:nth-of-type(2) {
+  height: 3rem;
+  width: min(26rem, 70%);
+}
+.attente span:nth-of-type(3),
+.attente span:nth-of-type(4) {
+  height: 9rem;
+}
+
+@media (max-width: 61.99rem) {
+  .coque {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    background: #fff;
+  }
+  .rail {
+    z-index: 20;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0;
+    height: auto;
+    padding: 0.7rem clamp(1.25rem, 4vw, 3.5rem);
+    border-right: 0;
+    border-bottom: 1px solid var(--color-filet);
+    background: rgb(255 255 255 / 0.94);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  .marque {
+    margin-left: 0;
+  }
+  .marque img {
+    width: 48px;
+    height: auto;
+  }
+  .bascule {
+    display: inline-grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--color-filet);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--color-marine);
+    cursor: pointer;
+  }
+  .tiroir {
+    display: none;
+    flex-basis: 100%;
+    gap: 1rem;
+    padding: 1rem 0 0.5rem;
+  }
+  .coque[data-menu] .tiroir {
+    display: flex;
+  }
+  .compte {
+    margin-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coque * {
+    transition-duration: 0.01ms !important;
+  }
+}
