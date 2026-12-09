@@ -261,6 +261,8 @@ export default async function PageExpertise({ params }: PageProps<"/expertises/[
               className={styles.suivanteVisuel}
               rayon="1.5rem"
               revele
+              parallaxe
+              curseur="Prestation suivante"
               delai={150}
               bas={
                 <span className={styles.rondSuivant} aria-hidden="true">

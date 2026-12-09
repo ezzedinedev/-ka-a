@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { Aimant } from "@/components/aimant/aimant";
+import { Curseur } from "@/components/curseur/curseur";
+import { Defilement } from "@/components/defilement/defilement";
 import { GlassFilter } from "@/components/glass";
 import "./globals.css";
 
@@ -42,6 +44,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <GlassFilter />
         <div className="avancee-page" aria-hidden="true" />
         <Aimant />
+        <Curseur />
+        <Defilement />
         {children}
       </body>
     </html>

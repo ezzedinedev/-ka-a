@@ -35,6 +35,7 @@ function Vignette({ projet, rang, delai, sizes, className }: { projet: Projet; r
       className={`${styles.visuel} ${className ?? ""}`}
       rayon="1.5rem"
       revele
+      parallaxe
       delai={delai}
       haut={rang === 0 ? <span className={styles.categorie}>{projet.categorie}</span> : undefined}
     >

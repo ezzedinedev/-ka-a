@@ -1,0 +1,44 @@
+/* Curseur contextuel (curseur.tsx). */
+
+.curseur {
+  position: fixed;
+  z-index: 70;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.pastille {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.25rem;
+  width: 6.5rem;
+  height: 6.5rem;
+  margin: -3.25rem 0 0 -3.25rem;
+  padding: 0.75rem;
+  border-radius: 50%;
+  background: var(--color-kaia-bleu);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.35) inset,
+    0 1.25rem 2.5rem -1rem rgb(11 26 74 / 0.55);
+  color: #fff;
+  text-align: center;
+}
+
+.texte {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+:global(:root[data-curseur-pret]) [data-curseur],
+:global(:root[data-curseur-pret]) [data-curseur] * {
+  cursor: none;
+}

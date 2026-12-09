@@ -230,6 +230,8 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
                 className={styles.suivanteVisuel}
                 rayon="1.5rem"
                 revele
+                parallaxe
+                curseur="Tous nos projets"
                 delai={150}
                 bas={
                   <span className={styles.rondSuivant} aria-hidden="true">

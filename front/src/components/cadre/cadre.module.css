@@ -64,3 +64,81 @@
   bottom: 100%;
   background: radial-gradient(circle at 0 0, transparent calc(var(--r) - 0.5px), var(--fond) var(--r));
 }
+
+/*
+ * Le relevé (cadres « revele ») : sous l'image tant qu'elle n'est pas découverte, une grille de
+ * plan et des repères au trait. La ligne de balayage suit le bord de l'image qui monte (même
+ * durée, même courbe que le rognage de globals.css), puis s'éteint. Rien de cela ne joue sans
+ * JavaScript, en mode doux ou quand le secours d'apparition a pris la main.
+ */
+.cadre {
+  z-index: 1;
+}
+
+.releve {
+  --t: rgb(15 51 165 / 0.1);
+  --T: rgb(15 51 165 / 0.22);
+  --m: rgb(15 51 165 / 0.55);
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--r);
+  background:
+    /* repères d'angle (en haut à droite, en bas à gauche : les deux autres coins sont mordus) */
+    linear-gradient(var(--m), var(--m)) right 1.25rem top 1.25rem / 1.25rem 1.5px no-repeat,
+    linear-gradient(var(--m), var(--m)) right 1.25rem top 1.25rem / 1.5px 1.25rem no-repeat,
+    linear-gradient(var(--m), var(--m)) left 1.25rem bottom 1.25rem / 1.25rem 1.5px no-repeat,
+    linear-gradient(var(--m), var(--m)) left 1.25rem bottom 1.25rem / 1.5px 1.25rem no-repeat,
+    /* croisée d'axes au centre */ linear-gradient(var(--m), var(--m)) center / 1.75rem 1.5px no-repeat,
+    linear-gradient(var(--m), var(--m)) center / 1.5px 1.75rem no-repeat,
+    /* grille : un trait fort toutes les cinq mailles */ linear-gradient(var(--T) 1px, transparent 1px) center / 120px 120px,
+    linear-gradient(90deg, var(--T) 1px, transparent 1px) center / 120px 120px,
+    linear-gradient(var(--t) 1px, transparent 1px) center / 24px 24px,
+    linear-gradient(90deg, var(--t) 1px, transparent 1px) center / 24px 24px,
+    #f1f4fb;
+}
+
+.balayage {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--color-kaia-vert);
+  box-shadow:
+    0 0 0.75rem 0.125rem rgb(90 174 62 / 0.55),
+    0 -2.5rem 2.5rem -1.5rem rgb(90 174 62 / 0.35);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  :global(:root:not([data-revele-secours])) .zone[data-vu] > .balayage {
+    animation: cadre-balayage 1300ms var(--ease-kaia) var(--d, 0ms) both;
+  }
+
+  /* Parallaxe : l'image déborde un peu de son cadre pour avoir de quoi glisser (--px, GSAP). */
+  .zone[data-parallaxe] > .cadre img {
+    top: -7% !important;
+    bottom: auto !important;
+    height: 114% !important;
+    translate: 0 var(--px, 0%);
+  }
+}
+
+@keyframes cadre-balayage {
+  0% {
+    top: 100%;
+    opacity: 1;
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    top: 0%;
+    opacity: 0;
+  }
+}

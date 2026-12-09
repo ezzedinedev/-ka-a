@@ -113,6 +113,7 @@ export default async function Agence() {
                 fond="var(--color-kaia-bleu-nuit)"
                 rayon="1.75rem"
                 revele
+                parallaxe
                 bas={
                   <span className={styles.pastilleTitre} aria-hidden="true">
                     Directeur général
