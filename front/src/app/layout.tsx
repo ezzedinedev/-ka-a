@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { Aimant } from "@/components/aimant/aimant";
 import { GlassFilter } from "@/components/glass";
 import "./globals.css";
 
@@ -33,16 +34,14 @@ const REVELE_SCRIPT = `setTimeout(function(){var r=document.documentElement;if(!
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // suppressHydrationWarning : les scripts en ligne posent data-verre et data-splash sur <html> avant l'hydratation.
-    <html
-      lang="fr"
-      className={jakarta.variable}
-      suppressHydrationWarning
-    >
+    <html lang="fr" className={jakarta.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: GLASS_SCRIPT + ";" + REVELE_SCRIPT }} />
       </head>
       <body className="bg-white">
         <GlassFilter />
+        <div className="avancee-page" aria-hidden="true" />
+        <Aimant />
         {children}
       </body>
     </html>

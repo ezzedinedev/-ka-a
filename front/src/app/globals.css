@@ -63,11 +63,7 @@ html {
     z-index: -1;
     border-radius: inherit;
     pointer-events: none;
-    background: radial-gradient(
-      22rem circle at var(--mx, 20%) var(--my, -30%),
-      rgb(255 255 255 / 0.2),
-      transparent 60%
-    );
+    background: radial-gradient(22rem circle at var(--mx, 20%) var(--my, -30%), rgb(255 255 255 / 0.2), transparent 60%);
   }
 
   @media (prefers-reduced-transparency: reduce) {
@@ -180,5 +176,122 @@ html {
   :root:not([data-revele-secours]) [data-revele="cadre"]:not([data-vu]) > div:not(:first-child) > * {
     opacity: 0;
     scale: 0.85;
+  }
+}
+
+/*
+ * Passages entre pages (components/passage/passage.tsx). L'ancienne page s'efface en 160 ms ; la
+ * nouvelle attend qu'elle soit partie, puis monte de 1,25rem en se précisant. La barre ne bouge pas.
+ * Mode doux : un simple fondu, sans déplacement ni flou.
+ */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(kaia-barre) {
+  z-index: 100;
+  animation: none;
+}
+
+::view-transition-old(kaia-barre) {
+  display: none;
+}
+
+::view-transition-new(kaia-barre) {
+  animation: none;
+}
+
+::view-transition-old(.passage-page-sort) {
+  animation: 160ms ease-in both passage-efface;
+}
+
+::view-transition-new(.passage-page-entre) {
+  animation:
+    420ms var(--ease-kaia) 140ms both passage-apparait,
+    700ms var(--ease-kaia) 140ms both passage-monte;
+}
+
+::view-transition-old(.passage-ecran-sort) {
+  animation: 110ms ease-in both passage-efface;
+}
+
+::view-transition-new(.passage-ecran-entre) {
+  animation:
+    240ms var(--ease-kaia) 90ms both passage-apparait,
+    360ms var(--ease-kaia) 90ms both passage-monte-court;
+}
+
+@keyframes passage-efface {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes passage-apparait {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+@keyframes passage-monte {
+  from {
+    translate: 0 1.25rem;
+  }
+}
+
+@keyframes passage-monte-court {
+  from {
+    translate: 0 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(*) {
+    animation: 200ms ease both passage-apparait-doux !important;
+  }
+
+  ::view-transition-old(*) {
+    animation: 120ms ease both passage-efface !important;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+  }
+}
+
+@keyframes passage-apparait-doux {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * Le filet d'avancement : un trait bleu en haut de l'écran, tiré au fil de la lecture.
+ * Piloté par le défilement lui-même (animation-timeline), sans script ; absent en mode doux.
+ */
+.avancee-page {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 2px;
+  background: var(--color-kaia-bleu);
+  transform-origin: 0 50%;
+  scale: 0 1;
+  pointer-events: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .avancee-page {
+      animation: avancee-page linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@keyframes avancee-page {
+  to {
+    scale: 1 1;
   }
 }

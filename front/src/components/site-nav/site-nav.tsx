@@ -97,7 +97,7 @@ export function SiteNav({ current }: { current: string }) {
   }, [open]);
 
   return (
-    <header className={styles.barre}>
+    <header className={styles.barre} style={{ viewTransitionName: "kaia-barre" }}>
       <Link href="/" className={styles.logo} aria-label="KAÏA, accueil">
         {/* eslint-disable-next-line @next/next/no-img-element -- logo vectoriel, aucune optimisation utile */}
         <img src="/marque/kaia-logo.svg" alt="" width={1293} height={1102} />
@@ -132,25 +132,13 @@ export function SiteNav({ current }: { current: string }) {
         <Link href={ESPACE_CLIENT.href} className={styles.discret}>
           {ESPACE_CLIENT.label}
         </Link>
-        <Link
-          href={CONTACT.href}
-          className={styles.action}
-          aria-label={CONTACT.label}
-          aria-current={current === CONTACT.href ? "page" : undefined}
-        >
+        <Link href={CONTACT.href} className={styles.action} aria-label={CONTACT.label} aria-current={current === CONTACT.href ? "page" : undefined}>
           <span className={styles.actionTexte}>{CONTACT.label}</span>
           <span className={styles.pastille}>
             <Fleche />
           </span>
         </Link>
-        <button
-          ref={menuRef}
-          type="button"
-          className={styles.menu}
-          aria-expanded={open}
-          aria-controls={sheetId}
-          onClick={() => setOpen((value) => !value)}
-        >
+        <button ref={menuRef} type="button" className={styles.menu} aria-expanded={open} aria-controls={sheetId} onClick={() => setOpen((value) => !value)}>
           <span className={styles.traits} aria-hidden="true">
             <span />
             <span />
@@ -161,12 +149,7 @@ export function SiteNav({ current }: { current: string }) {
 
       <nav id={sheetId} className={styles.feuille} aria-label="Menu" hidden={!open}>
         {[...LIENS, ESPACE_CLIENT].map((lien) => (
-          <Link
-            key={lien.href}
-            href={lien.href}
-            aria-current={lien.href === current ? "page" : undefined}
-            onClick={() => setOpen(false)}
-          >
+          <Link key={lien.href} href={lien.href} aria-current={lien.href === current ? "page" : undefined} onClick={() => setOpen(false)}>
             {lien.label}
             <Fleche />
           </Link>
