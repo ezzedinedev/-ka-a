@@ -1,6 +1,10 @@
 /* Fichier produit par le script d'optimisation des projets : ne pas modifier à la main.
  * Sources dans le dossier Projets/ (hors dépôt), réduites à 2000 px de large, JPEG progressif. */
 import type { StaticImageData } from "next/image";
+import hotelAkwaba1 from "../../../public/projets/hotel-akwaba/01.jpg";
+import hotelAkwaba2 from "../../../public/projets/hotel-akwaba/02.jpg";
+import hotelAkwaba3 from "../../../public/projets/hotel-akwaba/03.jpg";
+import hotelAkwaba4 from "../../../public/projets/hotel-akwaba/04.jpg";
 import ursa1 from "../../../public/projets/ursa/01.jpg";
 import ursa2 from "../../../public/projets/ursa/02.jpg";
 import ursa3 from "../../../public/projets/ursa/03.jpg";
@@ -72,6 +76,13 @@ import eppAbiaKoumassi8 from "../../../public/projets/epp-abia-koumassi/08.jpg";
 import eppAbiaKoumassi9 from "../../../public/projets/epp-abia-koumassi/09.jpg";
 import eppAbiaKoumassi10 from "../../../public/projets/epp-abia-koumassi/10.jpg";
 import eppAbiaKoumassi11 from "../../../public/projets/epp-abia-koumassi/11.jpg";
+import eppAbiaKoumassi12 from "../../../public/projets/epp-abia-koumassi/12.jpg";
+import eppAbiaKoumassi13 from "../../../public/projets/epp-abia-koumassi/13.jpg";
+import eppAbiaKoumassi14 from "../../../public/projets/epp-abia-koumassi/14.jpg";
+import eppAbiaKoumassi15 from "../../../public/projets/epp-abia-koumassi/15.jpg";
+import eppAbiaKoumassi16 from "../../../public/projets/epp-abia-koumassi/16.jpg";
+import eppAbiaKoumassi17 from "../../../public/projets/epp-abia-koumassi/17.jpg";
+import eppAbiaKoumassi18 from "../../../public/projets/epp-abia-koumassi/18.jpg";
 import villaBrunEtTaupe1 from "../../../public/projets/villa-brun-et-taupe/01.jpg";
 import villaBrunEtTaupe2 from "../../../public/projets/villa-brun-et-taupe/02.jpg";
 import villaBrunEtTaupe3 from "../../../public/projets/villa-brun-et-taupe/03.jpg";
@@ -154,6 +165,7 @@ import interieurMaison3 from "../../../public/projets/interieur-maison/03.jpg";
 import interieurMaison4 from "../../../public/projets/interieur-maison/04.jpg";
 
 export const GALERIES: Record<string, readonly StaticImageData[]> = {
+  "hotel-akwaba": [hotelAkwaba1, hotelAkwaba2, hotelAkwaba3, hotelAkwaba4],
   ursa: [
     ursa1,
     ursa2,
@@ -230,6 +242,13 @@ export const GALERIES: Record<string, readonly StaticImageData[]> = {
     eppAbiaKoumassi9,
     eppAbiaKoumassi10,
     eppAbiaKoumassi11,
+    eppAbiaKoumassi12,
+    eppAbiaKoumassi13,
+    eppAbiaKoumassi14,
+    eppAbiaKoumassi15,
+    eppAbiaKoumassi16,
+    eppAbiaKoumassi17,
+    eppAbiaKoumassi18,
   ],
   "villa-brun-et-taupe": [
     villaBrunEtTaupe1,

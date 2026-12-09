@@ -12,12 +12,13 @@ import type { Projet } from "./projets-data";
  *   montrés en vraies photos (rapports de fin de chantier), sans aucune photo où l'on voit des enfants.
  */
 
-type VueBrute = readonly [nom: string, alt: string];
+/** Nom, texte alternatif, et nature quand elle diffère de celle du projet (une photo de chantier parmi des rendus). */
+type VueBrute = readonly [nom: string, alt: string, nature?: string];
 
 function vues(slug: string, liste: readonly VueBrute[], nature = "Image de synthèse") {
   const images = GALERIES[slug];
   if (images.length !== liste.length) throw new Error(`${slug} : ${images.length} images pour ${liste.length} légendes`);
-  return liste.map(([nom, alt], i) => ({ nom, alt: `${nature} : ${alt}`, image: images[i] }));
+  return liste.map(([nom, alt, propre], i) => ({ nom, alt: `${propre ?? nature} : ${alt}`, image: images[i] }));
 }
 
 export const PROJETS_ETUDES: readonly Projet[] = [
@@ -117,23 +118,46 @@ export const PROJETS_ETUDES: readonly Projet[] = [
     vues: vues(
       "epp-abia-koumassi",
       [
-        ["La galerie des classes", "avant les travaux, la galerie d’un bloc de classes, soubassement brun écaillé."],
-        ["Un bâtiment", "avant les travaux, un petit bâtiment aux murs défraîchis, portes ouvertes."],
-        ["La galerie", "avant les travaux, une galerie couverte le long de la cour."],
-        ["Une salle de classe", "avant les travaux, une salle de classe encombrée de vélos et de matériel."],
-        ["Un bloc de classes", "avant les travaux, un bloc de classes, façade jaune et soubassement brun."],
-        ["L’infirmerie", "avant les travaux, une pièce de l’infirmerie, murs bleus et carrelage."],
-        ["La galerie des classes", "après les travaux, la galerie repeinte en jaune et blanc, portes grises et claustras."],
-        ["Une salle de classe", "après les travaux, une salle de classe repeinte, rangées de tables-bancs."],
-        ["Un bloc de classes", "après les travaux, un bloc repeint, claustras et portes neuves."],
-        ["L’infirmerie", "après les travaux, l’infirmerie, porte en bois et porte vitrée neuves."],
-        ["L’entrée de l’école", "après les travaux, l’entrée de l’école et sa clôture blanche."],
+        [
+          "Un bloc de classes et sa galerie",
+          "avant les travaux, un bloc de classes vu d’angle : galerie sur poteaux, soubassement brun, rive de toiture abîmée.",
+        ],
+        [
+          "Une salle de classe",
+          "avant les travaux, une salle de classe devenue débarras, encombrée de vélos, de tondeuses et de pneus, le faux plafond arraché.",
+        ],
+        ["Le bloc aux lave-mains", "avant les travaux, un bloc vu de côté : soubassement brun écaillé, perron en béton et lave-mains carrelé contre le mur."],
+        ["Le petit bâtiment à deux portes", "avant les travaux, un petit bâtiment à deux portes, soubassement brun écaillé, herbes au pied des murs."],
+        ["La cour", "avant les travaux, la cour vue depuis une galerie, les bâtiments défraîchis au fond."],
+        ["Le mur de clôture", "pendant les travaux, le mur de clôture remonté en parpaings, avant l’enduit et la peinture."],
+        [
+          "Un bloc de classes et sa galerie",
+          "après les travaux, la galerie repeinte en jaune et blanc, portes grises, claustras, bacs plantés le long de la cour.",
+        ],
+        ["Une salle de classe", "après les travaux, la même salle débarrassée et repeinte, faux plafond neuf, ventilateurs et rangées de tables-bancs."],
+        ["Le bloc aux lave-mains", "après les travaux, le bloc repeint, ses claustras et ses lave-mains carrelés, la cour sablée."],
+        ["Le petit bâtiment à deux portes", "après les travaux, le petit bâtiment repeint en jaune et blanc, un éclairage neuf au-dessus de la porte."],
+        ["La cour", "après les travaux, la cour sablée et les blocs repeints tout autour."],
+        ["Le mât et la cour", "après les travaux, le mât du drapeau sur son socle aux couleurs nationales, devant un bloc de classes."],
+        ["Un bloc de classes", "après les travaux, un bloc de classes, sa galerie, ses claustras et ses bancs."],
+        [
+          "Une terrasse et ses lave-mains",
+          "après les travaux, un bâtiment à terrasse couverte et carrelée, une rangée de robinets au-dessus d’un lave-mains carrelé.",
+        ],
+        ["L’infirmerie", "après les travaux, l’infirmerie, sa charpente neuve en bois au-dessus de la terrasse, sa porte vitrée et son sol carrelé."],
+        [
+          "L’infirmerie, une salle",
+          "après les travaux, une salle de l’infirmerie : murs bleu et blanc, carrelage, faux plafond, ventilateur et éclairage neufs.",
+        ],
+        ["L’infirmerie, l’entrée", "après les travaux, l’entrée de l’infirmerie vue de l’intérieur : porte en bois et porte vitrée neuves, sol carrelé."],
+        ["L’entrée de l’école", "après les travaux, l’entrée de l’école, sa clôture blanche reconstruite et son panneau."],
       ],
       "Photo",
     ),
     couverture: 7,
     chapitres: [
       { titre: "Avant les travaux", debut: 0 },
+      { titre: "Pendant les travaux", debut: 5 },
       { titre: "Après les travaux", debut: 6 },
     ],
     expertises: ["management-projets-construction"],
@@ -143,12 +167,47 @@ export const PROJETS_ETUDES: readonly Projet[] = [
     concepteurs: ["KAÏA"],
     aUneFiche: true,
     photos: true,
+    // Les paires du rapport de fin de chantier (diapositives 13 à 17 : avant à gauche, après à droite).
     paires: [
-      { titre: "Une salle de classe", avant: 3, apres: 7 },
-      { titre: "La galerie des classes", avant: 0, apres: 6 },
-      { titre: "Un bloc de classes", avant: 4, apres: 8 },
-      { titre: "L’infirmerie", avant: 5, apres: 9 },
+      { titre: "Un bloc de classes et sa galerie", avant: 0, apres: 6 },
+      { titre: "Une salle de classe", avant: 1, apres: 7 },
+      { titre: "Le bloc aux lave-mains", avant: 2, apres: 8 },
+      { titre: "Le petit bâtiment à deux portes", avant: 3, apres: 9 },
+      { titre: "La cour", avant: 4, apres: 10 },
     ],
+  },
+  {
+    slug: "hotel-akwaba",
+    titre: "Hôtel Akwaba",
+    description: "Un hôtel en tour sur un long socle vitré ouvert sur la rue, à Abidjan. Le chantier est en cours ; KAÏA en assure le suivi.",
+    recit: [
+      "L’hôtel s’élève en tour au-dessus d’un long socle vitré, ouvert de plain-pied sur la rue. Sur les images de synthèse, la façade est tenue par une trame de cadres d’où retombent des plantes, d’étage en étage, et le volume bas porte un toit-terrasse planté.",
+      "La nuit, la tour s’éclaire par ses cadres et le socle devient une vitrine continue le long du trottoir, sous l’enseigne Campanile Akwaba.",
+      "Le chantier est en cours : la tour est montée et ses panneaux de façade se posent. KAÏA en assure le suivi ; les images du chantier suivent celles du projet.",
+    ],
+    categorie: "Hôtel",
+    famille: "accueil",
+    fiche: [
+      { terme: "Lieu", valeur: "Abidjan" },
+      { terme: "Mission de KAÏA", valeur: "Suivi du chantier" },
+      { terme: "Phase", valeur: "En chantier" },
+    ],
+    vues: vues("hotel-akwaba", [
+      ["La tour dans la ville", "la tour de l’hôtel et son socle vus de haut, au bord d’un grand carrefour, la lagune au loin."],
+      ["Le socle sur la rue", "la tour et le socle vitré vus du trottoir d’en face, au coucher du soleil, derrière un étal de marché."],
+      ["La nuit", "la tour éclairée de nuit, ses cadres et ses plantes dans la lumière, l’enseigne Campanile Akwaba sur le socle."],
+      ["La tour en chantier", "la tour en cours de chantier, panneaux de façade en pose, poteaux au pied, échafaudages au premier plan.", "Photo"],
+    ]),
+    couverture: 1,
+    chapitres: [
+      { titre: "Le projet", debut: 0 },
+      { titre: "Le chantier", debut: 3 },
+    ],
+    expertises: ["management-projets-construction"],
+    etat: "En chantier",
+    pays: "Côte d’Ivoire",
+    lieu: "Abidjan",
+    aUneFiche: true,
   },
   {
     slug: "ursa",
