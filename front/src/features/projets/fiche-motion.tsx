@@ -52,7 +52,8 @@ export function FicheMotion() {
           n: cible,
           duration: 1.4,
           ease: "expo.out",
-          scrollTrigger: { trigger: el, start: "top 90%", once: true },
+          // Le titre entier sert de repère : le mot du nombre est encore décalé vers le bas à ce moment.
+          scrollTrigger: { trigger: el.closest("[data-titre]") ?? el, start: "top 90%", once: true },
           onUpdate: () => {
             el.textContent = String(Math.round(compte.n));
           },
