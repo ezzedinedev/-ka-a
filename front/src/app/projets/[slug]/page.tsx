@@ -89,7 +89,10 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
   const prestations = EXPERTISES.filter((e) => p.expertises?.includes(e.slug));
   const demande = `/parlons-de-votre-projet${prestations[0] ? `?prestation=${prestations[0].slug}` : ""}`;
   const nombre = enLettres[p.vues.length] ?? String(p.vues.length);
-  const mot = p.photos ? "photos" : "vues";
+  // Photos de chantier, images de synthèse, ou les deux (un projet en chantier : les rendus puis les photos).
+  const nbPhotos = p.vues.filter((v) => v.alt.startsWith("Photo")).length;
+  const nature = nbPhotos === p.vues.length ? "photos" : nbPhotos === 0 ? "synthese" : "mixte";
+  const mot = { photos: "photos", synthese: "vues", mixte: "images" }[nature];
   const recit = p.recit ?? [];
   // La fiche : la nature, puis les faits écrits dans les documents (à défaut, le lieu et la phase).
   const faits = [
@@ -97,7 +100,7 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
     ...(p.fiche.length > 0
       ? p.fiche
       : [...(p.lieu || p.pays ? [{ terme: "Lieu", valeur: (p.lieu ?? p.pays) as string }] : []), ...(p.etat ? [{ terme: "Phase", valeur: p.etat }] : [])]),
-    { terme: "Images", valeur: p.photos ? "Photos du chantier" : "Images de synthèse" },
+    { terme: "Images", valeur: { photos: "Photos du chantier", synthese: "Images de synthèse", mixte: "Images de synthèse et photos du chantier" }[nature] },
   ];
   const paires = (p.paires ?? []).map((x) => ({ titre: x.titre, avant: p.vues[x.avant], apres: p.vues[x.apres] }));
   // Voir aussi : le projet suivant qui a une fiche (on repart du début après le dernier).
@@ -132,14 +135,16 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
     <section id="visite" aria-labelledby="visite-titre" className={styles.galerie}>
       <div className={styles.galerieTete}>
         <h2 id="visite-titre" className={styles.sectionTitre} data-titre="">
-          <TitreMots texte={p.photos ? `Le chantier en ${nombre} photos` : `Le projet en ${nombre} vues`} />
+          <TitreMots texte={nature === "photos" ? `Le chantier en ${nombre} photos` : `Le projet en ${nombre} ${mot}`} />
         </h2>
         <p className={styles.sectionChapeau} data-revele="monte">
-          {p.photos ? "Photos prises sur le chantier, avant et après les travaux." : "Toutes les vues sont des images de synthèse"}
-          {!p.photos && (p.concepteurs ? ` ; conception : ${p.concepteurs.join(" et ")}.` : ".")} Chacune s’ouvre en grand.
+          {nature === "photos" && "Photos prises sur le chantier."}
+          {nature === "mixte" && "Les images de synthèse du projet, puis les photos du chantier en cours."}
+          {nature === "synthese" && `Toutes les vues sont des images de synthèse${p.concepteurs ? ` ; conception : ${p.concepteurs.join(" et ")}` : ""}.`}{" "}
+          Chacune s’ouvre en grand.
         </p>
       </div>
-      <GalerieProjet vues={p.vues} chapitres={p.chapitres} photos={p.photos} />
+      <GalerieProjet vues={p.vues} chapitres={p.chapitres} />
     </section>
   );
 

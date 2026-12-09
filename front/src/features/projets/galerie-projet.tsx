@@ -78,7 +78,10 @@ function Fleche({ sens }: { sens: "g" | "d" }) {
  * douze premières, puis « Afficher toutes »), et visionneuse plein écran (dialog natif) :
  * flèches, clavier, glisser au doigt, Échap pour fermer.
  */
-export function GalerieProjet({ vues, chapitres = [], photos = false }: { vues: readonly Vue[]; chapitres?: readonly Chapitre[]; photos?: boolean }) {
+/** Une vue est une photo (chantier) plutôt qu'une image de synthèse : son texte alternatif le dit. */
+const estPhoto = (v: Vue) => v.alt.startsWith("Photo");
+
+export function GalerieProjet({ vues, chapitres = [] }: { vues: readonly Vue[]; chapitres?: readonly Chapitre[] }) {
   const reduit = useReducedMotion();
   const [chapitre, setChapitre] = useState<number | null>(null);
   const [tout, setTout] = useState(false);
@@ -90,7 +93,10 @@ export function GalerieProjet({ vues, chapitres = [], photos = false }: { vues: 
   const indices = vues.map((_, i) => i).filter((i) => chapitre === null || chapitreDe(i)?.debut === chapitre);
   const montres = tout ? indices : indices.slice(0, LIMITE);
   const disposition = formes(montres.length);
-  const mot = photos ? "photos" : "vues";
+  // Le mot qui compte les vues : photos, vues (images de synthèse), ou images quand les deux se mêlent.
+  const nbPhotos = vues.filter(estPhoto).length;
+  const mot = nbPhotos === vues.length ? "photos" : nbPhotos === 0 ? "vues" : "images";
+  const Mot = { photos: "Photo", vues: "Vue", images: "Image" }[mot];
 
   const ouvrir = (i: number) => {
     setOuverte(i);
@@ -260,20 +266,10 @@ export function GalerieProjet({ vues, chapitres = [], photos = false }: { vues: 
               </AnimatePresence>
               {indices.length > 1 && (
                 <>
-                  <button
-                    type="button"
-                    className={`${styles.vNav} ${styles.vPrec}`}
-                    onClick={() => aller(-1)}
-                    aria-label={`${photos ? "Photo" : "Vue"} précédente`}
-                  >
+                  <button type="button" className={`${styles.vNav} ${styles.vPrec}`} onClick={() => aller(-1)} aria-label={`${Mot} précédente`}>
                     <Fleche sens="g" />
                   </button>
-                  <button
-                    type="button"
-                    className={`${styles.vNav} ${styles.vSuiv}`}
-                    onClick={() => aller(1)}
-                    aria-label={`${photos ? "Photo" : "Vue"} suivante`}
-                  >
+                  <button type="button" className={`${styles.vNav} ${styles.vSuiv}`} onClick={() => aller(1)} aria-label={`${Mot} suivante`}>
                     <Fleche sens="d" />
                   </button>
                 </>
@@ -283,7 +279,7 @@ export function GalerieProjet({ vues, chapitres = [], photos = false }: { vues: 
             <div className={styles.vBas}>
               <p className={styles.vNom}>{vue.nom}</p>
               <p className={styles.vTexte}>{legende(vue)}</p>
-              <p className={styles.vNature}>{photos ? "Photo du chantier" : "Image de synthèse"}</p>
+              <p className={styles.vNature}>{estPhoto(vue) ? "Photo du chantier" : "Image de synthèse"}</p>
             </div>
           </div>
         )}
