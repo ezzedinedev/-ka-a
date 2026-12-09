@@ -9,6 +9,8 @@ use App\Enums\Pays;
 use App\Enums\Prestation;
 use App\Enums\Profil;
 use App\Enums\TypeProjet;
+use App\Policies\ReceptionPolicy;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -19,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property Prestation $prestation
  * @property Pays $pays
  */
+#[UsePolicy(ReceptionPolicy::class)]
 class Demande extends Model
 {
     /* La référence, l'accord, l'empreinte et le statut sont posés par l'API, jamais par le formulaire. */
