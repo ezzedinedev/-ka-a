@@ -1,0 +1,513 @@
+/*
+ * Galerie d'un projet : filtres par chapitre (même pastille glissante que le catalogue), mosaïque
+ * sur douze colonnes, puis visionneuse plein écran (dialog natif).
+ */
+
+/* ---------- Filtres par chapitre ---------- */
+
+.filtres {
+  display: flex;
+  gap: 0.25rem;
+  width: max-content;
+  max-width: 100%;
+  margin-bottom: 2rem;
+  padding: 0.3125rem;
+  border: 1px solid var(--color-filet);
+  border-radius: 999px;
+  background: #fff;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.filtres::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .filtres {
+    mask-image: linear-gradient(90deg, #000 82%, transparent);
+  }
+}
+
+.filtre {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding: 0 1.125rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-marine);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 240ms var(--ease-kaia);
+}
+
+.filtre:hover {
+  color: var(--color-kaia-bleu);
+}
+
+.filtre[aria-pressed="true"] {
+  color: #fff;
+}
+
+.filtre:focus-visible {
+  outline: 2px solid var(--color-kaia-bleu);
+  outline-offset: 2px;
+}
+
+.filtreFond {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: var(--color-kaia-bleu);
+}
+
+.filtreNom,
+.filtreNombre {
+  position: relative;
+  z-index: 1;
+}
+
+.filtreNombre {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+}
+
+/* ---------- Mosaïque ---------- */
+
+.mosaique {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .mosaique {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2.5rem 1rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .mosaique {
+    gap: 3rem 1.25rem;
+  }
+}
+
+.case {
+  min-width: 0;
+}
+
+/* Petit écran : deux colonnes, les grandes vues sur toute la largeur. */
+.case[data-forme="large"],
+.case[data-forme="bandeau"] {
+  grid-column: span 2;
+}
+
+.cadre {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 1.125rem;
+  background: var(--color-papier);
+}
+
+.case[data-forme="large"] .cadre,
+.case[data-forme="bandeau"] .cadre {
+  aspect-ratio: 3 / 2;
+}
+
+@media (min-width: 768px) {
+  .case[data-forme="large"] {
+    grid-column: span 8;
+  }
+
+  .case[data-forme="etroit"],
+  .case[data-forme="tiers"] {
+    grid-column: span 4;
+  }
+
+  .case[data-forme="moitie"] {
+    grid-column: span 6;
+  }
+
+  .case[data-forme="bandeau"] {
+    grid-column: span 12;
+  }
+
+  .cadre {
+    border-radius: 1.5rem;
+  }
+
+  /* La large et l'étroite d'une même rangée ont la même hauteur. */
+  .case[data-forme="large"] .cadre,
+  .case[data-forme="etroit"] .cadre {
+    aspect-ratio: auto;
+    height: clamp(18rem, 36vw, 36rem);
+  }
+
+  .case[data-forme="tiers"] .cadre {
+    aspect-ratio: 4 / 3;
+  }
+
+  .case[data-forme="moitie"] .cadre {
+    aspect-ratio: 3 / 2;
+  }
+
+  .case[data-forme="bandeau"] .cadre {
+    aspect-ratio: 21 / 9;
+  }
+}
+
+.ouvrir {
+  display: grid;
+  gap: 0.875rem;
+  width: 100%;
+  text-align: left;
+  cursor: zoom-in;
+}
+
+.ouvrir:focus-visible {
+  outline: none;
+}
+
+.ouvrir:focus-visible .cadre {
+  outline: 2px solid var(--color-kaia-bleu);
+  outline-offset: 4px;
+}
+
+/* Le plan de l'image déborde un peu du cadre : la parallaxe (--px, GSAP) a de quoi glisser. */
+.plan {
+  position: absolute;
+  inset: -7% 0;
+  translate: 0 var(--px, 0%);
+}
+
+.photo {
+  object-fit: cover;
+  transition: scale 900ms var(--ease-kaia);
+}
+
+.loupe {
+  position: absolute;
+  top: 0.875rem;
+  right: 0.875rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-kaia-bleu);
+  opacity: 0;
+  scale: 0.8;
+  transition:
+    opacity 240ms ease,
+    scale 360ms var(--ease-kaia);
+}
+
+.nom {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-marine);
+  text-wrap: balance;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ouvrir:hover .photo {
+    scale: 1.04;
+  }
+
+  .ouvrir:hover .loupe {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.ouvrir:focus-visible .loupe {
+  opacity: 1;
+  scale: 1;
+}
+
+/* ---------- Afficher la suite ---------- */
+
+.suite {
+  display: flex;
+  justify-content: center;
+  margin-top: 3rem;
+}
+
+.plus {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  height: 3.5rem;
+  padding: 0.375rem 0.375rem 0.375rem 1.625rem;
+  border: 1px solid var(--color-filet);
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 600;
+  color: var(--color-marine);
+  cursor: pointer;
+  transition:
+    border-color 200ms ease,
+    transform 160ms ease;
+}
+
+.plus:hover {
+  border-color: var(--color-kaia-bleu);
+}
+
+.plus:active {
+  transform: scale(0.98);
+}
+
+.plus:focus-visible {
+  outline: 2px solid var(--color-kaia-bleu);
+  outline-offset: 3px;
+}
+
+.plusPastille {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--color-kaia-bleu);
+  color: #fff;
+  transition: transform 320ms var(--ease-kaia);
+}
+
+.plus:hover .plusPastille {
+  transform: rotate(90deg);
+}
+
+/* ---------- Visionneuse ---------- */
+
+.visionneuse {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #070d1f;
+  color: #fff;
+}
+
+.visionneuse::backdrop {
+  background: #070d1f;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .visionneuse[open] {
+    animation: v-entree 420ms var(--ease-kaia) both;
+  }
+}
+
+@keyframes v-entree {
+  from {
+    opacity: 0;
+  }
+}
+
+/* À l'ouverture, le haut descend et le bas monte autour de l'image. */
+@media (prefers-reduced-motion: no-preference) {
+  .visionneuse[open] .vHaut {
+    animation: v-haut 700ms var(--ease-kaia) 120ms both;
+  }
+
+  .visionneuse[open] .vBas {
+    animation: v-bas 700ms var(--ease-kaia) 180ms both;
+  }
+}
+
+@keyframes v-haut {
+  from {
+    opacity: 0;
+    translate: 0 -0.75rem;
+  }
+}
+
+@keyframes v-bas {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+.vTout {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  padding: 1rem 1rem 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .vTout {
+    padding: 1.5rem 2rem 1.75rem;
+  }
+}
+
+.vHaut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+}
+
+.vCompte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.vChapitre {
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.6);
+}
+
+.vFermer,
+.vNav {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background-color 200ms ease,
+    transform 160ms ease;
+}
+
+.vFermer:hover,
+.vNav:hover {
+  background: rgb(255 255 255 / 0.2);
+}
+
+.vFermer:active,
+.vNav:active {
+  transform: scale(0.94);
+}
+
+.vFermer:focus-visible,
+.vNav:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.vScene {
+  position: relative;
+  min-height: 0;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.vImage {
+  position: absolute;
+  inset: 0;
+}
+
+.vPhoto {
+  object-fit: contain;
+}
+
+.vNav {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.vPrec {
+  left: 0;
+}
+
+.vSuiv {
+  right: 0;
+}
+
+@media (min-width: 1024px) {
+  .vNav {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+}
+
+/* Au doigt, on glisse ; les flèches descendent sous l'image pour ne pas la masquer. */
+@media (max-width: 767px) {
+  .vNav {
+    top: auto;
+    bottom: -4.25rem;
+    translate: none;
+  }
+
+  .vPrec {
+    left: auto;
+    right: 3.75rem;
+  }
+
+  .vBas {
+    padding-right: 8rem;
+  }
+}
+
+.vBas {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 72ch;
+  padding-top: 1.25rem;
+  min-height: 5.5rem;
+}
+
+.vNom {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.vTexte {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: rgb(255 255 255 / 0.68);
+  text-wrap: pretty;
+}
+
+.vNature {
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: rgb(255 255 255 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filtre,
+  .photo,
+  .loupe,
+  .plusPastille {
+    transition-duration: 1ms;
+  }
+
+  .ouvrir:hover .photo {
+    scale: none;
+  }
+
+  .plus:hover .plusPastille {
+    transform: none;
+  }
+}
