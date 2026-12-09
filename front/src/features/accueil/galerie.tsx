@@ -1,27 +1,32 @@
 "use client";
 
 import Image, { type StaticImageData } from "next/image";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import villas from "../../../public/images/accueil/rendu-villas-jumelees.jpg";
 import atrium from "../../../public/images/accueil/rendu-atrium.jpg";
 import equipe from "../../../public/images/accueil/equipe-chantier.jpg";
 import releves from "../../../public/images/accueil/suivi-releves.jpg";
+import type { PlanVivant } from "./plan-vivant";
 import styles from "./galerie.module.css";
 
-/** synthese : image de synthèse d'un projet, signalée comme telle dans la carte. */
-type Vue = { label: string; src: StaticImageData; alt: string; position: string; synthese?: boolean };
+/**
+ * synthese : image de synthèse d'un projet, signalée comme telle dans la carte.
+ * centre : le même cadrage que la classe object-position, pour le plan vivant (0..1).
+ */
+type Vue = { label: string; src: StaticImageData; alt: string; position: string; centre: [number, number]; synthese?: boolean };
 
 /**
  * Les quatre métiers de KAÏA, un par vue (sources dans docs/sources-photos.md).
  * La première est celle du splash. Rendus et photo d'équipe : fournis par KAÏA.
  */
 export const VUES: readonly Vue[] = [
-  { label: "Développement immobilier", src: villas, alt: "", position: "", synthese: true },
+  { label: "Développement immobilier", src: villas, alt: "", position: "", centre: [0.7, 0.55], synthese: true },
   {
     label: "Conception architecturale",
     src: atrium,
     alt: "Atrium circulaire sur plusieurs niveaux, coursives plantées et colonne d’eau sous une verrière.",
     position: "object-[62%_50%]",
+    centre: [0.62, 0.5],
     synthese: true,
   },
   {
@@ -29,12 +34,14 @@ export const VUES: readonly Vue[] = [
     src: equipe,
     alt: "L’équipe KAÏA en casques et gilets sur un chantier en cours.",
     position: "object-[53%_30%]",
+    centre: [0.53, 0.3],
   },
   {
     label: "Suivi de chantier",
     src: releves,
     alt: "Mains annotant un carnet au milieu de plans et de photos de chantier.",
     position: "object-[50%_50%]",
+    centre: [0.5, 0.5],
   },
 ];
 
@@ -73,25 +80,62 @@ export function GalerieProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  return (
-    <GalerieContext.Provider value={{ index, choisir: setIndex, pause, setPause, auto }}>{children}</GalerieContext.Provider>
-  );
+  return <GalerieContext.Provider value={{ index, choisir: setIndex, pause, setPause, auto }}>{children}</GalerieContext.Provider>;
 }
 
-/** Les vues, empilées dans le cadre. La première est rendue par le serveur (premier). */
+/**
+ * Les vues, empilées dans le cadre. La première est rendue par le serveur (premier).
+ * Par-dessus, le plan vivant (plan-vivant.ts) : chargé après coup, seulement avec WebGL2 et sans mode
+ * doux. Chaque changement de vue passe par le plan de la nouvelle image ; à la souris, une loupe
+ * montre le plan sous le rendu. Les <img> restent le contenu : sans le canevas, rien ne manque.
+ */
 export function GalerieVues({ premier }: { premier: ReactNode }) {
   const { index, setPause } = useGalerie();
+  const canevas = useRef<HTMLCanvasElement>(null);
+  const moteur = useRef<PlanVivant | null>(null);
+  const affichee = useRef(index);
+
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let vivant = true;
+    void import("./plan-vivant").then(({ creerPlanVivant }) => {
+      if (!vivant || !canevas.current) return;
+      const images = VUES.map((v) => ({ url: v.src.src, centre: v.centre }));
+      moteur.current = creerPlanVivant(canevas.current, images, affichee.current, () => {});
+    });
+    return () => {
+      vivant = false;
+      moteur.current?.detruire();
+      moteur.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (index === affichee.current) return;
+    affichee.current = index;
+    void moteur.current?.passer(index);
+  }, [index]);
+
   return (
-    <div className={styles.vues} onPointerEnter={() => setPause(true)} onPointerLeave={() => setPause(false)}>
+    <div
+      className={styles.vues}
+      onPointerEnter={() => setPause(true)}
+      onPointerLeave={() => {
+        setPause(false);
+        moteur.current?.loupe(null);
+      }}
+      onPointerMove={(e) => {
+        if (e.pointerType !== "mouse" || !moteur.current) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        moteur.current.loupe(e.clientX - r.left, e.clientY - r.top);
+      }}
+    >
       {VUES.map((vue, i) => (
         <div key={vue.label} className={styles.vue} data-active={i === index ? "" : undefined} aria-hidden={i !== index}>
-          {i === 0 ? (
-            premier
-          ) : (
-            <Image src={vue.src} alt={vue.alt} fill sizes="(min-width: 1024px) 58vw, 100vw" className={`object-cover ${vue.position}`} />
-          )}
+          {i === 0 ? premier : <Image src={vue.src} alt={vue.alt} fill sizes="(min-width: 1024px) 58vw, 100vw" className={`object-cover ${vue.position}`} />}
         </div>
       ))}
+      <canvas ref={canevas} className={styles.plan} aria-hidden="true" />
     </div>
   );
 }

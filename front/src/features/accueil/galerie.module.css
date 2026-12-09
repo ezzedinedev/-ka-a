@@ -8,6 +8,34 @@
   inset: 0;
 }
 
+/* Le plan vivant (plan-vivant.ts) : invisible au repos, posé sur les vues pendant un passage ou la loupe. */
+.plan {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+
+.plan[data-visible] {
+  opacity: 1;
+  transition-duration: 120ms;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vues {
+    cursor: crosshair;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan {
+    display: none;
+  }
+}
+
 .vue {
   position: absolute;
   inset: 0;
