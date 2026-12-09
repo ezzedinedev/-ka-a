@@ -50,10 +50,11 @@
     radial-gradient(ellipse 42% 46% at 50% 50%, rgb(11 26 74 / 0.38), transparent 72%), linear-gradient(to top, rgb(11 26 74 / 0.72), transparent 38%);
 }
 
+/* Sur mobile, la légende passe en haut : le bas du cadre porte l’encoche de la durée. */
 .legende {
   position: absolute;
+  top: 1.25rem;
   left: 1.25rem;
-  bottom: 1.25rem;
   max-width: 28ch;
   color: #fff;
   font-size: 0.8125rem;
@@ -64,6 +65,7 @@
 
 @media (min-width: 768px) {
   .legende {
+    top: auto;
     left: 2rem;
     bottom: 1.75rem;
     font-size: 0.9375rem;
@@ -314,4 +316,11 @@
 
 .boucle[data-lecture] {
   opacity: 1;
+}
+
+@media (max-width: 767px) {
+  .voile {
+    background:
+      radial-gradient(ellipse 42% 46% at 50% 50%, rgb(11 26 74 / 0.38), transparent 72%), linear-gradient(to bottom, rgb(11 26 74 / 0.7), transparent 30%);
+  }
 }
