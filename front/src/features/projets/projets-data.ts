@@ -57,6 +57,8 @@ export type Projet = {
   aUneFiche: boolean;
   /** Vraies photos (un chantier livré) plutôt que des images de synthèse. */
   photos?: boolean;
+  /** Paires avant / après (indices dans vues), telles que les rapports de chantier les associent. */
+  paires?: readonly { titre: string; avant: number; apres: number }[];
 };
 
 /*

@@ -84,6 +84,14 @@ export const PROJETS_ETUDES: readonly Projet[] = [
     concepteurs: ["KAÏA"],
     aUneFiche: true,
     photos: true,
+    paires: [
+      { titre: "La façade", avant: 1, apres: 8 },
+      { titre: "L’entrée", avant: 0, apres: 7 },
+      { titre: "La cour", avant: 4, apres: 10 },
+      { titre: "Le roof top", avant: 3, apres: 12 },
+      { titre: "La grande salle", avant: 2, apres: 17 },
+      { titre: "Le bureau du chef", avant: 5, apres: 19 },
+    ],
   },
   {
     slug: "epp-abia-koumassi",
@@ -135,6 +143,12 @@ export const PROJETS_ETUDES: readonly Projet[] = [
     concepteurs: ["KAÏA"],
     aUneFiche: true,
     photos: true,
+    paires: [
+      { titre: "Une salle de classe", avant: 3, apres: 7 },
+      { titre: "La galerie des classes", avant: 0, apres: 6 },
+      { titre: "Un bloc de classes", avant: 4, apres: 8 },
+      { titre: "L’infirmerie", avant: 5, apres: 9 },
+    ],
   },
   {
     slug: "ursa",
