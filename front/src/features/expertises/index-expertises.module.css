@@ -1,0 +1,486 @@
+/*
+ * Index des expertises (index-expertises.tsx). Téléphone et tablette : une ligne = numéro, nom,
+ * photo, description. Grand écran : la liste à gauche, l'aperçu collant à droite.
+ */
+
+.index {
+  display: grid;
+  gap: 3rem;
+  margin-top: 4rem;
+}
+
+@media (min-width: 1024px) {
+  .index {
+    grid-template-columns: minmax(0, 1fr) minmax(21rem, 26rem);
+    gap: clamp(3rem, 5vw, 6rem);
+    margin-top: 5.5rem;
+  }
+}
+
+@media (min-width: 1440px) {
+  .index {
+    grid-template-columns: minmax(0, 1fr) 29rem;
+  }
+}
+
+/* ---------- Les lignes ---------- */
+
+.liste {
+  counter-reset: none;
+}
+
+.item {
+  scroll-margin-top: 7rem;
+}
+
+.ligne {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    "num corps rond"
+    "vignette vignette vignette";
+  align-items: start;
+  column-gap: 0.75rem;
+  padding: 1.5rem 0 2rem;
+  border-top: 1px solid var(--color-filet);
+  color: var(--color-marine);
+}
+
+.item:last-child .ligne {
+  border-bottom: 1px solid var(--color-filet);
+}
+
+.num {
+  grid-area: num;
+  padding-top: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-gris);
+  transition: color 260ms ease;
+}
+
+.corps {
+  grid-area: corps;
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.nom {
+  display: block;
+  font-size: clamp(2rem, 4.4vw, 4.75rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+  transition:
+    translate 600ms var(--ease-kaia),
+    color 300ms ease;
+}
+
+.officiel {
+  max-width: 46ch;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--color-gris);
+}
+
+.description {
+  max-width: 52ch;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-gris);
+}
+
+.rond {
+  grid-area: rond;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-top: 0.25rem;
+  border: 1px solid var(--color-filet);
+  border-radius: 50%;
+  color: var(--color-kaia-bleu);
+  transition:
+    background-color 260ms ease,
+    border-color 260ms ease,
+    color 260ms ease,
+    rotate 500ms var(--ease-kaia);
+}
+
+.vignette {
+  grid-area: vignette;
+  aspect-ratio: 16 / 10;
+  margin-top: 1.25rem;
+}
+
+.photo {
+  object-fit: cover;
+}
+
+.synthese {
+  position: absolute;
+  z-index: 2;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 999px;
+  background: rgb(14 21 37 / 0.55);
+  backdrop-filter: blur(6px);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #fff;
+}
+
+/* Le roulement des lettres : la lettre visible monte, sa copie prend sa place. */
+.lu {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.mot {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.lettre {
+  display: inline-grid;
+  overflow: clip;
+  overflow-clip-margin: 0.08em;
+  vertical-align: top;
+}
+
+.lettre > span {
+  grid-area: 1 / 1;
+  transition: translate 520ms var(--ease-kaia);
+  transition-delay: calc(var(--l) * 16ms);
+}
+
+.lettre > span + span {
+  translate: 0 105%;
+  color: var(--color-kaia-bleu);
+}
+
+/* ---------- Grand écran : la liste se lit en index, l'aperçu prend les images ---------- */
+
+@media (min-width: 1024px) {
+  .ligne {
+    grid-template-columns: 4rem minmax(0, 1fr) auto;
+    grid-template-areas: "num corps rond";
+    align-items: center;
+    padding: 1.75rem 1.25rem 1.75rem 0;
+    transition: padding 600ms var(--ease-kaia);
+  }
+
+  /* Le fond qui se tire sous la ligne survolée. */
+  .ligne::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -1px -1.25rem;
+    border-radius: 1.25rem;
+    background: var(--color-papier);
+    scale: 0 1;
+    transform-origin: left center;
+    transition: scale 620ms var(--ease-kaia);
+  }
+
+  .vignette,
+  .description {
+    display: none;
+  }
+
+  .num {
+    padding-top: 0;
+    padding-left: 0.25rem;
+  }
+
+  .officiel {
+    font-size: 0.875rem;
+  }
+
+  .ligne[data-actif] .num {
+    color: var(--color-kaia-bleu);
+  }
+
+  .ligne[data-actif] .rond {
+    border-color: var(--color-kaia-bleu);
+    background: var(--color-kaia-bleu);
+    color: #fff;
+    rotate: 45deg;
+  }
+
+  .ligne[data-actif]::before {
+    scale: 1 1;
+  }
+
+  .ligne[data-actif] .nom {
+    translate: 0.75rem 0;
+  }
+
+  /* Les autres lignes s'effacent un peu pendant qu'on parcourt la liste. */
+  .liste:hover .ligne:not([data-actif]) .nom {
+    color: rgb(11 26 74 / 0.3);
+  }
+
+  .ligne:focus-visible {
+    outline-offset: 4px;
+    border-radius: 0.75rem;
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .ligne[data-actif] .lettre > span {
+    translate: 0 -105%;
+  }
+
+  .ligne[data-actif] .lettre > span + span {
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lettre > span + span {
+    display: none;
+  }
+
+  .ligne[data-actif] .nom {
+    translate: none;
+    color: var(--color-kaia-bleu);
+  }
+}
+
+/* ---------- L'aperçu ---------- */
+
+.apercu {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .apercu {
+    position: sticky;
+    top: 7.5rem;
+    display: grid;
+    gap: 1.5rem;
+    align-self: start;
+  }
+}
+
+.incline {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.ecran {
+  aspect-ratio: 4 / 5;
+  box-shadow: 0 2.5rem 4rem -2.5rem rgb(11 26 74 / 0.35);
+  border-radius: 1.75rem;
+}
+
+.grille {
+  --t: rgb(15 51 165 / 0.1);
+  --T: rgb(15 51 165 / 0.22);
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--T) 1px, transparent 1px) center / 120px 120px,
+    linear-gradient(90deg, var(--T) 1px, transparent 1px) center / 120px 120px,
+    linear-gradient(var(--t) 1px, transparent 1px) center / 24px 24px,
+    linear-gradient(90deg, var(--t) 1px, transparent 1px) center / 24px 24px,
+    #f1f4fb;
+}
+
+.couche {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.couche img {
+  object-fit: cover;
+}
+
+.couche[data-etat="repos"] {
+  z-index: 1;
+  clip-path: inset(100% 0 0 0);
+}
+
+.couche[data-etat="precedent"] {
+  z-index: 2;
+  clip-path: inset(0);
+}
+
+.couche[data-etat="actif"] {
+  z-index: 3;
+  clip-path: inset(0);
+}
+
+.balayage {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--color-kaia-vert);
+  box-shadow:
+    0 0 0.75rem 0.125rem rgb(90 174 62 / 0.55),
+    0 -2.5rem 2.5rem -1.5rem rgb(90 174 62 / 0.35);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .couche[data-etat="actif"] {
+    animation: apercu-monte 820ms var(--ease-kaia) both;
+  }
+
+  .couche[data-etat="actif"] img {
+    animation: apercu-resserre 1400ms var(--ease-kaia) both;
+  }
+
+  .balayage {
+    animation: apercu-balayage 820ms var(--ease-kaia) both;
+  }
+
+  .compteurChiffre {
+    animation: apercu-chiffre 520ms var(--ease-kaia) both;
+  }
+
+  .legende > * {
+    animation: apercu-legende 640ms var(--ease-kaia) both;
+  }
+
+  .legende > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+
+  .domaines li {
+    animation: apercu-legende 560ms var(--ease-kaia) both;
+    animation-delay: calc(120ms + var(--k) * 50ms);
+  }
+}
+
+@keyframes apercu-monte {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+
+@keyframes apercu-resserre {
+  from {
+    scale: 1.14;
+  }
+}
+
+@keyframes apercu-balayage {
+  0% {
+    top: 100%;
+    opacity: 1;
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    top: 0%;
+    opacity: 0;
+  }
+}
+
+@keyframes apercu-chiffre {
+  from {
+    translate: 0 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes apercu-legende {
+  from {
+    translate: 0 0.625rem;
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+.compteur {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  height: 2.5rem;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  background: var(--color-papier);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 2.5rem;
+  color: var(--color-marine);
+  overflow: hidden;
+}
+
+.compteurChiffre {
+  display: inline-block;
+  color: var(--color-kaia-bleu);
+}
+
+.compteurTotal {
+  color: var(--color-gris);
+}
+
+.rondPlein {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--color-kaia-bleu);
+  color: #fff;
+}
+
+.legende {
+  display: grid;
+  gap: 0.625rem;
+  min-height: 11rem;
+}
+
+.legendeTitre {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--color-marine);
+}
+
+.legendeTexte {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-gris);
+}
+
+.domaines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+}
+
+.domaines li {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--color-filet);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-marine);
+}
+
+.ecran .synthese {
+  z-index: 5;
+}
