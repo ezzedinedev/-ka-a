@@ -73,7 +73,7 @@
 @media (min-width: 1024px) {
   .recit {
     display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     gap: clamp(3rem, 6vw, 7rem);
     margin-top: 1rem;
   }
@@ -82,7 +82,7 @@
     display: block;
     position: sticky;
     top: 6.5rem;
-    height: calc(100svh - 9rem);
+    height: calc(100svh - 8rem);
     align-self: start;
   }
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { type CSSProperties, Fragment } from "react";
 import { Cadre } from "@/components/cadre/cadre";
@@ -61,14 +61,25 @@ function Titre({ texte }: { texte: string }) {
 }
 
 /** Un paragraphe qui s'allume mot à mot au rythme du défilement (FicheMotion, data-allume). */
-function Allume({ texte }: { texte: string }) {
+function Allume({ texte, pastilles = [] }: { texte: string; pastilles?: readonly { apres: number; image: StaticImageData }[] }) {
   const mots = texte.split(" ");
-  return mots.map((m, i) => (
-    <Fragment key={i}>
-      <span data-mot="">{m}</span>
-      {i < mots.length - 1 && " "}
-    </Fragment>
-  ));
+  return mots.map((m, i) => {
+    const pastille = pastilles.find((p) => p.apres === i);
+    return (
+      <Fragment key={i}>
+        <span data-mot="">{m}</span>
+        {pastille && (
+          <>
+            {" "}
+            <span className={styles.pastilleImage} data-pastille-image="" aria-hidden="true">
+              <Image src={pastille.image} alt="" fill sizes="16rem" className={styles.pastillePhoto} />
+            </span>
+          </>
+        )}
+        {i < mots.length - 1 && " "}
+      </Fragment>
+    );
+  });
 }
 
 /** Le titre du premier écran : ses mots montent au chargement (globals.css, « mots »), les deux pays en bleu. */
@@ -107,6 +118,12 @@ export default async function Agence() {
     if (!p || !vue) return [];
     return [{ slug: p.slug, titre: p.titre, lieu: p.lieu ?? p.pays ?? "", etat: p.etat ?? "", image: vue.image, alt: vue.alt, synthese: !p.photos }];
   });
+  // Deux vraies photos de chantiers livrés, glissées dans la phrase de la conviction.
+  const pastilles = ["epp-abia-koumassi", "chefferie-abia-koumassi"].flatMap((slug, k) => {
+    const p = projets.find((projet) => projet.slug === slug);
+    const vue = p?.vues[p.couverture];
+    return vue ? [{ apres: k === 0 ? 1 : 3, image: vue.image }] : [];
+  });
   const metiers = EXPERTISES.map((e) => ({ slug: e.slug, court: e.court, titre: e.titre, image: e.image, alt: e.alt, position: e.position }));
 
   const jsonLd = {
@@ -124,36 +141,18 @@ export default async function Agence() {
       <SiteNav current="/agence" />
       <main id="contenu" tabIndex={-1} className="outline-none">
         {/* ---------- 1. L'ouverture ---------- */}
-        <section aria-labelledby="agence-titre" className={styles.ouverture}>
-          <div className={styles.ouvertureTete} data-recul="texte">
-            <p className={styles.surtitre}>
-              <span className={styles.point} aria-hidden="true" />
-              L’agence KAÏA
-            </p>
-            <h1 id="agence-titre" className={styles.titre}>
-              {TITRE.map(([mot, accent], i) => (
-                <Fragment key={i}>
-                  <span className="mots-mot">
-                    <span className={accent ? styles.accent : undefined} style={{ "--i": i, "--d": "150ms" } as CSSProperties}>
-                      {mot}
-                    </span>
-                  </span>
-                  {i < TITRE.length - 1 && " "}
-                </Fragment>
-              ))}
-            </h1>
-            <div className={styles.ouvertureCote}>
-              <p className={styles.devise}>{COORDONNEES.slogan}</p>
-              <p className={styles.ouvertureTexte}>{CONVICTION.suite}</p>
-            </div>
-          </div>
-
-          <div className={styles.ouvertureImage} data-recul="image">
+        <section aria-labelledby="agence-titre" className={styles.ouverture} data-ouverture="">
+          <div className={styles.scene}>
             <Cadre
               className={styles.ouvertureCadre}
               fond="#fff"
               rayon="2rem"
-              haut={<span className={styles.repere}>Sur nos chantiers</span>}
+              haut={
+                <span className={styles.repere}>
+                  <span className={styles.point} aria-hidden="true" />
+                  L’agence KAÏA
+                </span>
+              }
               bas={
                 <a href="#mot-du-directeur" className={styles.versMot}>
                   Le mot du directeur
@@ -173,7 +172,27 @@ export default async function Agence() {
                 placeholder="blur"
                 sizes="100vw"
                 className={styles.ouverturePhoto}
+                data-ouverture-photo=""
               />
+              <span className={styles.voile} aria-hidden="true" />
+              <div className={styles.ouvertureTete} data-ouverture-texte="">
+                <h1 id="agence-titre" className={styles.titre}>
+                  {TITRE.map(([mot, accent], i) => (
+                    <Fragment key={i}>
+                      <span className="mots-mot">
+                        <span className={accent ? styles.accent : undefined} style={{ "--i": i, "--d": "900ms" } as CSSProperties}>
+                          {mot}
+                        </span>
+                      </span>
+                      {i < TITRE.length - 1 && " "}
+                    </Fragment>
+                  ))}
+                </h1>
+                <div className={styles.ouvertureCote}>
+                  <p className={styles.devise}>{COORDONNEES.slogan}</p>
+                  <p className={styles.ouvertureTexte}>{CONVICTION.suite}</p>
+                </div>
+              </div>
               {/* Les lames du brise-soleil : elles pivotent une à une au chargement et laissent voir l'équipe. */}
               <span className={styles.lames} aria-hidden="true">
                 {Array.from({ length: 9 }, (_, i) => (
@@ -190,16 +209,19 @@ export default async function Agence() {
             Notre conviction
           </h2>
           <p className={styles.convictionPhrase} data-allume="">
-            <Allume texte={CONVICTION.phrase} />
+            <Allume texte={CONVICTION.phrase} pastilles={pastilles} />
           </p>
-          <ul className={styles.convictionPays} aria-label="Nos deux pays">
-            {PRESENCE.map((p) => (
-              <li key={p.pays}>
-                <span className={styles.paysPoint} aria-hidden="true" />
-                {p.pays}
-              </li>
-            ))}
-          </ul>
+          <div className={styles.convictionPied}>
+            <p className={styles.convictionSuite}>{CONVICTION.suite}</p>
+            <ul className={styles.convictionPays} aria-label="Nos deux pays">
+              {PRESENCE.map((p) => (
+                <li key={p.pays}>
+                  <span className={styles.paysPoint} aria-hidden="true" />
+                  {p.pays}
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
 
         {/* ---------- 3. L'histoire ---------- */}

@@ -84,15 +84,23 @@ export function Terrain({ projets, tete }: { projets: readonly ProjetTerrain[]; 
                 <Link href={`/projets/${p.slug}`} className={styles.lien} data-curseur="Voir le projet">
                   <span className={styles.image}>
                     <span className={styles.imageGlisse} data-glisse-image="">
-                      <Image src={p.image} alt={p.alt} fill sizes="(min-width: 1024px) 32vw, 80vw" className={styles.photo} />
+                      <Image src={p.image} alt={p.alt} fill sizes="(min-width: 1024px) 36vw, 84vw" className={styles.photo} />
                     </span>
-                    {p.etat && <span className={styles.etat}>{p.etat}</span>}
-                    {p.synthese && <span className={styles.synthese}>Image de synthèse</span>}
-                  </span>
-                  <span className={styles.legende}>
-                    <span className={styles.numero}>{String(i + 1).padStart(2, "0")}</span>
-                    <span className={styles.titre}>{p.titre}</span>
-                    <span className={styles.lieu}>{p.lieu}</span>
+                    <span className={styles.voile} aria-hidden="true" />
+                    <span className={styles.haut}>
+                      <span className={styles.numero}>{String(i + 1).padStart(2, "0")}</span>
+                      {p.etat && <span className={styles.etat}>{p.etat}</span>}
+                    </span>
+                    <span className={styles.legende}>
+                      <span className={styles.titre}>{p.titre}</span>
+                      <span className={styles.lieu}>{p.lieu}</span>
+                      {p.synthese && <span className={styles.synthese}>Image de synthèse</span>}
+                    </span>
+                    <span className={styles.fleche} aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 14 14" fill="none">
+                        <path d="M3.5 10.5 10.5 3.5M5 3.5h5.5V9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </span>
                   </span>
                 </Link>
               </li>
