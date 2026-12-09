@@ -169,14 +169,7 @@ export function creerMaquette(canvas: HTMLCanvasElement, o: OptionsMaquette): Ma
   /* ---------- Étudier : parcelle, courbes de niveau, course du soleil ---------- */
   const matParcelle = garder(new LineDashedMaterial({ color: "#ffffff", dashSize: 0.6, gapSize: 0.4, transparent: true, opacity: 0.55 }));
   const parcelle = new LineLoop(
-    garder(
-      new BufferGeometry().setFromPoints([
-        new Vector3(-13, 0.02, -9),
-        new Vector3(13, 0.02, -9),
-        new Vector3(13, 0.02, 9),
-        new Vector3(-13, 0.02, 9),
-      ]),
-    ),
+    garder(new BufferGeometry().setFromPoints([new Vector3(-13, 0.02, -9), new Vector3(13, 0.02, -9), new Vector3(13, 0.02, 9), new Vector3(-13, 0.02, 9)])),
     matParcelle,
   );
   parcelle.computeLineDistances();
@@ -596,11 +589,7 @@ export function creerMaquette(canvas: HTMLCanvasElement, o: OptionsMaquette): Ma
     const pol = cle(POLAIRE, s) + souris.cy * 0.04;
     const azi = cle(AZIMUT, s) + souris.cx * 0.08;
     const r = cle(RAYON, s) * recul;
-    camera.position.set(
-      cible.x + r * Math.sin(pol) * Math.sin(azi),
-      cible.y + r * Math.cos(pol),
-      cible.z + r * Math.sin(pol) * Math.cos(azi),
-    );
+    camera.position.set(cible.x + r * Math.sin(pol) * Math.sin(azi), cible.y + r * Math.cos(pol), cible.z + r * Math.sin(pol) * Math.cos(azi));
     // « Haut » de l'image = l'avant au sol : continu de la vue en plan à la perspective.
     camera.up.set(-Math.sin(azi), 0, -Math.cos(azi));
     camera.lookAt(cible);

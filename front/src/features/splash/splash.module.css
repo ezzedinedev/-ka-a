@@ -144,7 +144,9 @@
   text-decoration: underline;
   text-decoration-color: transparent;
   text-underline-offset: 0.35em;
-  transition: color 160ms ease, text-decoration-color 160ms ease;
+  transition:
+    color 160ms ease,
+    text-decoration-color 160ms ease;
 }
 
 .passer:hover {

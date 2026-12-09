@@ -29,7 +29,14 @@ export function Avancement({ etapes, envoyee = false }: { etapes: Etape[]; envoy
   return (
     <nav className={styles.avancement} aria-label="Avancement de la demande">
       <Batiment avance={avance} className={styles.maquette} />
-      <div className={styles.jauge} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(part * 100)} aria-label="Réponses données">
+      <div
+        className={styles.jauge}
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(part * 100)}
+        aria-label="Réponses données"
+      >
         <span style={{ transform: `scaleX(${part})` }} />
       </div>
       <p className={styles.jaugeTexte}>
@@ -62,9 +69,7 @@ export function Avancement({ etapes, envoyee = false }: { etapes: Etape[]; envoy
                   )}
                 </span>
                 <span className={styles.etapeTitre}>{e.titre}</span>
-                <span className={styles.etapeEtat}>
-                  {complete ? "Complet" : `${e.manquantes} réponse${e.manquantes > 1 ? "s" : ""} à donner`}
-                </span>
+                <span className={styles.etapeEtat}>{complete ? "Complet" : `${e.manquantes} réponse${e.manquantes > 1 ? "s" : ""} à donner`}</span>
               </button>
             </li>
           );

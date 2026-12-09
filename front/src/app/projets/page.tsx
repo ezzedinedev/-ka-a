@@ -8,7 +8,8 @@ import { Mots } from "@/components/revelation/mots";
 import { Revelation } from "@/components/revelation/revelation";
 import { SiteNav } from "@/components/site-nav/site-nav";
 import { Planche } from "@/features/projets/planche";
-import { PROJETS, type Projet } from "@/features/projets/projets-data";
+import type { Projet } from "@/features/projets/projets-data";
+import { projetsPublies } from "@/features/contenus/publications";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -28,7 +29,7 @@ function Fleche() {
 
 /** Une vue d'un projet sans fiche, dans un cadre à encoches qui porte sa catégorie. */
 function Vignette({ projet, rang, delai, sizes, className }: { projet: Projet; rang: number; delai: number; sizes: string; className?: string }) {
-  const v = projet.vues[rang];
+  const v = projet.vues[(projet.couverture + rang) % projet.vues.length];
   return (
     <Cadre
       className={`${styles.visuel} ${className ?? ""}`}
@@ -49,8 +50,8 @@ function Vignette({ projet, rang, delai, sizes, className }: { projet: Projet; r
  * qu'elles sont. Pas de filtres tant qu'il n'y a qu'un projet par catégorie : ils n'aideraient
  * personne. À ajouter quand KAÏA aura fourni d'autres fiches.
  */
-export default function PageProjets() {
-  const [vedette, ...autres] = PROJETS;
+export default async function PageProjets() {
+  const [vedette, ...autres] = await projetsPublies();
   const [villas, ...duo] = autres;
 
   return (

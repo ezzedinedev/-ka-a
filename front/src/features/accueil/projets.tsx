@@ -60,12 +60,14 @@ function Fleche({ sens = "droite" }: { sens?: "gauche" | "droite" | "diagonale" 
  * est celui que fournit la page.
  */
 export function Projets({
+  fiche = FADA,
   id,
   titre: texteTitre = "Nos projets",
   chapeau = "En études au Burkina Faso : l’aérogare de Fada N’Gourma, en huit vues.",
   surFiche = false,
   repli,
 }: {
+  fiche?: { titre: string; description: string };
   id?: string;
   titre?: string;
   chapeau?: string;
@@ -168,8 +170,8 @@ export function Projets({
       <p className={styles.mention}>Image de synthèse</p>
       {!surFiche && (
         <>
-          <h3 className={styles.carteTitre}>{FADA.titre}</h3>
-          <p className={styles.carteTexte}>{FADA.description}</p>
+          <h3 className={styles.carteTitre}>{fiche.titre}</h3>
+          <p className={styles.carteTexte}>{fiche.description}</p>
         </>
       )}
       {!surFiche && (

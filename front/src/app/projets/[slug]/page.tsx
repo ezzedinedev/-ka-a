@@ -11,7 +11,8 @@ import { SiteNav } from "@/components/site-nav/site-nav";
 import { EXPERTISES } from "@/features/accueil/expertises-data";
 import { Projets } from "@/features/accueil/projets";
 import { FADA } from "@/features/accueil/projets-data";
-import { AVEC_FICHE, PROJETS, trouverProjet } from "@/features/projets/projets-data";
+import { AVEC_FICHE } from "@/features/projets/projets-data";
+import { projetsPublies } from "@/features/contenus/publications";
 import { Visite } from "@/features/projets/visite";
 import styles from "./page.module.css";
 
@@ -28,7 +29,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/projets/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const p = trouverProjet(slug);
+  const p = (await projetsPublies()).find((projet) => projet.aUneFiche && projet.slug === slug);
   if (!p) return {};
   return {
     title: `${p.titre} · Nos projets · KAÏA`,
@@ -50,7 +51,8 @@ const enLettres = ["zéro", "une", "deux", "trois", "quatre", "cinq", "six", "se
 
 export default async function PageProjet({ params }: PageProps<"/projets/[slug]">) {
   const { slug } = await params;
-  const p = trouverProjet(slug);
+  const projets = await projetsPublies();
+  const p = projets.find((projet) => projet.aUneFiche && projet.slug === slug);
   if (!p) notFound();
 
   const couverture = p.vues[p.couverture];
@@ -58,7 +60,7 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
   const demande = `/parlons-de-votre-projet${prestations[0] ? `?prestation=${prestations[0].slug}` : ""}`;
   const nombre = enLettres[p.vues.length] ?? String(p.vues.length);
   // Les autres projets : la première vue d'un projet qui n'est pas celui-ci.
-  const autre = PROJETS.find((x) => x.slug !== p.slug);
+  const autre = projets.find((x) => x.slug !== p.slug);
 
   const jsonLd = [
     {

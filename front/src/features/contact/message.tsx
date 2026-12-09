@@ -32,7 +32,8 @@ const MESSAGE_MIN = 10;
 const MESSAGE_MAX = 2000;
 
 const ECHECS: Record<Raison, string> = {
-  "non-branche": "L’envoi en ligne n’est pas encore ouvert : votre message n’a pas été transmis. Il est conservé ici ; envoyez-le-nous en un clic, par e-mail ou sur WhatsApp.",
+  "non-branche":
+    "L’envoi en ligne n’est pas encore ouvert : votre message n’a pas été transmis. Il est conservé ici ; envoyez-le-nous en un clic, par e-mail ou sur WhatsApp.",
   reseau: "La connexion a échoué. Vérifiez votre réseau, puis renvoyez : votre message est conservé.",
   serveur: "Le service n’a pas pu enregistrer votre message. Réessayez dans quelques minutes, ou envoyez-le-nous directement.",
   trop: "Plusieurs envois ont été faits en peu de temps. Patientez une minute avant de renvoyer.",
@@ -154,7 +155,9 @@ export function FormulaireMessage() {
         <h3 ref={merciRef} tabIndex={-1} className={f.confirmationTitre}>
           Message envoyé
         </h3>
-        <p className={f.confirmationTexte}>Merci {v.nom.trim().split(" ")[0]}. Nous vous répondrons à l’adresse {v.courriel.trim()}.</p>
+        <p className={f.confirmationTexte}>
+          Merci {v.nom.trim().split(" ")[0]}. Nous vous répondrons à l’adresse {v.courriel.trim()}.
+        </p>
         <button
           type="button"
           className={f.lienTexte}
@@ -304,9 +307,7 @@ export function FormulaireMessage() {
               <path d="M5 12.5 10 17.5 19 7" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </span>
-          <span>
-            J’accepte que KAÏA utilise ces informations pour me répondre.
-          </span>
+          <span>J’accepte que KAÏA utilise ces informations pour me répondre.</span>
         </label>
         <Erreur id={id("accord-erreur")} texte={visible("accord")} />
         <LiensAccord />

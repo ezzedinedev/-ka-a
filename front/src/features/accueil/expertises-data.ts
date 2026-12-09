@@ -37,9 +37,15 @@ export const EXPERTISES: readonly Expertise[] = [
     slug: "architecture",
     titre: "Architecture",
     court: "Architecture",
-    description:
-      "Conception de bâtiments et d’espaces adaptés aux usages, au contexte et aux exigences environnementales, de l’esquisse aux plans.",
-    domaines: ["Conception de bâtiments et d’espaces", "Adaptation aux usages et au contexte", "Prise en compte des exigences environnementales", "Études et esquisses", "Avant-projets et plans", "Visualisations"],
+    description: "Conception de bâtiments et d’espaces adaptés aux usages, au contexte et aux exigences environnementales, de l’esquisse aux plans.",
+    domaines: [
+      "Conception de bâtiments et d’espaces",
+      "Adaptation aux usages et au contexte",
+      "Prise en compte des exigences environnementales",
+      "Études et esquisses",
+      "Avant-projets et plans",
+      "Visualisations",
+    ],
     etapes: [1],
     image: architecture,
     alt: "Image de synthèse : villa contemporaine aux façades ocre et beige, brise-soleil ajourés et palmiers.",
@@ -52,7 +58,13 @@ export const EXPERTISES: readonly Expertise[] = [
     court: "Génie civil",
     description:
       "Études techniques des ouvrages et infrastructures : analyse des contraintes, principes structurels, dimensionnement et coordination technique.",
-    domaines: ["Études techniques des ouvrages et infrastructures", "Analyse des contraintes", "Principes structurels", "Études de dimensionnement", "Coordination technique"],
+    domaines: [
+      "Études techniques des ouvrages et infrastructures",
+      "Analyse des contraintes",
+      "Principes structurels",
+      "Études de dimensionnement",
+      "Coordination technique",
+    ],
     etapes: [0],
     image: genieCivil,
     alt: "Grue à tour au-dessus d’une structure en béton en cours de construction.",
@@ -64,7 +76,13 @@ export const EXPERTISES: readonly Expertise[] = [
     court: "Gestion de projets",
     description:
       "Organisation, planification, coordination des intervenants, suivi technique des travaux, contrôle des objectifs et assistance à la réception.",
-    domaines: ["Organisation et planification", "Coordination des intervenants", "Suivi technique des travaux", "Contrôle des objectifs", "Assistance à la réception"],
+    domaines: [
+      "Organisation et planification",
+      "Coordination des intervenants",
+      "Suivi technique des travaux",
+      "Contrôle des objectifs",
+      "Assistance à la réception",
+    ],
     etapes: [2, 3],
     image: management,
     alt: "Ingénieure en casque blanc consultant un plan sur un terrain.",
@@ -74,8 +92,7 @@ export const EXPERTISES: readonly Expertise[] = [
     slug: "urbanisme-amenagement-territorial",
     titre: "Urbanisme, étude d’aménagement et de développement territorial",
     court: "Urbanisme",
-    description:
-      "Analyse des territoires, planification spatiale, études urbaines, programmation et aménagement durable des espaces et des équipements.",
+    description: "Analyse des territoires, planification spatiale, études urbaines, programmation et aménagement durable des espaces et des équipements.",
     domaines: ["Analyse des territoires", "Planification spatiale", "Études urbaines", "Programmation", "Aménagement durable des espaces et des équipements"],
     etapes: [0],
     image: urbanisme,
@@ -86,8 +103,7 @@ export const EXPERTISES: readonly Expertise[] = [
     slug: "gestion-patrimoine",
     titre: "Gestion de patrimoine",
     court: "Patrimoine",
-    description:
-      "Accompagnement dans la connaissance, l’entretien, la préservation et la valorisation du patrimoine bâti et immobilier.",
+    description: "Accompagnement dans la connaissance, l’entretien, la préservation et la valorisation du patrimoine bâti et immobilier.",
     domaines: ["Connaissance du patrimoine bâti et immobilier", "Entretien", "Préservation", "Valorisation"],
     etapes: [4],
     image: patrimoine,
@@ -109,8 +125,7 @@ export const EXPERTISES: readonly Expertise[] = [
     slug: "solutions-digitales",
     titre: "Étude et création de solution digitale",
     court: "Solutions digitales",
-    description:
-      "Analyse des besoins numériques, conception de solutions digitales adaptées aux métiers et accompagnement de leur mise en œuvre.",
+    description: "Analyse des besoins numériques, conception de solutions digitales adaptées aux métiers et accompagnement de leur mise en œuvre.",
     domaines: ["Analyse des besoins numériques", "Conception de solutions adaptées aux métiers", "Accompagnement de la mise en œuvre"],
     image: digital,
     alt: "Plans de façade affichés sur l’écran d’un poste de conception.",
@@ -120,8 +135,7 @@ export const EXPERTISES: readonly Expertise[] = [
     slug: "formation-expertise-conseil",
     titre: "Formation, expertise et conseil professionnel",
     court: "Formation et conseil",
-    description:
-      "Renforcement des compétences, accompagnement technique, missions d’expertise et conseil dans les domaines d’intervention de KAÏA.",
+    description: "Renforcement des compétences, accompagnement technique, missions d’expertise et conseil dans les domaines d’intervention de KAÏA.",
     domaines: ["Renforcement des compétences", "Accompagnement technique", "Missions d’expertise", "Conseil professionnel"],
     image: formation,
     alt: "Deux professionnels échangeant devant un projet de maison en 3D sur un ordinateur portable.",

@@ -8,8 +8,7 @@ import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "Parlons de votre projet · KAÏA",
-  description:
-    "Décrivez votre projet d’architecture, de construction ou d’aménagement : l’équipe de KAÏA étudie votre demande et vous recontacte.",
+  description: "Décrivez votre projet d’architecture, de construction ou d’aménagement : l’équipe de KAÏA étudie votre demande et vous recontacte.",
 };
 
 const entete = (

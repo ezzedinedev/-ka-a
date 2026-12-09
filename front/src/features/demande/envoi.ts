@@ -9,9 +9,7 @@
  */
 
 export type ResultatEnvoi =
-  | { ok: true }
-  | { ok: false; raison: "non-branche" | "reseau" | "serveur" | "trop" }
-  | { ok: false; raison: "validation"; erreurs: Record<string, string[]> };
+  { ok: true } | { ok: false; raison: "non-branche" | "reseau" | "serveur" | "trop" } | { ok: false; raison: "validation"; erreurs: Record<string, string[]> };
 
 const BRUT = process.env.NEXT_PUBLIC_API_URL?.trim();
 /** Adresse de l'API sans « / » final ; "" pour ce site-ci ; undefined si l'envoi n'est pas branché. */

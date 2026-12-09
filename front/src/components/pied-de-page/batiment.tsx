@@ -33,9 +33,7 @@ export function Batiment({ avance, className }: { avance?: number; className?: s
 
     poteaux.forEach((x, j) => {
       const a = debut + j * 1.2;
-      traits.push(
-        <line key={`p${k}-${j}`} className={styles.poteau} x1={x} y1={bas} x2={x} y2={haut} style={style({ a, b: a + 9 })} data-fait={fait(a)} />,
-      );
+      traits.push(<line key={`p${k}-${j}`} className={styles.poteau} x1={x} y1={bas} x2={x} y2={haut} style={style({ a, b: a + 9 })} data-fait={fait(a)} />);
     });
     const fin = poteaux[poteaux.length - 1] + 12;
     const a = debut + 7;

@@ -156,10 +156,7 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
   const arc = (r1: number, r2: number, couleur: string, opacite: number) => {
     // Repère miroir (x inversé) : l'angle du tracé croît comme celui des tirages.
     const g = garder(new RingGeometry(r1, r2, SEGMENTS_TRACE, 1, Math.PI / 2 + premier - 0.25, dernier - premier + 0.5));
-    const m = new Mesh(
-      g,
-      garder(new MeshBasicMaterial({ color: couleur, transparent: true, opacity: opacite, depthWrite: false, side: DoubleSide })),
-    );
+    const m = new Mesh(g, garder(new MeshBasicMaterial({ color: couleur, transparent: true, opacity: opacite, depthWrite: false, side: DoubleSide })));
     m.rotation.x = -Math.PI / 2;
     m.scale.x = -1;
     m.position.y = SOL_Y + 0.004;
@@ -238,9 +235,7 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
     reflet.position.copy(groupe.position);
     reflet.rotation.y = -a;
     salle.add(reflet);
-    const miroir = garder(
-      new MeshBasicMaterial({ color: "#dde2e9", alphaMap: fondu, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide }),
-    );
+    const miroir = garder(new MeshBasicMaterial({ color: "#dde2e9", alphaMap: fondu, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide }));
     const copie = new Mesh(geoImage, miroir);
     copie.position.z = R;
     copie.scale.y = -1;
@@ -325,8 +320,7 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
   };
 
   /** Recul : 0 face à un tirage, 1 au centre de la salle. */
-  const recul = () =>
-    o.doux ? 0 : Math.min(1, Math.max(Math.abs(cible - rot) / 0.5, Math.abs(rot - angles[plusProche(rot)]) / 0.22));
+  const recul = () => (o.doux ? 0 : Math.min(1, Math.max(Math.abs(cible - rot) / 0.5, Math.abs(rot - angles[plusProche(rot)]) / 0.22)));
 
   /* ---------- Boucle, seulement quand quelque chose bouge ---------- */
   let image = 0;
@@ -451,7 +445,10 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
     point.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     rayon.setFromCamera(point, camera);
     const touche = rayon
-      .intersectObjects(pieces.map((p) => p.groupe), true)
+      .intersectObjects(
+        pieces.map((p) => p.groupe),
+        true,
+      )
       .find((x) => x.object.userData.i !== undefined);
     if (touche) o.onChoisir(touche.object.userData.i as number);
   };

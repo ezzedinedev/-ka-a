@@ -6,9 +6,11 @@ import { Expertises } from "@/features/accueil/expertises";
 import { Hero } from "@/features/accueil/hero";
 import { Parlons } from "@/features/accueil/parlons";
 import { Projets } from "@/features/accueil/projets";
+import { projetsPublies } from "@/features/contenus/publications";
 import { Splash } from "@/features/splash/splash";
 
-export default function Accueil() {
+export default async function Accueil() {
+  const [projet] = await projetsPublies();
   return (
     <>
       <Splash />
@@ -16,7 +18,7 @@ export default function Accueil() {
       <main id="contenu" tabIndex={-1} className="outline-none">
         <Hero />
         <Expertises />
-        <Projets />
+        <Projets fiche={{ titre: projet.titre, description: projet.description }} />
         <Demarche />
         <Parlons />
       </main>

@@ -80,7 +80,8 @@ const NOMS_API: Partial<Record<Champ, string>> = {
 };
 
 const MESSAGES_ECHEC: Record<Raison, string> = {
-  "non-branche": "L’envoi en ligne n’est pas encore ouvert : votre demande n’a pas été transmise. Vos réponses sont conservées ; vous pouvez nous les envoyer en un clic, par e-mail ou sur WhatsApp.",
+  "non-branche":
+    "L’envoi en ligne n’est pas encore ouvert : votre demande n’a pas été transmise. Vos réponses sont conservées ; vous pouvez nous les envoyer en un clic, par e-mail ou sur WhatsApp.",
   reseau: "La connexion a échoué. Vérifiez votre réseau, puis renvoyez : vos réponses sont conservées.",
   serveur: "Le service n’a pas pu enregistrer votre demande. Réessayez dans quelques minutes, ou envoyez-la-nous directement.",
   trop: "Plusieurs envois ont été faits en peu de temps. Patientez une minute avant de renvoyer.",
@@ -121,7 +122,11 @@ function initiales(p: Prerempli): Valeurs {
 
 /* ---------- Mise en forme pendant la frappe ---------- */
 
-const milliers = (s: string) => s.replace(/\D/g, "").slice(0, 15).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const milliers = (s: string) =>
+  s
+    .replace(/\D/g, "")
+    .slice(0, 15)
+    .replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 
 function formaterTel(s: string, indicatif: string) {
   const max = CHIFFRES_TEL[indicatif];
@@ -171,12 +176,20 @@ function resume(v: Valeurs, pieces: File[]) {
     ligne("Surface", v.surface && `${v.surface} m²`) +
     ligne("Délai", DELAIS.find((d) => d.id === v.delai)?.texte) +
     ligne("Budget indicatif", v.budget && `${v.budget} FCFA`) +
-    ligne("Où en est le projet", AVANCEMENTS.filter((a) => v.avancement.includes(a.id)).map((a) => a.texte).join(", ")) +
+    ligne(
+      "Où en est le projet",
+      AVANCEMENTS.filter((a) => v.avancement.includes(a.id))
+        .map((a) => a.texte)
+        .join(", "),
+    ) +
     `\n${v.besoin.trim()}\n\n` +
     ligne("Nom", v.nom.trim()) +
     ligne("Organisation", v.organisation.trim()) +
     ligne("Téléphone", numeroComplet(v)) +
-    ligne("Contact préféré", [CONTACTS.find((c) => c.id === v.contact)?.texte, CRENEAUX.find((c) => c.id === v.creneau)?.texte.toLowerCase()].filter(Boolean).join(", ")) +
+    ligne(
+      "Contact préféré",
+      [CONTACTS.find((c) => c.id === v.contact)?.texte, CRENEAUX.find((c) => c.id === v.creneau)?.texte.toLowerCase()].filter(Boolean).join(", "),
+    ) +
     (pieces.length ? `\n${pieces.length} document(s) à vous transmettre séparément.\n` : "")
   );
 }
@@ -519,7 +532,11 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
       ["Lieu", [v.ville.trim(), PAYS.find((p) => p.id === v.pays)?.libelle].filter(Boolean).join(", ")],
       ["Délai", DELAIS.find((d) => d.id === v.delai)?.texte],
       ["Vous joindre", [numeroComplet(v), v.courriel.trim()].join(", ")],
-      ["Contact préféré", [CONTACTS.find((c) => c.id === v.contact)?.texte, CRENEAUX.find((c) => c.id === v.creneau)?.texte.toLowerCase()].filter(Boolean).join(", ") || undefined],
+      [
+        "Contact préféré",
+        [CONTACTS.find((c) => c.id === v.contact)?.texte, CRENEAUX.find((c) => c.id === v.creneau)?.texte.toLowerCase()].filter(Boolean).join(", ") ||
+          undefined,
+      ],
       ["Documents", pieces.length ? `${pieces.length} joint${pieces.length > 1 ? "s" : ""}` : undefined],
     ];
     return (
@@ -542,7 +559,14 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
           </h2>
           <p className={styles.confirmationTexte}>
             Merci{v.nom.trim() ? `, ${v.nom.trim()}` : ""}. L’équipe de KAÏA l’étudie et vous recontacte
-            {v.contact === "whatsapp" ? " sur WhatsApp" : v.contact === "email" ? " par e-mail" : v.contact === "telephone" ? " par téléphone" : " par téléphone ou par e-mail"}.
+            {v.contact === "whatsapp"
+              ? " sur WhatsApp"
+              : v.contact === "email"
+                ? " par e-mail"
+                : v.contact === "telephone"
+                  ? " par téléphone"
+                  : " par téléphone ou par e-mail"}
+            .
           </p>
           <dl className={styles.recap}>
             {recap
@@ -592,7 +616,17 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
           </p>
           {(repris || ecrit) && (
             <p className={styles.brouillon}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
                 <path d="M5 12.5 10 17.5 19 7" />
               </svg>
               {repris ? "Nous avons retrouvé la demande que vous aviez commencée." : "Vos réponses sont gardées sur cet appareil."}
@@ -777,7 +811,16 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
                   {conseils.map((c) => (
                     <li key={c.amorce}>
                       <button type="button" className={styles.conseil} onClick={() => amorcer(c.amorce)}>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                        <svg
+                          width="12"
+                          height="12"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          aria-hidden="true"
+                        >
                           <path d="M12 5v14M5 12h14" />
                         </svg>
                         {c.texte}
@@ -803,7 +846,10 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
             />
             <div className={styles.compteLigne}>
               <span className={styles.compteBarre} aria-hidden="true">
-                <span style={{ transform: `scaleX(${Math.min(1, v.besoin.trim().length / BESOIN.min)})` }} data-ok={v.besoin.trim().length >= BESOIN.min || undefined} />
+                <span
+                  style={{ transform: `scaleX(${Math.min(1, v.besoin.trim().length / BESOIN.min)})` }}
+                  data-ok={v.besoin.trim().length >= BESOIN.min || undefined}
+                />
               </span>
               <p id={id("besoin-compte")} className={styles.compte} data-trop={v.besoin.trim().length > BESOIN.max || undefined}>
                 {v.besoin.trim().length} / {BESOIN.max} caractères
@@ -838,7 +884,16 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
                 aria-invalid={invalide("pieces")}
               />
               <span className={styles.depotIcone} aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5" />
                   <path d="M20 15v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3" />
                 </svg>
@@ -985,9 +1040,7 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
                   <path d="M5 12.5 10 17.5 19 7" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </span>
-              <span>
-                J’accepte que KAÏA utilise ces informations pour étudier ma demande et me recontacter.
-              </span>
+              <span>J’accepte que KAÏA utilise ces informations pour étudier ma demande et me recontacter.</span>
             </label>
             <Message id={idErreur("accord")} texte={visible("accord")} />
             <LiensAccord />
@@ -1006,7 +1059,12 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
                   <IconeCourriel />
                   Envoyer par e-mail
                 </a>
-                <a href={`${COORDONNEES.whatsapp}?text=${encodeURIComponent(texteManuel)}`} target="_blank" rel="noopener noreferrer" className={styles.secours}>
+                <a
+                  href={`${COORDONNEES.whatsapp}?text=${encodeURIComponent(texteManuel)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.secours}
+                >
                   <IconeWhatsApp />
                   Envoyer sur WhatsApp
                 </a>

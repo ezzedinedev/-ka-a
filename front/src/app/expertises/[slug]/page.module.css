@@ -395,7 +395,9 @@
         x-photo 2200ms var(--ease-kaia) 120ms both,
         x-recul linear both;
       animation-timeline: auto, --scene;
-      animation-range: normal, exit 0% exit 100%;
+      animation-range:
+        normal,
+        exit 0% exit 100%;
     }
   }
 }

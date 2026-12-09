@@ -14,7 +14,6 @@ function Fleche({ size = 16 }: { size?: number }) {
   );
 }
 
-
 /**
  * Premier écran (proposition à valider par KAÏA).
  * Titre et accroche repris du cahier des charges §1.1. L'image est un rendu d'étude, présenté comme tel.
@@ -22,66 +21,64 @@ function Fleche({ size = 16 }: { size?: number }) {
 export function Hero() {
   return (
     <GalerieProvider>
-    <ProfilProvider>
-    <section aria-labelledby="accueil-titre" className={styles.section}>
-      <div className={styles.texte}>
-        <ProfilChoix className={styles.entree} style={d(0)} />
+      <ProfilProvider>
+        <section aria-labelledby="accueil-titre" className={styles.section}>
+          <div className={styles.texte}>
+            <ProfilChoix className={styles.entree} style={d(0)} />
 
-        <h1
-          id="accueil-titre"
-          className={`${styles.entree} mt-6 text-[clamp(2.25rem,3.7vw,3.875rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-balance text-marine`}
-          style={d(1)}
-        >
-          Agence d’
-          <span className="text-kaia-bleu">architecture</span> et de
-          développement immobilier
-        </h1>
+            <h1
+              id="accueil-titre"
+              className={`${styles.entree} mt-6 text-[clamp(2.25rem,3.7vw,3.875rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-balance text-marine`}
+              style={d(1)}
+            >
+              Agence d’
+              <span className="text-kaia-bleu">architecture</span> et de développement immobilier
+            </h1>
 
-        <p className={`${styles.entree} mt-5 max-w-[44ch] text-[1.0625rem] leading-relaxed text-gris`} style={d(2)}>
-          De la conception architecturale à la réalisation, KAÏA accompagne particuliers, entreprises et institutions dans
-          leurs projets de construction.
-        </p>
+            <p className={`${styles.entree} mt-5 max-w-[44ch] text-[1.0625rem] leading-relaxed text-gris`} style={d(2)}>
+              De la conception architecturale à la réalisation, KAÏA accompagne particuliers, entreprises et institutions dans leurs projets de construction.
+            </p>
 
-        <div className={`${styles.entree} mt-8 flex flex-wrap items-center gap-x-7 gap-y-4`} style={d(3)}>
-          <ProfilAction className={styles.action}>
-            <span className={styles.pastille}>
-              <Fleche />
-            </span>
-          </ProfilAction>
-          <Link href="/projets" className={`${styles.souligne} py-1 font-medium text-marine`}>
-            Voir nos projets
-          </Link>
-        </div>
+            <div className={`${styles.entree} mt-8 flex flex-wrap items-center gap-x-7 gap-y-4`} style={d(3)}>
+              <ProfilAction className={styles.action}>
+                <span className={styles.pastille}>
+                  <Fleche />
+                </span>
+              </ProfilAction>
+              <Link href="/projets" className={`${styles.souligne} py-1 font-medium text-marine`}>
+                Voir nos projets
+              </Link>
+            </div>
 
-        <div className={`${styles.entree} mt-10 border-t border-filet pt-5 lg:mt-auto`} style={d(5)}>
-          <p className="mb-3 flex items-baseline justify-between text-[0.8125rem] text-gris">
-            <span>De la conception à la réalisation</span>
-          </p>
-          <GalerieVignettes />
-        </div>
-      </div>
+            <div className={`${styles.entree} mt-10 border-t border-filet pt-5 lg:mt-auto`} style={d(5)}>
+              <p className="mb-3 flex items-baseline justify-between text-[0.8125rem] text-gris">
+                <span>De la conception à la réalisation</span>
+              </p>
+              <GalerieVignettes />
+            </div>
+          </div>
 
-      <div className={styles.zone}>
-        <div className={styles.cadre} data-hero-cadre>
-          <GalerieVues premier={<HeroPicture preload />} />
-        </div>
+          <div className={styles.zone}>
+            <div className={styles.cadre} data-hero-cadre>
+              <GalerieVues premier={<HeroPicture preload />} />
+            </div>
 
-        <div className={`${styles.encoche} ${styles.hautGauche}`}>
-          <GalerieRepere />
-        </div>
+            <div className={`${styles.encoche} ${styles.hautGauche}`}>
+              <GalerieRepere />
+            </div>
 
-        <div className={styles.carte}>
-          <GalerieLegende />
-        </div>
+            <div className={styles.carte}>
+              <GalerieLegende />
+            </div>
 
-        <div className={`${styles.encoche} ${styles.basDroite}`}>
-          <Link href="/projets" className={styles.rond} aria-label="Voir nos projets">
-            <Fleche size={20} />
-          </Link>
-        </div>
-      </div>
-    </section>
-    </ProfilProvider>
+            <div className={`${styles.encoche} ${styles.basDroite}`}>
+              <Link href="/projets" className={styles.rond} aria-label="Voir nos projets">
+                <Fleche size={20} />
+              </Link>
+            </div>
+          </div>
+        </section>
+      </ProfilProvider>
     </GalerieProvider>
   );
 }

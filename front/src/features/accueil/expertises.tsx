@@ -98,14 +98,7 @@ export function Expertises() {
               data-etat={i === active ? "actif" : i === precedente ? "precedent" : undefined}
               aria-hidden={i !== active}
             >
-              <Image
-                src={e.image}
-                alt={e.alt}
-                fill
-                sizes="(min-width: 1024px) 56vw, 1px"
-                className={styles.photo}
-                style={{ objectPosition: e.position }}
-              />
+              <Image src={e.image} alt={e.alt} fill sizes="(min-width: 1024px) 56vw, 1px" className={styles.photo} style={{ objectPosition: e.position }} />
             </div>
           ))}
 
@@ -114,12 +107,7 @@ export function Expertises() {
             <ol className={styles.railListe}>
               {EXPERTISES.map((e, i) => (
                 <li key={e.slug}>
-                  <button
-                    type="button"
-                    className={styles.railBouton}
-                    aria-current={i === active ? "step" : undefined}
-                    onClick={() => aller(i)}
-                  >
+                  <button type="button" className={styles.railBouton} aria-current={i === active ? "step" : undefined} onClick={() => aller(i)}>
                     {e.court}
                   </button>
                 </li>
