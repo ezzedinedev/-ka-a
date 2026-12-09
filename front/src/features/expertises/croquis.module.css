@@ -1,6 +1,7 @@
 /*
  * Croquis au trait (croquis.tsx). Les traits se tracent l'un après l'autre en entrant à l'écran ;
  * le tout dure environ deux secondes quel que soit le nombre de traits (--n).
+ * Sur un fond foncé, le parent redonne les encres : --croquis-trait et --croquis-bleu.
  */
 
 .croquis {
@@ -13,18 +14,18 @@
 }
 
 .trait {
-  stroke: var(--color-marine);
+  stroke: var(--croquis-trait, var(--color-marine));
   stroke-width: 1.6;
 }
 
 .fin {
-  stroke: var(--color-marine);
+  stroke: var(--croquis-trait, var(--color-marine));
   stroke-width: 1;
   stroke-opacity: 0.45;
 }
 
 .bleu {
-  stroke: var(--color-kaia-bleu);
+  stroke: var(--croquis-bleu, var(--color-kaia-bleu));
   stroke-width: 2;
 }
 
@@ -34,9 +35,9 @@
 }
 
 .plein {
-  stroke: var(--color-kaia-bleu);
+  stroke: var(--croquis-bleu, var(--color-kaia-bleu));
   stroke-width: 1.6;
-  fill: var(--color-kaia-bleu);
+  fill: var(--croquis-bleu, var(--color-kaia-bleu));
   fill-opacity: 0.12;
 }
 

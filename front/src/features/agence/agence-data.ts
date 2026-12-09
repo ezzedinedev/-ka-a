@@ -60,11 +60,24 @@ export const DIRECTEUR = {
   ],
 } as const;
 
-export const ENGAGEMENTS: readonly { titre: string; texte: string }[] = [
-  { titre: "Écouter avant de dessiner", texte: "Chaque projet part de vos usages, de votre terrain et de votre budget, pas d’un modèle tout fait." },
-  { titre: "Dire les choses clairement", texte: "Des choix expliqués, des étapes annoncées à l’avance, un interlocuteur que vous connaissez." },
-  { titre: "Tenir le fil jusqu’au chantier", texte: "Ce qui est dessiné est ce qui est construit : nous suivons l’exécution, niveau par niveau." },
-  { titre: "Construire pour durer", texte: "Des bâtiments adaptés au climat, sobres à l’usage et simples à entretenir." },
+/** Chaque engagement a son croquis au trait (features/expertises/croquis.tsx). */
+export const ENGAGEMENTS: readonly { titre: string; texte: string; croquis: string }[] = [
+  {
+    titre: "Écouter avant de dessiner",
+    texte: "Chaque projet part de vos usages, de votre terrain et de votre budget, pas d’un modèle tout fait.",
+    croquis: "ecouter",
+  },
+  {
+    titre: "Dire les choses clairement",
+    texte: "Des choix expliqués, des étapes annoncées à l’avance, un interlocuteur que vous connaissez.",
+    croquis: "clarte",
+  },
+  {
+    titre: "Tenir le fil jusqu’au chantier",
+    texte: "Ce qui est dessiné est ce qui est construit : nous suivons l’exécution, niveau par niveau.",
+    croquis: "fil",
+  },
+  { titre: "Construire pour durer", texte: "Des bâtiments adaptés au climat, sobres à l’usage et simples à entretenir.", croquis: "durer" },
 ];
 
 export const PRESENCE: readonly { pays: string; indicatif: string }[] = [

@@ -51,14 +51,14 @@
   padding-bottom: 5rem;
 }
 
+/* Le titre se tient en haut, face à la première ligne : plus de vide au-dessus de la page. */
 @media (min-width: 1024px) {
   .hero {
     grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-    align-items: end;
+    align-items: start;
     gap: 4rem;
-    min-height: min(100svh, 52rem);
-    padding-top: 8.5rem;
-    padding-bottom: 6rem;
+    padding-top: 10rem;
+    padding-bottom: 7rem;
   }
 }
 
@@ -89,8 +89,36 @@
   }
 }
 
+/*
+ * Les lignes entrent l'une après l'autre ; leurs filets se tirent de gauche à droite, comme sur
+ * une planche, et se teintent de bleu sous la souris.
+ */
 .lignes {
-  border-top: 1px solid var(--color-filet);
+  position: relative;
+}
+
+.lignes::before,
+.ligne::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--color-filet);
+  transform-origin: 0 50%;
+  animation: c-filet 1100ms var(--ease-kaia) var(--f, 0ms) both;
+}
+
+.lignes::before {
+  top: 0;
+}
+
+.ligne::after {
+  bottom: 0;
+  transition: background-color 300ms ease;
+}
+
+.ligne:has(.ligneLien:hover)::after {
+  background: var(--color-kaia-bleu);
 }
 
 .ligne {
@@ -98,16 +126,37 @@
   display: flex;
   align-items: center;
   gap: 1rem;
-  border-bottom: 1px solid var(--color-filet);
-  animation: c-entre 900ms var(--ease-kaia) both;
+  animation: c-entre 900ms var(--ease-kaia) var(--e, 0ms) both;
+}
+
+.ligne:nth-child(1) {
+  --e: 120ms;
+  --f: 220ms;
 }
 
 .ligne:nth-child(2) {
-  animation-delay: 90ms;
+  --e: 220ms;
+  --f: 320ms;
 }
 
 .ligne:nth-child(3) {
-  animation-delay: 180ms;
+  --e: 320ms;
+  --f: 420ms;
+}
+
+@keyframes c-filet {
+  from {
+    scale: 0 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lignes::before,
+  .ligne::after,
+  .ligne,
+  .tete {
+    animation: none;
+  }
 }
 
 .ligneLien {

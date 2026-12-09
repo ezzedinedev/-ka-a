@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { IconeCourriel, IconeTelephone, IconeWhatsApp } from "@/components/icones/icones";
+import type { CSSProperties } from "react";
 import { Batiment } from "@/components/pied-de-page/batiment";
 import { PiedDePage } from "@/components/pied-de-page/pied-de-page";
+import { Mots } from "@/components/revelation/mots";
+import { Revelation } from "@/components/revelation/revelation";
 import { SiteNav } from "@/components/site-nav/site-nav";
 import { COORDONNEES } from "@/features/accueil/coordonnees";
 import { Copier } from "@/features/contact/copier";
@@ -38,7 +41,7 @@ export default function Contact() {
         <section aria-labelledby="contact-titre" className={styles.hero}>
           <div className={styles.tete}>
             <h1 id="contact-titre" className={styles.titre}>
-              Contact
+              <Mots texte="Contact" delai={80} />
             </h1>
             <p className={styles.chapeau}>Une question, un partenariat, une candidature : appelez-nous, écrivez-nous, ou laissez un message plus bas.</p>
           </div>
@@ -93,7 +96,7 @@ export default function Contact() {
 
         {/* ---------- Message ---------- */}
         <section aria-labelledby="message-titre" className={styles.message}>
-          <div className={styles.messageTete}>
+          <div className={styles.messageTete} data-revele="monte">
             <h2 id="message-titre" className={styles.sectionTitre}>
               Laissez-nous un message
             </h2>
@@ -114,23 +117,26 @@ export default function Contact() {
             </Link>
           </div>
 
-          <div className={styles.messageCorps}>
+          <div className={styles.messageCorps} data-revele="monte" style={{ "--d": "140ms" } as CSSProperties}>
             <FormulaireMessage />
           </div>
         </section>
 
         {/* ---------- Là où nous intervenons ---------- */}
         <section aria-labelledby="pays-titre" className={styles.pays}>
-          <h2 id="pays-titre" className={styles.sectionTitre}>
+          <h2 id="pays-titre" className={styles.sectionTitre} data-revele="monte">
             Là où nous intervenons
           </h2>
           <ul className={styles.paysListe}>
-            <li>Côte d’Ivoire</li>
-            <li>Burkina Faso</li>
+            <li data-revele="monte">Côte d’Ivoire</li>
+            <li data-revele="monte" style={{ "--d": "120ms" } as CSSProperties}>
+              Burkina Faso
+            </li>
           </ul>
         </section>
       </main>
       <PiedDePage />
+      <Revelation key="/contact" />
     </>
   );
 }

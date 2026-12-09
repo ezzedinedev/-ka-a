@@ -160,6 +160,65 @@ const DESSINS: Record<string, Trait[]> = {
     ["M420 318L332 150", "vert"],
     ...serie([110, 210, 310], (x) => rect(x, 336, 60, 8), "fin"),
   ],
+
+  /* ---------- Les engagements de l'agence (page L'agence) ---------- */
+
+  // Écouter avant de dessiner : le carnet du programme, puis le plan qui en naît.
+  ecouter: [
+    [rect(48, 56, 150, 236)],
+    ["M48 92H198", "fin"],
+    ...serie(pas(122, 266, 24), (y) => `M76 ${y}h${(y - 122) % 48 ? 72 : 100}`, "fin"),
+    ...serie([122, 170, 218, 266], (y) => rond(64, y, 3), "vert"),
+    ["M218 174h46M252 162l12 12-12 12", "bleu"],
+    [rect(288, 72, 160, 204)],
+    ["M288 172H376M376 72V230M376 254V276", "fin"],
+    ["M408 172V276", "fin"],
+    [rect(300, 84, 64, 76), "plein"],
+  ],
+
+  // Dire les choses clairement : une façade cotée, chaque mesure annoncée.
+  clarte: [
+    ...sol(286),
+    [rect(110, 120, 260, 166)],
+    ["M110 120L240 64 370 120"],
+    ...serie([150, 290], (x) => rect(x, 168, 40, 52), "fin"),
+    [rect(222, 214, 36, 72)],
+    ["M110 30H370M110 20v20M370 20v20", "bleu"],
+    ["M118 30l-8-4v8ZM362 30l8-4v8Z", "bleu"],
+    ["M420 120V286M410 120h20M410 286h20", "vert"],
+  ],
+
+  // Tenir le fil jusqu'au chantier : niveau par niveau, le fil à plomb ne dévie pas.
+  fil: [
+    ...sol(306),
+    ...serie([244, 182, 120], (y) => `M90 ${y}H330`),
+    ...serie([90, 210, 330], (x) => `M${x} 306V120`),
+    ...serie([244, 182, 120], (y) => `M80 ${y}h-22M58 ${y - 6}v12`, "fin"),
+    ["M386 40H430M408 40V258", "vert"],
+    ["M408 258l-12 18 12 18 12-18Z", "vert"],
+    ...serie([120, 182, 244], (y) => `M340 ${y}H396`, "bleu"),
+  ],
+
+  // Construire pour durer : un débord qui protège du soleil, des fondations sous le sol.
+  durer: [
+    ...sol(250),
+    [rect(70, 112, 300, 12), "plein"],
+    [rect(100, 124, 240, 126)],
+    ...serie([140, 260], (x) => rect(x, 160, 40, 56), "fin"),
+    ...serie([110, 310], (x) => rect(x, 266, 20, 50), "fin"),
+    ["M100 316H340", "fin"],
+    [rond(404, 64, 22), "vert"],
+    ...serie(
+      pas(0, 7, 1),
+      (k) => {
+        const a = (k * Math.PI) / 4;
+        const point = (r: number) => `${(404 + r * Math.cos(a)).toFixed(1)} ${(64 + r * Math.sin(a)).toFixed(1)}`;
+        return `M${point(30)}L${point(40)}`;
+      },
+      "vert",
+    ),
+    ["M380 92L330 148", "bleu"],
+  ],
 };
 
 export function Croquis({ slug, className }: { slug: string; className?: string }) {

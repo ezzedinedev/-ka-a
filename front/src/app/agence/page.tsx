@@ -11,6 +11,8 @@ import { COORDONNEES } from "@/features/accueil/coordonnees";
 import { EXPERTISES } from "@/features/accueil/expertises-data";
 import { CONVICTION, DIRECTEUR, ENGAGEMENTS, HISTOIRE, PRESENCE } from "@/features/agence/agence-data";
 import { Ouverture } from "@/features/agence/ouverture";
+import { Pile } from "@/features/agence/pile";
+import { lirePublications } from "@/features/contenus/publications";
 import { Croquis } from "@/features/expertises/croquis";
 import equipe from "../../../public/images/accueil/equipe-chantier.jpg";
 import portrait from "../../../public/images/agence/directeur.jpg";
@@ -40,7 +42,10 @@ function Fleche() {
  * 5. Les deux pays, les huit métiers, la demande.
  * Textes : features/agence/agence-data.ts (à faire valider par KAÏA).
  */
-export default function Agence() {
+export default async function Agence() {
+  const publications = await lirePublications();
+  const histoire = HISTOIRE.map((chapitre, i) => ({ ...chapitre, ...publications[`histoire-${i + 1}`] }));
+  const engagements = ENGAGEMENTS.map((engagement, i) => publications[`engagement-${i + 1}`] ?? engagement);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -74,7 +79,7 @@ export default function Agence() {
             </p>
           </div>
           <ol className={styles.planches}>
-            {HISTOIRE.map((c, i) => (
+            {histoire.map((c, i) => (
               <li key={c.titre} className={styles.planche} style={{ "--d": `${i * 120}ms` } as CSSProperties}>
                 <Cadre
                   className={styles.dessin}
@@ -181,14 +186,15 @@ export default function Agence() {
               Ce que vous pouvez attendre de nous, quel que soit le projet.
             </p>
           </div>
-          <ul className={styles.pile}>
-            {ENGAGEMENTS.map((e, i) => (
+          <Pile className={styles.pile}>
+            {engagements.map((e, i) => (
               <li key={e.titre} className={styles.carte} data-ton={i} style={{ "--i": i } as CSSProperties}>
                 <h3 className={styles.carteTitre}>{e.titre}</h3>
+                <Croquis slug={ENGAGEMENTS[i]?.croquis ?? ""} className={styles.carteCroquis} />
                 <p className={styles.carteTexte}>{e.texte}</p>
               </li>
             ))}
-          </ul>
+          </Pile>
         </section>
 
         {/* ---------- Deux pays, les métiers, la demande ---------- */}

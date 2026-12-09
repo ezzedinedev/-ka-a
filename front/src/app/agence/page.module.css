@@ -390,13 +390,21 @@
   padding: 2rem 1.75rem;
   border-radius: 1.75rem;
   box-shadow: 0 -12px 40px rgb(14 21 37 / 0.08);
+  /* --recul : posé par pile.tsx quand la carte suivante la recouvre. */
+  transform-origin: 50% 0;
+  scale: calc(1 - var(--recul, 0) * 0.05);
+  filter: brightness(calc(1 - var(--recul, 0) * 0.22));
 }
 
 @media (min-width: 1024px) {
   .carte {
     top: calc(7rem + var(--i) * 1.5rem);
     grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-    gap: 4rem;
+    grid-template-areas:
+      "titre croquis"
+      "titre texte";
+    column-gap: 4rem;
+    row-gap: 1.5rem;
     min-height: min(24rem, 54svh);
     padding: 3rem 3.5rem;
     border-radius: 2.25rem;
@@ -418,6 +426,13 @@
   color: #fff;
 }
 
+/* Sur les cartes bleues, le croquis passe au blanc ; le vert reste celui de la marque. */
+.carte[data-ton="1"],
+.carte[data-ton="2"] {
+  --croquis-trait: rgb(255 255 255 / 0.92);
+  --croquis-bleu: #b8c6ff;
+}
+
 .carte[data-ton="3"] {
   background: #e6f3e0;
   color: var(--color-marine);
@@ -431,6 +446,29 @@
   line-height: 0.96;
   letter-spacing: -0.055em;
   text-wrap: balance;
+}
+
+/* Le croquis du geste promis : il remplit le centre de la carte sur téléphone, le coin haut sur ordinateur. */
+.carteCroquis {
+  width: min(100%, 14rem);
+  justify-self: start;
+  align-self: center;
+}
+
+@media (min-width: 1024px) {
+  .carteCroquis {
+    grid-area: croquis;
+    width: min(100%, 17rem);
+    align-self: start;
+  }
+
+  .carteTitre {
+    grid-area: titre;
+  }
+
+  .carteTexte {
+    grid-area: texte;
+  }
 }
 
 .carteTexte {
