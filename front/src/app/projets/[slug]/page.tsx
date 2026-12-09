@@ -59,8 +59,12 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
   const prestations = EXPERTISES.filter((e) => p.expertises?.includes(e.slug));
   const demande = `/parlons-de-votre-projet${prestations[0] ? `?prestation=${prestations[0].slug}` : ""}`;
   const nombre = enLettres[p.vues.length] ?? String(p.vues.length);
-  // Les autres projets : la première vue d'un projet qui n'est pas celui-ci.
-  const autre = projets.find((x) => x.slug !== p.slug);
+  const recit = p.recit ?? [];
+  const faits = p.fiche.length > 0 || prestations.length > 0;
+  // Voir aussi : le projet suivant qui a une fiche (on repart du début après le dernier).
+  const avecFiche = projets.filter((x) => x.aUneFiche);
+  const rang = avecFiche.findIndex((x) => x.slug === p.slug);
+  const autre = avecFiche.length > 1 ? avecFiche[(rang + 1) % avecFiche.length] : undefined;
 
   const jsonLd = [
     {
@@ -89,16 +93,17 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
     <section id="visite" aria-labelledby="visite-titre" className={styles.visite}>
       <div className={styles.visiteTete}>
         <h2 id="visite-titre" className={styles.sectionTitre} data-revele="monte">
-          La visite, en {nombre} vues
+          {p.photos ? `Le chantier, en ${nombre} photos` : `La visite, en ${nombre} vues`}
         </h2>
         <p className={styles.sectionChapeau} data-revele="monte">
-          Faites défiler : les vues se succèdent dans l’ordre d’une visite.
+          {p.photos ? "Faites défiler : avant les travaux, puis après." : "Faites défiler : les vues se succèdent dans l’ordre d’une visite."}
         </p>
       </div>
       <Visite vues={p.vues} chapitres={p.chapitres} />
       <p className={styles.mention}>
         {p.etat && `Projet ${p.etat.toLowerCase()}. `}
-        Toutes les vues sont des images de synthèse{p.concepteurs && ` ; conception : ${p.concepteurs.join(" et ")}`}.
+        {p.photos ? "Photos prises sur le chantier, avant et après les travaux" : "Toutes les vues sont des images de synthèse"}
+        {!p.photos && p.concepteurs && ` ; conception : ${p.concepteurs.join(" et ")}`}.
       </p>
     </section>
   );
@@ -131,7 +136,7 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
             <div className={styles.sceneImage}>
               <Image src={couverture.image} alt={couverture.alt} fill priority placeholder="blur" sizes="100vw" className={styles.photo} />
             </div>
-            <span className={styles.synthese}>Image de synthèse</span>
+            {!p.photos && <span className={styles.synthese}>Image de synthèse</span>}
             <div className={styles.cartel}>
               <h1 id="projet-titre" className={styles.titre}>
                 <Mots texte={p.titre} delai={420} />
@@ -147,40 +152,55 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
           <div className={styles.heroBas}>
             <p className={styles.chapeau}>{p.description}</p>
             <a href="#visite" className={styles.souligne}>
-              Parcourir les {nombre} vues
+              Parcourir les {nombre} {p.photos ? "photos" : "vues"}
             </a>
           </div>
         </section>
 
         {/* ---------- La fiche ---------- */}
-        <section aria-labelledby="fiche-titre" className={styles.fiche}>
-          <h2 id="fiche-titre" className={styles.ficheTitre} data-revele="monte">
-            Le projet
-          </h2>
-          <dl className={styles.ficheListe}>
-            {p.fiche.map((f, i) => (
-              <div key={f.terme} className={styles.ficheLigne} style={{ "--d": `${i * 90}ms` } as CSSProperties}>
-                <span className={styles.filet} data-revele="trait" aria-hidden="true" />
-                <dt data-revele="monte">{f.terme}</dt>
-                <dd data-revele="monte">{f.valeur}</dd>
-              </div>
-            ))}
-            {prestations.length > 0 && (
-              <div className={styles.ficheLigne} style={{ "--d": `${p.fiche.length * 90}ms` } as CSSProperties}>
-                <span className={styles.filet} data-revele="trait" aria-hidden="true" />
-                <dt data-revele="monte">Prestation de KAÏA</dt>
-                <dd data-revele="monte">
-                  {prestations.map((e) => (
-                    <Link key={e.slug} href={`/expertises/${e.slug}`} className={styles.prestation}>
-                      {e.titre}
-                      <Fleche taille={14} />
-                    </Link>
+        {(recit.length > 0 || faits) && (
+          <section aria-labelledby="fiche-titre" className={styles.fiche}>
+            <h2 id="fiche-titre" className={styles.ficheTitre} data-revele="monte">
+              Le projet
+            </h2>
+            <div className={styles.ficheCorps}>
+              {recit.length > 0 && (
+                <div className={styles.recit}>
+                  {recit.map((paragraphe, i) => (
+                    <p key={i} className={i === 0 ? styles.recitTete : undefined} data-revele="monte" style={{ "--d": `${i * 90}ms` } as CSSProperties}>
+                      {paragraphe}
+                    </p>
                   ))}
-                </dd>
-              </div>
-            )}
-          </dl>
-        </section>
+                </div>
+              )}
+              {faits && (
+                <dl className={styles.ficheListe}>
+                  {p.fiche.map((f, i) => (
+                    <div key={f.terme} className={styles.ficheLigne} style={{ "--d": `${i * 90}ms` } as CSSProperties}>
+                      <span className={styles.filet} data-revele="trait" aria-hidden="true" />
+                      <dt data-revele="monte">{f.terme}</dt>
+                      <dd data-revele="monte">{f.valeur}</dd>
+                    </div>
+                  ))}
+                  {prestations.length > 0 && (
+                    <div className={styles.ficheLigne} style={{ "--d": `${p.fiche.length * 90}ms` } as CSSProperties}>
+                      <span className={styles.filet} data-revele="trait" aria-hidden="true" />
+                      <dt data-revele="monte">Prestation de KAÏA</dt>
+                      <dd data-revele="monte">
+                        {prestations.map((e) => (
+                          <Link key={e.slug} href={`/expertises/${e.slug}`} className={styles.prestation}>
+                            {e.titre}
+                            <Fleche taille={14} />
+                          </Link>
+                        ))}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              )}
+            </div>
+          </section>
+        )}
 
         {/*
           ---------- La visite ----------
@@ -219,11 +239,11 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
         {autre && (
           <section aria-labelledby="suite-titre" className={styles.suite}>
             <span className={styles.filetHaut} data-revele="trait" aria-hidden="true" />
-            <Link href="/projets" className={styles.suivante}>
+            <Link href={`/projets/${autre.slug}`} className={styles.suivante}>
               <span className={styles.suivanteTexte} data-revele="monte">
-                <span className={styles.suivanteRepere}>Voir aussi</span>
+                <span className={styles.suivanteRepere}>Projet suivant</span>
                 <span id="suite-titre" className={styles.suivanteTitre}>
-                  Tous nos projets
+                  {autre.titre}
                 </span>
               </span>
               <Cadre
@@ -231,7 +251,7 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
                 rayon="1.5rem"
                 revele
                 parallaxe
-                curseur="Tous nos projets"
+                curseur="Projet suivant"
                 delai={150}
                 bas={
                   <span className={styles.rondSuivant} aria-hidden="true">
@@ -239,7 +259,7 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
                   </span>
                 }
               >
-                <Image src={autre.vues[0].image} alt="" fill sizes="(min-width: 1024px) 36vw, 100vw" className={styles.suivantePhoto} />
+                <Image src={autre.vues[autre.couverture].image} alt="" fill sizes="(min-width: 1024px) 36vw, 100vw" className={styles.suivantePhoto} />
               </Cadre>
             </Link>
           </section>

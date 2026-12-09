@@ -66,7 +66,7 @@ export function Visite({ vues, chapitres = [] }: { vues: readonly Vue[]; chapitr
         <div className={styles.cadre}>
           {vues.map((v, i) => (
             <figure
-              key={v.nom}
+              key={`${i}-${v.nom}`}
               className={styles.vue}
               data-actif={i === active || undefined}
               data-precedent={i === precedente || undefined}
@@ -100,7 +100,7 @@ export function Visite({ vues, chapitres = [] }: { vues: readonly Vue[]; chapitr
           <div className={styles.regle}>
             <span className={styles.regleFil} />
             {vues.map((v, i) => (
-              <span key={v.nom} className={styles.cran} data-passe={i <= active || undefined} style={{ "--i": i } as CSSProperties} />
+              <span key={`${i}-${v.nom}`} className={styles.cran} data-passe={i <= active || undefined} style={{ "--i": i } as CSSProperties} />
             ))}
             {chapitres.map((c) => (
               <span key={c.titre} className={styles.repere} style={{ "--i": c.debut } as CSSProperties}>

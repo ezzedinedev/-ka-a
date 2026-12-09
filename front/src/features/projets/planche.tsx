@@ -54,7 +54,7 @@ export function Planche({
           {vues.map((v, i) =>
             chargees.has(i) ? (
               <Image
-                key={v.nom}
+                key={`${i}-${v.nom}`}
                 src={v.image}
                 alt={i === active ? v.alt : ""}
                 aria-hidden={i === active ? undefined : true}
@@ -93,7 +93,7 @@ export function Planche({
         {etiquette && <p className={styles.etiquette}>{etiquette}</p>}
         <ol className={styles.vignettes} aria-label={`Les ${vues.length} vues du projet`}>
           {vues.map((v, i) => (
-            <li key={v.nom} style={{ "--i": i } as CSSProperties}>
+            <li key={`${i}-${v.nom}`} style={{ "--i": i } as CSSProperties}>
               <button
                 type="button"
                 className={styles.vignette}
