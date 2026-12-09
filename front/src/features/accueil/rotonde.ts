@@ -191,7 +191,8 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
   );
 
   const chargeur = new TextureLoader();
-  const largeurTexture = canvas.clientWidth > 1000 ? 1920 : 1080;
+  // Un tableau occupe au plus la moitié de la largeur de l’écran : 1200 px suffisent, 828 sur mobile.
+  const largeurTexture = canvas.clientWidth > 1000 ? 1200 : 828;
   const anisotropie = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   const geoRepere = garder(new PlaneGeometry(0.035, 0.7));
   let premiere = false;
