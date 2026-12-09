@@ -2,10 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,6 +27,40 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->freinerLesFormulaires();
+        $this->configurerLesSessions();
+    }
+
+    private function configurerLesSessions(): void
+    {
+        Sanctum::getAccessTokenFromRequestUsing(fn () => null);
+
+        foreach (['connexion', 'mot-de-passe'] as $nom) {
+            RateLimiter::for($nom, function (Request $request) {
+                $email = $request->input('email');
+                $cle = hash('sha256', is_string($email) ? mb_strtolower(trim($email)) : '');
+                $reponse = fn (Request $request, array $headers) => response()->json([
+                    'message' => 'Trop de tentatives. Patientez une minute avant de réessayer.',
+                ], 429, $headers);
+
+                return [
+                    Limit::perMinute(5)->by('compte-'.$cle)->response($reponse),
+                    Limit::perMinute(30)->by('ip-'.$request->ip())->response($reponse),
+                ];
+            });
+        }
+
+        ResetPassword::toMailUsing(function (User $user, string $token): MailMessage {
+            $lien = rtrim((string) config('kaia.url_front'), '/').'/espace-client/reinitialiser?'.http_build_query([
+                'token' => $token,
+                'email' => $user->getEmailForPasswordReset(),
+            ]);
+            $donnees = ['lien' => $lien, 'minutes' => config('auth.passwords.users.expire')];
+
+            return (new MailMessage)
+                ->subject('Définir votre mot de passe KAÏA')
+                ->action('Définir mon mot de passe', $lien)
+                ->view(['html' => 'courriels.acces', 'text' => 'courriels.acces-texte'], $donnees);
+        });
     }
 
     /**

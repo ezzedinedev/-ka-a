@@ -6,6 +6,8 @@
 
 return [
 
+    'url_front' => env('KAIA_FRONT_URL', env('APP_ENV') === 'local' ? 'http://localhost:3100' : env('APP_URL')),
+
     /* Adresse qui reçoit les demandes et les messages du site. Sans elle, rien n'est envoyé (tout reste enregistré). */
     'notification' => env('KAIA_NOTIFICATION_EMAIL'),
 
