@@ -4,8 +4,20 @@ import villasTroisQuarts from "../../../public/projets/villas-jumelees/trois-qua
 import villasAngle from "../../../public/projets/villas-jumelees/angle.jpg";
 import atrium from "../../../public/projets/atrium/atrium.jpg";
 import terrasse from "../../../public/projets/terrasse-pergola/terrasse.jpg";
+import { PROJETS_ETUDES } from "./projets-etudes";
 
 export type { Vue };
+
+/** Les familles du filtre de « Nos projets », dans l'ordre d'affichage. */
+export const FAMILLES = [
+  { id: "equipements", nom: "Équipements" },
+  { id: "habitat", nom: "Habitat" },
+  { id: "culte", nom: "Lieux de culte" },
+  { id: "accueil", nom: "Accueil et loisirs" },
+  { id: "interieurs", nom: "Intérieurs" },
+  { id: "rehabilitation", nom: "Réhabilitation" },
+] as const;
+export type Famille = (typeof FAMILLES)[number]["id"];
 
 /** Un temps de la visite : son nom et l'indice de la première vue qui en fait partie. */
 export type Chapitre = { titre: string; debut: number };
@@ -15,8 +27,15 @@ export type Projet = {
   titre: string;
   /** Ce que montrent les images, ou ce qu'en disent les documents de KAÏA. Rien d'autre. */
   description: string;
+  /**
+   * Le parti du projet, en quelques paragraphes : une lecture d'architecte de ce que montrent les
+   * vues et de ce que disent les documents. Ni chiffre, ni client, ni matériau qui ne s'y voie.
+   */
+  recit?: readonly string[];
   /** Nature du projet, lisible sur les images ou dans les documents. */
   categorie: string;
+  /** Famille du filtre de « Nos projets ». */
+  famille: Famille;
   /** Seulement des faits écrits dans un document de KAÏA (ici, les planches APS). */
   fiche: readonly { terme: string; valeur: string }[];
   vues: readonly Vue[];
@@ -36,13 +55,16 @@ export type Projet = {
    * maître d'ouvrage). Les autres restent sur la page d'ensemble, sans lien.
    */
   aUneFiche: boolean;
+  /** Vraies photos (un chantier livré) plutôt que des images de synthèse. */
+  photos?: boolean;
 };
 
 /*
  * Les projets montrés sur le site. Le cahier des charges interdit tout contenu non vérifié :
  * - l'aérogare de Fada N'Gourma a sa fiche (planches APS, version 5 du 24/08/2026) ; droits de
  *   diffusion à confirmer avec la SAFA et Ateliers 3 Architectes avant la mise en ligne ;
- * - les trois autres viennent des rendus reçus le 05/12/2026 (docs/photos-recues-2026-12-05),
+ * - les études du dossier « Projets » sont dans projets-etudes.ts (leurs règles y sont écrites) ;
+ * - les trois dernières viennent des rendus reçus le 05/12/2026 (docs/photos-recues-2026-12-05),
  *   sans nom, lieu, année ni client : leurs titres sont descriptifs et provisoires, à remplacer
  *   par ceux de KAÏA, et elles n'ont pas de fiche tant que ces informations manquent.
  * Toutes les images sont des images de synthèse.
@@ -53,6 +75,7 @@ export const PROJETS: readonly Projet[] = [
     titre: FADA.titre,
     description: FADA.description,
     categorie: "Équipement aéroportuaire",
+    famille: "equipements",
     fiche: FADA.fiche,
     vues: VUES,
     couverture: 5,
@@ -68,11 +91,13 @@ export const PROJETS: readonly Projet[] = [
     concepteurs: ["Ateliers 3 Architectes", "KAÏA"],
     aUneFiche: true,
   },
+  ...PROJETS_ETUDES,
   {
     slug: "villas-contemporaines",
     titre: "Deux villas contemporaines",
     description: "Deux maisons à étage sur une même rue : volumes ocre et beige, dalles débordantes, brise-soleil ajourés.",
     categorie: "Habitat",
+    famille: "habitat",
     fiche: [],
     vues: [
       {
@@ -99,6 +124,7 @@ export const PROJETS: readonly Projet[] = [
     titre: "Un atrium sous verrière",
     description: "Un grand hall sur plusieurs niveaux, ouvert sous une verrière, autour d’une colonne d’eau et de jardinières.",
     categorie: "Intérieur",
+    famille: "interieurs",
     fiche: [],
     vues: [
       {
@@ -115,6 +141,7 @@ export const PROJETS: readonly Projet[] = [
     titre: "Une terrasse sous pergola",
     description: "Un bar extérieur posé sur un plancher en bois, abrité par une pergola à lames, au milieu de la végétation.",
     categorie: "Aménagement extérieur",
+    famille: "accueil",
     fiche: [],
     vues: [
       {
