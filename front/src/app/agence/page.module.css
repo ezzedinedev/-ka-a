@@ -1,194 +1,467 @@
 /*
- * « L'agence ». L'ouverture a sa propre feuille (features/agence/ouverture.module.css).
- * Ici : l'histoire en planches, le mot du directeur sur bleu nuit, les engagements en cartes
- * empilées, les deux pays. Apparitions au défilement : globals.css (data-revele).
+ * « L'agence ». Les trois parties animées ont leur feuille : features/agence/recit, metiers, terrain.
+ * Fonds, dans l'ordre : blanc, blanc, papier, blanc, marine, blanc, papier, blanc puis bleu.
  */
 
+.ouverture,
+.conviction,
 .histoire,
+.metiers,
+.motGrille,
 .engagements,
-.presence,
-.motGrille {
+.presence {
   --bord: 1.25rem;
   padding-inline: var(--bord);
 }
 
 @media (min-width: 768px) {
+  .ouverture,
+  .conviction,
   .histoire,
+  .metiers,
+  .motGrille,
   .engagements,
-  .presence,
-  .motGrille {
+  .presence {
     --bord: 2rem;
   }
 }
 
 @media (min-width: 1024px) {
+  .ouverture,
+  .conviction,
   .histoire,
+  .metiers,
+  .motGrille,
   .engagements,
-  .presence,
-  .motGrille {
+  .presence {
     --bord: 3rem;
   }
 }
 
-.tete {
+/* ---------- Éléments communs ---------- */
+
+.etiquette,
+.etiquetteClaire {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-kaia-bleu);
+}
+
+.etiquette::before,
+.etiquetteClaire::before {
+  content: "";
+  width: 1.75rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-kaia-vert);
+}
+
+.etiquetteClaire {
+  color: rgb(255 255 255 / 0.72);
+}
+
+.entete {
   display: grid;
-  gap: 0.875rem;
+  justify-items: start;
+  gap: 1rem;
 }
 
 @media (min-width: 1024px) {
-  .tete {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  .entete {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
     align-items: end;
-    gap: 4rem;
+    column-gap: 4rem;
+  }
+
+  .entete > .etiquette {
+    grid-column: 1 / -1;
+  }
+
+  .entete > .chapeau {
+    justify-self: end;
   }
 }
 
 .sectionTitre {
-  font-size: clamp(2.25rem, 4.6vw, 4.5rem);
+  max-width: 18ch;
+  font-size: clamp(2.375rem, 5.4vw, 5.25rem);
   font-weight: 700;
-  line-height: 0.98;
-  letter-spacing: -0.055em;
+  line-height: 0.96;
+  letter-spacing: -0.06em;
   text-wrap: balance;
   color: var(--color-marine);
 }
 
-.sectionChapeau {
-  --d: 120ms;
-  max-width: 40ch;
-  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
-  line-height: 1.55;
+.ligneMot {
+  display: inline-block;
+  overflow: visible clip;
+  padding-block: 0.06em 0.14em;
+  margin-block: -0.06em -0.14em;
+  vertical-align: top;
+}
+
+.ligneMot > span {
+  display: inline-block;
+}
+
+.chapeau {
+  max-width: 36ch;
+  font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
+  line-height: 1.6;
   color: var(--color-gris);
 }
 
-.repere {
+.lienFleche {
   display: inline-flex;
   align-items: center;
   gap: 0.625rem;
-  font-size: 0.9375rem;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
   font-weight: 600;
-  color: var(--color-kaia-vert);
+  color: var(--color-kaia-bleu);
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) left calc(100% - 0.375rem) / 0 2px no-repeat;
+  transition: background-size 600ms var(--ease-kaia);
 }
 
-.repere::before {
+.lienFleche:hover,
+.lienFleche:focus-visible {
+  background-size: 100% 2px;
+}
+
+.lienFleche svg {
+  transition: rotate 500ms var(--ease-kaia);
+}
+
+.lienFleche:hover svg {
+  rotate: 45deg;
+}
+
+/* ---------- 1. L'ouverture ---------- */
+
+.ouverture {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-height: 100svh;
+  padding-top: 6.5rem;
+  padding-bottom: 1rem;
+}
+
+/* La grille de plan, en filigrane derrière le titre. */
+.ouverture::before {
   content: "";
+  position: absolute;
+  inset: 0 0 40% 0;
+  z-index: -1;
+  background:
+    linear-gradient(to right, rgb(15 51 165 / 0.06) 1px, transparent 1px) 0 0 / 5rem 5rem,
+    linear-gradient(to bottom, rgb(15 51 165 / 0.06) 1px, transparent 1px) 0 0 / 5rem 5rem;
+  mask-image: linear-gradient(to bottom, #000 20%, transparent);
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  .ouverture {
+    padding-top: 7.5rem;
+    gap: 2rem;
+  }
+}
+
+.ouvertureTete {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .ouvertureTete {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    align-items: end;
+    column-gap: 4rem;
+  }
+
+  .surtitre {
+    grid-column: 1 / -1;
+  }
+}
+
+.surtitre {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-marine);
+}
+
+.point {
   width: 0.5rem;
   height: 0.5rem;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 0 4px rgb(90 174 62 / 0.18);
+  border-radius: 999px;
+  background: var(--color-kaia-vert);
+  box-shadow: 0 0 0 0.3rem rgb(90 174 62 / 0.18);
 }
 
-/* ---------- L'histoire, en planches ---------- */
+.titre {
+  font-size: clamp(2.5rem, 5.9vw, 6rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.065em;
+  color: var(--color-marine);
+}
+
+.accent {
+  color: var(--color-kaia-bleu);
+}
+
+.ouvertureCote {
+  display: grid;
+  gap: 0.625rem;
+  padding-bottom: 0.5rem;
+}
+
+.devise {
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  color: var(--color-marine);
+}
+
+.ouvertureTexte {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-gris);
+}
+
+.ouvertureImage {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: clamp(19rem, 46svh, 42rem);
+}
+
+.ouvertureCadre {
+  flex: 1;
+}
+
+.ouverturePhoto {
+  object-fit: cover;
+  object-position: 50% 22%;
+  animation: photo-pose 2200ms var(--ease-kaia) 250ms both;
+}
+
+.repere {
+  display: inline-block;
+  padding: 0.375rem 0.875rem 0.125rem 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-marine);
+}
+
+.versMot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.25rem 0.25rem 0.25rem 1.25rem;
+  border-radius: 999px;
+  background: var(--color-marine);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  transition:
+    background-color 300ms ease,
+    scale 300ms var(--ease-kaia);
+}
+
+.versMot:hover {
+  background: var(--color-kaia-bleu);
+}
+
+.versMot:active {
+  scale: 0.96;
+}
+
+.versMotRond {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-marine);
+  transition: translate 500ms var(--ease-kaia);
+}
+
+.versMot:hover .versMotRond {
+  translate: 0 3px;
+}
+
+/* Les lames du brise-soleil : elles pivotent sur leur arête, l'une après l'autre. */
+.lames {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  perspective: 1400px;
+  pointer-events: none;
+}
+
+.lame {
+  flex: 1;
+  background: var(--color-kaia-bleu);
+  transform-origin: left center;
+  animation: lame-pivote 1300ms var(--ease-kaia) both;
+  animation-delay: calc(500ms + var(--i) * 70ms);
+}
+
+.lame:nth-child(even) {
+  background: var(--color-kaia-bleu-nuit);
+}
+
+@keyframes lame-pivote {
+  0% {
+    transform: rotateY(0deg);
+  }
+
+  100% {
+    transform: rotateY(-92deg);
+    visibility: hidden;
+  }
+}
+
+@keyframes photo-pose {
+  from {
+    scale: 1.22;
+  }
+}
+
+/* ---------- 2. La conviction ---------- */
+
+.conviction {
+  display: grid;
+  align-content: center;
+  gap: 2.5rem;
+  min-height: 88svh;
+  padding-block: 6rem;
+}
+
+.convictionPhrase {
+  max-width: 17ch;
+  font-size: clamp(2.5rem, 7.4vw, 7.5rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.065em;
+  text-wrap: balance;
+  color: var(--color-marine);
+}
+
+.convictionPhrase [data-mot]:nth-last-child(-n + 2) {
+  color: var(--color-kaia-bleu);
+}
+
+.convictionPays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-weight: 600;
+  color: var(--color-marine);
+}
+
+.convictionPays li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.paysPoint {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--color-kaia-vert);
+}
+
+@media (min-width: 1024px) {
+  .convictionPays {
+    justify-self: end;
+  }
+}
+
+/* ---------- 3. L'histoire ---------- */
 
 .histoire {
-  padding-block: 7rem 8rem;
+  padding-block: 6rem;
+  background: var(--color-papier);
 }
 
 @media (min-width: 1024px) {
   .histoire {
-    padding-block: 10rem;
+    padding-block: 8rem 4rem;
   }
 }
 
-.planches {
-  display: grid;
-  gap: 4rem 1.5rem;
-  margin-top: 3.5rem;
-}
+/* ---------- 4. Les métiers ---------- */
 
-@media (min-width: 768px) {
-  .planches {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1200px) {
-  .planches {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: 5rem;
-  }
-
-  /* En quinconce : la planche du milieu descend d'un cran. */
-  .planche:nth-child(2) {
-    margin-top: 5rem;
-  }
-}
-
-.planche {
-  display: grid;
-  align-content: start;
-  gap: 1rem;
-}
-
-.dessin {
-  aspect-ratio: 4 / 3;
-  margin-bottom: 0.5rem;
-}
-
-.dessinFond {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 2.25rem 1.75rem 1.25rem;
-  background: var(--color-papier);
-}
-
-.croquis {
-  max-height: 100%;
-}
-
-.chapitreRepere {
-  display: inline-grid;
-  place-items: center;
-  height: 2.5rem;
-  padding: 0 1rem;
-  border-radius: 999px;
-  background: var(--color-papier);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--color-kaia-vert);
-}
-
-.chapitreTitre {
-  font-size: clamp(1.5rem, 2.2vw, 2rem);
-  font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -0.04em;
-  color: var(--color-marine);
-}
-
-.chapitreTexte {
-  max-width: 46ch;
-  font-size: 1rem;
-  line-height: 1.7;
-  color: var(--color-gris);
-}
-
-/* ---------- Le mot du directeur général ---------- */
-
-.mot {
-  background: var(--color-kaia-bleu-nuit);
-  color: #fff;
-}
-
-.motGrille {
-  display: grid;
-  gap: 3rem;
-  padding-block: 5.5rem 6rem;
+.metiers {
+  padding-block: 6rem;
 }
 
 @media (min-width: 1024px) {
+  .metiers {
+    padding-block: 8rem;
+  }
+}
+
+/* ---------- 5. Le mot du directeur ---------- */
+
+.mot {
+  position: relative;
+  overflow: clip;
+  padding-block: 6rem;
+  background: var(--color-marine);
+  color: #fff;
+}
+
+.mot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px) 0 0 / 5rem 5rem,
+    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px) 0 0 / 5rem 5rem;
+  pointer-events: none;
+}
+
+.motGrille {
+  position: relative;
+  display: grid;
+  gap: 3rem;
+}
+
+@media (min-width: 1024px) {
+  .mot {
+    padding-block: 8rem;
+  }
+
   .motGrille {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 5.5rem;
-    padding-block: 8rem 9rem;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(3rem, 6vw, 7rem);
+    align-items: start;
   }
 
   .motPortrait {
     position: sticky;
-    top: 7rem;
-    align-self: start;
+    top: 6.5rem;
   }
 }
 
@@ -196,118 +469,56 @@
   aspect-ratio: 4 / 5;
 }
 
-@media (min-width: 1024px) {
-  .portrait {
-    aspect-ratio: auto;
-    height: min(40rem, calc(100svh - 10rem));
-  }
-}
-
 .portraitPhoto {
   object-fit: cover;
-  object-position: 38% 30%;
 }
 
-.pastilleTitre {
-  display: inline-grid;
-  place-items: center;
-  height: 2.75rem;
-  padding: 0 1.125rem;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.1);
-  font-size: 0.875rem;
+.portraitRepere {
+  display: inline-block;
+  padding: 0.5rem 0.25rem 0.25rem 0.5rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: #fff;
 }
 
-.motTexte {
-  display: grid;
-  align-content: start;
-}
-
-.motRepere {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: #9fd88b;
-}
-
-.motRepere::before {
-  content: "";
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--color-kaia-vert);
-  box-shadow: 0 0 0 4px rgb(90 174 62 / 0.25);
-}
-
-/* Le guillemet ouvrant, en grand, au-dessus du texte : il ne passe jamais dessous. */
-.guillemet {
-  display: block;
-  height: 0.5em;
-  margin-top: 2rem;
-  overflow: visible;
-  font-size: clamp(5rem, 8vw, 7rem);
-  font-weight: 700;
-  line-height: 0.62;
-  color: var(--color-kaia-vert);
-}
-
 .citation {
+  margin: 2rem 0 0;
   display: grid;
-  gap: 1.75rem;
-  margin-top: 1.5rem;
+  gap: 1.25rem;
 }
 
 .motPremier {
-  max-width: 26ch;
-  font-size: clamp(1.75rem, 2.9vw, 2.75rem);
+  font-size: clamp(1.5rem, 2.6vw, 2.5rem);
   font-weight: 600;
-  line-height: 1.16;
+  line-height: 1.22;
   letter-spacing: -0.035em;
-  text-wrap: pretty;
+  color: #fff;
+  margin-bottom: 1rem;
+}
+
+.guillemet {
+  display: inline-block;
+  margin-right: 0.25em;
+  color: var(--color-kaia-vert);
 }
 
 .motSuite {
-  max-width: 54ch;
-  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
-  line-height: 1.7;
-  color: rgb(255 255 255 / 0.84);
-}
-
-/* Le paragraphe s'éclaire quand on le lit (navigateurs qui le savent ; ailleurs, il est écrit). */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .motPremier,
-    .motSuite {
-      animation: m-lit linear both;
-      animation-timeline: view();
-      animation-range: cover 10% cover 38%;
-    }
-  }
-}
-
-@keyframes m-lit {
-  from {
-    opacity: 0.22;
-    translate: 0 0.75rem;
-  }
+  max-width: 58ch;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: rgb(255 255 255 / 0.74);
 }
 
 .signature {
   display: grid;
-  gap: 0.375rem;
+  gap: 0.75rem;
   margin-top: 3rem;
-  padding-top: 1.75rem;
-  border-top: 1px solid rgb(255 255 255 / 0.16);
 }
 
 .nom {
-  font-size: clamp(1.5rem, 2vw, 1.875rem);
+  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
   font-weight: 700;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.04em;
 }
 
 .fonction {
@@ -316,305 +527,273 @@
   color: rgb(255 255 255 / 0.7);
 }
 
+.filetClair {
+  display: block;
+  height: 1px;
+  margin-block: 0.75rem;
+  background: rgb(255 255 255 / 0.18);
+}
+
 .domaines {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-top: 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .domaines li {
-  padding: 0.4375rem 0.875rem;
-  border: 1px solid rgb(255 255 255 / 0.18);
+  padding: 0.5rem 0.9375rem;
+  border: 1px solid rgb(255 255 255 / 0.2);
   border-radius: 999px;
   font-size: 0.8125rem;
-  font-weight: 500;
-  color: rgb(255 255 255 / 0.88);
+  color: rgb(255 255 255 / 0.86);
 }
 
 .joindre {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-  margin-top: 1.25rem;
+  gap: 0.25rem 1.75rem;
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
 }
 
-.lien {
-  overflow-wrap: anywhere;
-  padding-block: 0.25rem;
-  font-size: 0.9375rem;
+.lienClair {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   font-weight: 600;
   color: #fff;
-  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
-  transition:
-    background-size 320ms var(--ease-kaia),
-    color 200ms ease;
+  text-decoration: none;
+  background: linear-gradient(var(--color-kaia-vert), var(--color-kaia-vert)) left calc(100% - 0.5rem) / 0 2px no-repeat;
+  transition: background-size 600ms var(--ease-kaia);
 }
 
-.lien:hover {
-  color: #9fd88b;
-  background-size: 0 1px;
+.lienClair:hover,
+.lienClair:focus-visible {
+  background-size: 100% 2px;
 }
 
-.lien:focus-visible {
-  outline-color: #fff;
-}
-
-/* ---------- Les engagements, en cartes empilées ---------- */
+/* ---------- 7. Les engagements ---------- */
 
 .engagements {
-  padding-block: 7rem 4rem;
+  padding-block: 6rem;
+  background: var(--color-papier);
 }
 
 @media (min-width: 1024px) {
   .engagements {
-    padding-block: 9rem 5rem;
+    padding-block: 8rem;
   }
 }
 
-.pile {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  margin-top: 3rem;
+.engagementsListe {
+  margin: 3rem 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-/* Chaque carte se fige un peu plus bas que la précédente : elles s'empilent en montant. */
-.carte {
-  position: sticky;
-  top: calc(5.5rem + var(--i) * 1.25rem);
+.engagement {
+  position: relative;
   display: grid;
-  align-content: space-between;
-  gap: 2.5rem;
-  min-height: min(24rem, 56svh);
-  padding: 2rem 1.75rem;
-  border-radius: 1.75rem;
-  box-shadow: 0 -12px 40px rgb(14 21 37 / 0.08);
-  /* --recul : posé par pile.tsx quand la carte suivante la recouvre. */
-  transform-origin: 50% 0;
-  scale: calc(1 - var(--recul, 0) * 0.05);
-  filter: brightness(calc(1 - var(--recul, 0) * 0.22));
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 1.25rem;
+  row-gap: 0.625rem;
+  padding-block: 2rem;
+  isolation: isolate;
 }
 
-@media (min-width: 1024px) {
-  .carte {
-    top: calc(7rem + var(--i) * 1.5rem);
-    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-    grid-template-areas:
-      "titre croquis"
-      "titre texte";
-    column-gap: 4rem;
-    row-gap: 1.5rem;
-    min-height: min(24rem, 54svh);
-    padding: 3rem 3.5rem;
-    border-radius: 2.25rem;
-  }
+.engagement::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(var(--bord) * -1);
+  z-index: -1;
+  background: #fff;
+  transform: scaleY(0);
+  transform-origin: bottom center;
+  transition: transform 600ms var(--ease-kaia);
 }
 
-.carte[data-ton="0"] {
-  background: var(--color-papier);
-  color: var(--color-marine);
+.engagement:hover::before {
+  transform: scaleY(1);
 }
 
-.carte[data-ton="1"] {
-  background: var(--color-kaia-bleu);
-  color: #fff;
+.filet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--color-marine);
+  opacity: 0.18;
 }
 
-.carte[data-ton="2"] {
-  background: var(--color-kaia-bleu-nuit);
-  color: #fff;
-}
-
-/* Sur les cartes bleues, le croquis passe au blanc ; le vert reste celui de la marque. */
-.carte[data-ton="1"],
-.carte[data-ton="2"] {
-  --croquis-trait: rgb(255 255 255 / 0.92);
-  --croquis-bleu: #b8c6ff;
-}
-
-.carte[data-ton="3"] {
-  background: #e6f3e0;
-  color: var(--color-marine);
-}
-
-.carteTitre {
-  align-self: start;
-  max-width: 13ch;
-  font-size: clamp(2.25rem, 5.4vw, 5.25rem);
+.engagementNumero {
+  grid-row: span 2;
+  font-size: clamp(1.75rem, 3vw, 3rem);
   font-weight: 700;
-  line-height: 0.96;
-  letter-spacing: -0.055em;
-  text-wrap: balance;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-kaia-bleu);
+  transition: color 300ms ease;
 }
 
-/* Le croquis du geste promis : il remplit le centre de la carte sur téléphone, le coin haut sur ordinateur. */
-.carteCroquis {
-  width: min(100%, 14rem);
-  justify-self: start;
-  align-self: center;
+.engagement:hover .engagementNumero {
+  color: var(--color-kaia-vert);
+}
+
+.engagementTitre {
+  font-size: clamp(1.5rem, 2.8vw, 2.625rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  color: var(--color-marine);
+  transition: translate 600ms var(--ease-kaia);
+}
+
+.engagement:hover .engagementTitre {
+  translate: 0.75rem 0;
+}
+
+.engagementTexte {
+  max-width: 46ch;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--color-gris);
 }
 
 @media (min-width: 1024px) {
-  .carteCroquis {
-    grid-area: croquis;
-    width: min(100%, 17rem);
-    align-self: start;
+  .engagement {
+    grid-template-columns: 7rem minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+    padding-block: 2.75rem;
   }
 
-  .carteTitre {
-    grid-area: titre;
-  }
-
-  .carteTexte {
-    grid-area: texte;
+  .engagementNumero {
+    grid-row: auto;
   }
 }
 
-.carteTexte {
-  align-self: end;
-  max-width: 32ch;
-  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
-  line-height: 1.55;
-  opacity: 0.82;
-}
-
-/* ---------- Deux pays, la demande ---------- */
+/* ---------- 8. Les deux pays, la demande ---------- */
 
 .presence {
-  display: grid;
-  gap: 2.5rem;
-  padding-block: 5rem 7rem;
+  overflow: clip;
+  padding-block: 6rem 3rem;
 }
 
-.pays {
-  display: grid;
+@media (min-width: 1024px) {
+  .presence {
+    padding-block: 8rem 4rem;
+  }
+}
+
+.paysListe {
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 .paysLigne {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 2rem;
-  padding-block: 1.25rem;
-  border-bottom: 1px solid var(--color-filet);
+  align-items: flex-start;
+  gap: 1rem;
+  white-space: nowrap;
 }
 
-.paysLigne:first-child {
-  border-top: 1px solid var(--color-filet);
+.paysLigne + .paysLigne {
+  justify-content: flex-end;
 }
 
 .paysNom {
-  font-size: clamp(2.5rem, 7.5vw, 7.5rem);
+  font-size: clamp(2.75rem, 12.5vw, 13rem);
   font-weight: 700;
-  line-height: 0.95;
-  letter-spacing: -0.06em;
+  line-height: 0.92;
+  letter-spacing: -0.07em;
   color: var(--color-marine);
-  transition: color 300ms ease;
+}
+
+.paysLigne + .paysLigne .paysNom {
+  color: var(--color-kaia-bleu);
 }
 
 .indicatif {
-  font-size: clamp(1.125rem, 2vw, 1.75rem);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-kaia-vert);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .paysLigne:hover .paysNom {
-    color: var(--color-kaia-bleu);
-  }
+  margin-top: 0.75em;
+  padding: 0.375rem 0.75rem;
+  border-radius: 999px;
+  background: var(--color-kaia-vert);
+  font-size: clamp(0.75rem, 1vw, 0.9375rem);
+  font-weight: 700;
+  color: #fff;
 }
 
 .appel {
+  position: relative;
   display: grid;
-  gap: 1.75rem;
-  margin-top: 2rem;
-  padding: 2rem 1.75rem;
-  border-radius: 1.75rem;
-  background: var(--color-papier);
+  justify-items: start;
+  gap: 1.25rem;
+  margin-top: 4rem;
+  padding: clamp(2.5rem, 6vw, 6rem) clamp(1.5rem, 5vw, 5rem);
+  overflow: hidden;
+  border-radius: 2.25rem;
+  background: var(--color-kaia-bleu);
+  color: #fff;
 }
 
-@media (min-width: 1024px) {
-  .appel {
-    padding: 3rem;
-    border-radius: 2.25rem;
-  }
+.appel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, rgb(255 255 255 / 0.07) 1px, transparent 1px) 0 0 / 4rem 4rem,
+    linear-gradient(to bottom, rgb(255 255 255 / 0.07) 1px, transparent 1px) 0 0 / 4rem 4rem;
+  mask-image: radial-gradient(circle at 85% 20%, #000, transparent 70%);
+  pointer-events: none;
 }
 
-.appelHaut {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem 2rem;
+.appelSurtitre {
+  position: relative;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.8);
 }
 
 .appelTexte {
-  font-size: clamp(1.75rem, 3.2vw, 3rem);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.05em;
-  color: var(--color-marine);
-}
-
-.puces {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.puce {
-  display: inline-flex;
-  align-items: center;
-  height: 2.5rem;
-  padding: 0 1rem;
-  border: 1px solid #d3d9e2;
-  border-radius: 999px;
-  background: #fff;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--color-marine);
-  transition:
-    border-color 200ms ease,
-    background-color 200ms ease,
-    color 200ms ease,
-    transform 160ms var(--ease-kaia);
-}
-
-.puce:hover {
-  border-color: var(--color-kaia-bleu);
-  background: var(--color-kaia-bleu);
-  color: #fff;
-}
-
-.puce:active {
-  transform: scale(0.97);
+  position: relative;
+  max-width: 14ch;
+  font-size: clamp(2.5rem, 6.4vw, 6.25rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.065em;
+  text-wrap: balance;
 }
 
 .action {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 1rem;
-  height: 3.5rem;
-  padding: 0.375rem 0.375rem 0.375rem 1.625rem;
+  min-height: 3.5rem;
+  margin-top: 1rem;
+  padding: 0.375rem 0.375rem 0.375rem 1.75rem;
   border-radius: 999px;
-  background: var(--color-kaia-bleu);
-  color: #fff;
-  font-weight: 600;
-  white-space: nowrap;
+  background: #fff;
+  font-weight: 700;
+  color: var(--color-kaia-bleu);
+  text-decoration: none;
   transition:
-    background-color 200ms ease,
-    transform 160ms ease;
+    background-color 300ms ease,
+    scale 300ms var(--ease-kaia);
 }
 
 .action:hover {
-  background: var(--color-kaia-bleu-nuit);
+  background: var(--color-papier);
 }
 
 .action:active {
-  transform: scale(0.98);
+  scale: 0.96;
 }
 
 .pastille {
@@ -622,25 +801,39 @@
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: 50%;
-  background: #fff;
-  color: var(--color-kaia-bleu);
-  transition: transform 320ms var(--ease-kaia);
+  border-radius: 999px;
+  background: var(--color-kaia-bleu);
+  color: #fff;
+  transition: rotate 500ms var(--ease-kaia);
 }
 
 .action:hover .pastille {
-  transform: rotate(45deg);
+  rotate: 45deg;
 }
 
+/* ---------- Mode doux ---------- */
+
 @media (prefers-reduced-motion: reduce) {
-  .lien,
-  .puce,
-  .pastille,
-  .paysNom {
-    transition-duration: 1ms;
+  .lames {
+    display: none;
   }
 
-  .action:hover .pastille {
-    transform: none;
+  .ouverturePhoto {
+    animation: none;
+  }
+
+  .engagement::before,
+  .engagementTitre,
+  .lienFleche,
+  .lienClair,
+  .versMot,
+  .versMotRond,
+  .action,
+  .pastille {
+    transition: none;
+  }
+
+  .engagement:hover .engagementTitre {
+    translate: none;
   }
 }

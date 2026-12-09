@@ -1,0 +1,255 @@
+/* Les huit métiers (metiers.tsx). */
+
+.zone {
+  position: relative;
+  margin-top: 2.5rem;
+}
+
+.liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-filet);
+}
+
+.ligne {
+  position: relative;
+}
+
+.filet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--color-filet);
+}
+
+.lien {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  min-height: 5.5rem;
+  padding-block: 1rem;
+  color: var(--color-marine);
+  text-decoration: none;
+  outline: none;
+}
+
+/* Le trait bleu qui se tire sous la ligne survolée ou atteinte au clavier. */
+.lien::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  height: 2px;
+  background: var(--color-kaia-bleu);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 700ms var(--ease-kaia);
+}
+
+.lien:focus-visible {
+  outline: 2px solid var(--color-kaia-bleu);
+  outline-offset: 4px;
+  border-radius: 0.5rem;
+}
+
+.numero {
+  width: 2rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-kaia-bleu);
+}
+
+.vignette {
+  position: relative;
+  width: 3.75rem;
+  height: 3.75rem;
+  overflow: hidden;
+  border-radius: 0.875rem;
+  background: var(--color-papier);
+}
+
+.vignettePhoto {
+  object-fit: cover;
+}
+
+.texte {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.nom {
+  font-size: clamp(1.5rem, 4.2vw, 4.25rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  transition:
+    translate 700ms var(--ease-kaia),
+    color 300ms ease,
+    opacity 400ms ease;
+}
+
+.titre {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--color-gris);
+  transition: opacity 400ms ease;
+}
+
+.fleche {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--color-filet);
+  border-radius: 999px;
+  color: var(--color-marine);
+  transition:
+    background-color 300ms ease,
+    border-color 300ms ease,
+    color 300ms ease,
+    rotate 500ms var(--ease-kaia);
+}
+
+.lien:hover::after,
+.lien:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.lien:hover .fleche,
+.lien:focus-visible .fleche {
+  border-color: var(--color-kaia-bleu);
+  background: var(--color-kaia-bleu);
+  color: #fff;
+  rotate: 45deg;
+}
+
+.lien:hover .nom,
+.lien:focus-visible .nom {
+  color: var(--color-kaia-bleu);
+}
+
+.lien:active .fleche {
+  scale: 0.92;
+}
+
+/* L'aperçu qui suit la souris : grand écran et souris seulement. */
+.apercu {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .lien {
+    grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 20rem) auto;
+    gap: 2rem;
+    min-height: 7.25rem;
+  }
+
+  .vignette {
+    display: none;
+  }
+
+  .texte {
+    display: contents;
+  }
+
+  .titre {
+    grid-column: 3;
+    text-align: right;
+    text-wrap: balance;
+  }
+
+  .fleche {
+    grid-column: 4;
+  }
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .lien:hover .nom {
+    translate: 1.5rem 0;
+  }
+
+  .liste[data-survol] .lien:not([data-actif]) .nom,
+  .liste[data-survol] .lien:not([data-actif]) .titre {
+    opacity: 0.32;
+  }
+
+  .apercu {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .apercuCadre {
+    position: relative;
+    width: 22rem;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    background: var(--color-papier);
+    box-shadow: 0 30px 60px -20px rgb(11 26 74 / 0.45);
+    translate: 2rem -50%;
+    scale: 0.4;
+    opacity: 0;
+    rotate: -4deg;
+    transition:
+      scale 600ms var(--ease-kaia),
+      opacity 300ms ease,
+      rotate 700ms var(--ease-kaia);
+  }
+
+  .apercu[data-visible] .apercuCadre {
+    scale: 1;
+    opacity: 1;
+    rotate: 0deg;
+  }
+
+  .apercuVue {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 650ms var(--ease-kaia);
+  }
+
+  .apercuVue[data-montre] {
+    z-index: 1;
+    clip-path: inset(0 0 0 0);
+  }
+
+  .apercuPhoto {
+    object-fit: cover;
+    scale: 1.15;
+    transition: scale 900ms var(--ease-kaia);
+  }
+
+  .apercuVue[data-montre] .apercuPhoto {
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nom,
+  .titre,
+  .fleche,
+  .lien::after,
+  .apercuCadre,
+  .apercuVue,
+  .apercuPhoto {
+    transition: none;
+  }
+
+  .lien:hover .nom {
+    translate: none;
+  }
+}
