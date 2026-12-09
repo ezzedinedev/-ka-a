@@ -1,0 +1,261 @@
+/*
+ * Catalogue de « Nos projets » : barre de filtres à pastille glissante, puis une grille
+ * éditoriale (deux projets par rangée, largeurs alternées 7/5 puis 5/7 sur douze colonnes,
+ * même hauteur dans une rangée). Les cadres à encoches viennent de components/cadre.
+ */
+
+/* ---------- Filtres ---------- */
+
+.barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.filtres {
+  display: flex;
+  gap: 0.25rem;
+  max-width: 100%;
+  padding: 0.3125rem;
+  border: 1px solid var(--color-filet);
+  border-radius: 999px;
+  background: #fff;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.filtres::-webkit-scrollbar {
+  display: none;
+}
+
+/* Sur petit écran, la barre défile : un fondu à droite le signale. */
+@media (max-width: 1023px) {
+  .filtres {
+    mask-image: linear-gradient(90deg, #000 82%, transparent);
+  }
+}
+
+.filtre {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding: 0 1.125rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-marine);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 240ms var(--ease-kaia);
+}
+
+.filtre:hover {
+  color: var(--color-kaia-bleu);
+}
+
+.filtre[aria-pressed="true"] {
+  color: #fff;
+}
+
+.filtre:focus-visible {
+  outline: 2px solid var(--color-kaia-bleu);
+  outline-offset: 2px;
+}
+
+.filtreFond {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: var(--color-kaia-bleu);
+}
+
+.filtreNom,
+.filtreNombre {
+  position: relative;
+  z-index: 1;
+}
+
+.filtreNombre {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+}
+
+.annonce {
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-gris);
+}
+
+/* ---------- Grille ---------- */
+
+.grille {
+  display: grid;
+  gap: 3.5rem 1.25rem;
+  margin-top: 2.5rem;
+  list-style: none;
+}
+
+@media (min-width: 1024px) {
+  .grille {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 5.5rem 2rem;
+    margin-top: 3.5rem;
+  }
+
+  .item[data-forme="large"] {
+    grid-column: span 7;
+  }
+
+  .item[data-forme="etroit"] {
+    grid-column: span 5;
+  }
+
+  .item[data-forme="seul"] {
+    grid-column: 1 / -1;
+  }
+}
+
+.carte {
+  display: grid;
+  gap: 1.25rem;
+  color: inherit;
+}
+
+.visuel {
+  aspect-ratio: 4 / 3;
+}
+
+@media (min-width: 1024px) {
+  /* Même hauteur pour les deux projets d'une rangée, quelle que soit leur largeur. */
+  .visuel {
+    aspect-ratio: auto;
+    height: clamp(22rem, 34vw, 38rem);
+  }
+
+  .item[data-forme="seul"] .visuel {
+    height: clamp(24rem, 40vw, 44rem);
+  }
+}
+
+.photo {
+  object-fit: cover;
+  transition: scale 900ms var(--ease-kaia);
+}
+
+.carte:hover .photo {
+  scale: 1.035;
+}
+
+.categorie {
+  display: inline-grid;
+  place-items: center;
+  height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  background: var(--color-papier);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-marine);
+}
+
+.rond {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--color-kaia-bleu);
+  color: #fff;
+  transition: transform 420ms var(--ease-kaia);
+}
+
+.carte:hover .rond {
+  transform: rotate(45deg);
+}
+
+.synthese {
+  position: absolute;
+  z-index: 5;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 999px;
+  background: rgb(14 21 37 / 0.55);
+  backdrop-filter: blur(6px);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #fff;
+}
+
+/* ---------- Légende ---------- */
+
+.legende {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 1rem;
+  row-gap: 0.375rem;
+}
+
+.numero {
+  grid-row: span 2;
+  padding-top: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-kaia-vert);
+}
+
+.titre {
+  justify-self: start;
+  font-size: clamp(1.25rem, 1.7vw, 1.625rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--color-marine);
+  text-wrap: balance;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 420ms var(--ease-kaia);
+}
+
+a.carte:hover .titre {
+  background-size: 100% 1px;
+}
+
+.repere {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--color-gris);
+}
+
+.vues {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo,
+  .rond,
+  .titre,
+  .filtre {
+    transition-duration: 1ms;
+  }
+
+  .carte:hover .photo {
+    scale: none;
+  }
+
+  .carte:hover .rond {
+    transform: none;
+  }
+}

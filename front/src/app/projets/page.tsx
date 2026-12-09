@@ -1,21 +1,20 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { Cadre } from "@/components/cadre/cadre";
 import { PiedDePage } from "@/components/pied-de-page/pied-de-page";
 import { Mots } from "@/components/revelation/mots";
 import { Revelation } from "@/components/revelation/revelation";
 import { SiteNav } from "@/components/site-nav/site-nav";
-import { Planche } from "@/features/projets/planche";
-import type { Projet } from "@/features/projets/projets-data";
 import { projetsPublies } from "@/features/contenus/publications";
+import { Catalogue, type Carte } from "@/features/projets/catalogue";
+import { Planche } from "@/features/projets/planche";
+import { FAMILLES } from "@/features/projets/projets-data";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "Nos projets · KAÏA",
   description:
-    "L’aérogare de Fada N’Gourma, conçue avec Ateliers 3 Architectes pour la SAFA, et d’autres études de KAÏA en images de synthèse : habitat, intérieur, extérieur.",
+    "Les projets de KAÏA : l’aérogare de Fada N’Gourma, des équipements, de l’habitat, des lieux de culte et des intérieurs en études, et des chantiers livrés à Abidjan.",
   alternates: { canonical: "/projets" },
 };
 
@@ -27,33 +26,38 @@ function Fleche() {
   );
 }
 
-/** Une vue d'un projet sans fiche, dans un cadre à encoches qui porte sa catégorie. */
-function Vignette({ projet, rang, delai, sizes, className }: { projet: Projet; rang: number; delai: number; sizes: string; className?: string }) {
-  const v = projet.vues[(projet.couverture + rang) % projet.vues.length];
-  return (
-    <Cadre
-      className={`${styles.visuel} ${className ?? ""}`}
-      rayon="1.5rem"
-      revele
-      parallaxe
-      delai={delai}
-      haut={rang === 0 ? <span className={styles.categorie}>{projet.categorie}</span> : undefined}
-    >
-      <Image src={v.image} alt={v.alt} fill placeholder="blur" sizes={sizes} className={styles.photo} />
-      {rang === 0 && <span className={styles.synthese}>Image de synthèse</span>}
-    </Cadre>
-  );
-}
-
 /**
- * « Nos projets » (cahier des charges §5.3). L'aérogare de Fada N'Gourma en vedette, sur sa
- * planche de huit vues, avec sa fiche ; puis les études reçues sans fiche, montrées pour ce
- * qu'elles sont. Pas de filtres tant qu'il n'y a qu'un projet par catégorie : ils n'aideraient
- * personne. À ajouter quand KAÏA aura fourni d'autres fiches.
+ * « Nos projets » (cahier des charges §5.3). Un en-tête et ses repères (comptés sur les données),
+ * l'aérogare de Fada N'Gourma en vedette sur sa planche, puis le catalogue de tous les autres
+ * projets, filtrable par famille. Les chiffres de l'en-tête ne disent que ce que montre la page.
  */
 export default async function PageProjets() {
-  const [vedette, ...autres] = await projetsPublies();
-  const [villas, ...duo] = autres;
+  const projets = await projetsPublies();
+  const [vedette, ...autres] = projets;
+
+  const cartes: Carte[] = autres.map((p) => {
+    const v = p.vues[p.couverture];
+    return {
+      slug: p.slug,
+      titre: p.titre,
+      categorie: p.categorie,
+      famille: p.famille,
+      repere: [p.lieu ?? p.pays, p.etat].filter(Boolean).join(" · ") || "Étude",
+      vues: p.vues.length,
+      image: v.image,
+      alt: v.alt,
+      lien: p.aUneFiche,
+      photos: Boolean(p.photos),
+    };
+  });
+
+  const pays = new Set(projets.map((p) => p.pays).filter(Boolean)).size;
+  const livres = projets.filter((p) => p.etat === "Réalisé").length;
+  const reperes = [
+    { valeur: projets.length, libelle: "projets présentés" },
+    { valeur: livres, libelle: livres > 1 ? "chantiers livrés" : "chantier livré" },
+    { valeur: pays, libelle: "pays" },
+  ].filter((r) => r.valeur > 0);
 
   return (
     <>
@@ -63,10 +67,20 @@ export default async function PageProjets() {
           <h1 className={styles.titre}>
             <Mots texte="Nos projets" delai={80} />
           </h1>
-          <p className={styles.chapeau}>
-            Des projets montrés tels qu’ils sont aujourd’hui : en études, en images de synthèse. Un équipement public en avant-projet, et des études d’habitat,
-            d’intérieur et d’extérieur.
-          </p>
+          <div className={styles.enteteDroite}>
+            <p className={styles.chapeau}>
+              Des études en images de synthèse, de l’équipement public à l’intérieur d’un appartement, et des chantiers livrés, montrés en photos, avant et
+              après.
+            </p>
+            <dl className={styles.reperes}>
+              {reperes.map((r, i) => (
+                <div key={r.libelle} className={styles.repere} style={{ "--d": `${200 + i * 90}ms` } as CSSProperties}>
+                  <dt>{r.libelle}</dt>
+                  <dd>{String(r.valeur).padStart(2, "0")}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </header>
 
         {/* ---------- En vedette : l'aérogare de Fada N'Gourma ---------- */}
@@ -102,45 +116,18 @@ export default async function PageProjets() {
           </div>
         </section>
 
-        {/* ---------- Les autres études ---------- */}
-        <section aria-labelledby="etudes-titre" className={styles.etudes}>
-          <div className={styles.etudesTete}>
+        {/* ---------- Tous les projets ---------- */}
+        <section aria-labelledby="tous-titre" className={styles.tous}>
+          <div className={styles.tousTete}>
             <span className={styles.filetHaut} data-revele="trait" aria-hidden="true" />
-            <h2 id="etudes-titre" className={styles.sectionTitre} data-revele="monte">
-              D’autres études, en images
+            <h2 id="tous-titre" className={styles.sectionTitre} data-revele="monte">
+              Tous nos projets
             </h2>
             <p className={styles.sectionChapeau} data-revele="monte">
-              Habitat, intérieur et extérieur : trois projets de KAÏA vus en images de synthèse.
+              Choisissez une famille pour affiner. Chaque projet s’ouvre sur sa fiche et toutes ses vues.
             </p>
           </div>
-
-          <article aria-labelledby={`${villas.slug}-titre`} className={styles.villas}>
-            <div className={styles.villasPlanche}>
-              <Vignette projet={villas} rang={0} delai={0} sizes="(min-width: 1024px) 60vw, 100vw" className={styles.villasGrande} />
-              <Vignette projet={villas} rang={1} delai={140} sizes="(min-width: 1024px) 34vw, 50vw" />
-              <Vignette projet={villas} rang={2} delai={240} sizes="(min-width: 1024px) 34vw, 50vw" />
-            </div>
-            <div className={styles.legende} data-revele="monte">
-              <h3 id={`${villas.slug}-titre`} className={styles.nom}>
-                {villas.titre}
-              </h3>
-              <p className={styles.texte}>{villas.description}</p>
-            </div>
-          </article>
-
-          <div className={styles.duo}>
-            {duo.map((p, i) => (
-              <article key={p.slug} aria-labelledby={`${p.slug}-titre`} className={styles.etude}>
-                <Vignette projet={p} rang={0} delai={i * 140} sizes="(min-width: 768px) 46vw, 100vw" />
-                <div className={styles.legende} data-revele="monte" style={{ "--d": `${200 + i * 140}ms` } as CSSProperties}>
-                  <h3 id={`${p.slug}-titre`} className={styles.nom}>
-                    {p.titre}
-                  </h3>
-                  <p className={styles.texte}>{p.description}</p>
-                </div>
-              </article>
-            ))}
-          </div>
+          <Catalogue cartes={cartes} familles={FAMILLES} />
         </section>
 
         {/* ---------- Votre projet ---------- */}
@@ -150,7 +137,7 @@ export default async function PageProjets() {
             Un projet à nous confier ?
           </h2>
           <p className={styles.votreTexte} data-revele="monte">
-            Maison, équipement, aménagement : décrivez-le, nous vous répondons avec l’accompagnement adapté.
+            Maison, équipement, aménagement, réhabilitation : décrivez-le, nous vous répondons avec l’accompagnement adapté.
           </p>
           <div className={styles.votreAction} data-revele="monte">
             <Link href="/parlons-de-votre-projet" className={styles.action}>
