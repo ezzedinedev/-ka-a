@@ -183,7 +183,7 @@ export const PROJETS_ETUDES: readonly Projet[] = [
     recit: [
       "L’hôtel s’élève en tour au-dessus d’un long socle vitré, ouvert de plain-pied sur la rue. Sur les images de synthèse, la façade est tenue par une trame de cadres d’où retombent des plantes, d’étage en étage, et le volume bas porte un toit-terrasse planté.",
       "La nuit, la tour s’éclaire par ses cadres et le socle devient une vitrine continue le long du trottoir, sous l’enseigne Campanile Akwaba.",
-      "Le chantier est en cours : la tour est montée et ses panneaux de façade se posent. KAÏA en assure le suivi ; les images du chantier suivent celles du projet.",
+      "Le chantier est en cours : la tour est montée, ses panneaux de façade se posent et, à son pied, une ossature métallique se monte. KAÏA en assure le suivi ; les images du chantier suivent celles du projet.",
     ],
     categorie: "Hôtel",
     famille: "accueil",
@@ -196,7 +196,17 @@ export const PROJETS_ETUDES: readonly Projet[] = [
       ["La tour dans la ville", "la tour de l’hôtel et son socle vus de haut, au bord d’un grand carrefour, la lagune au loin."],
       ["Le socle sur la rue", "la tour et le socle vitré vus du trottoir d’en face, au coucher du soleil, derrière un étal de marché."],
       ["La nuit", "la tour éclairée de nuit, ses cadres et ses plantes dans la lumière, l’enseigne Campanile Akwaba sur le socle."],
+      [
+        "Le chantier depuis la rue",
+        "au centre, la tour de l’hôtel montée, sa façade en cours d’habillage, les grues au-dessus du socle en construction.",
+        "Photo",
+      ],
       ["La tour en chantier", "la tour en cours de chantier, panneaux de façade en pose, poteaux au pied, échafaudages au premier plan.", "Photo"],
+      [
+        "L’ossature au pied de la tour",
+        "au pied de la tour, une ossature métallique en cours de montage autour d’un ouvrage circulaire en béton, ouvriers casqués.",
+        "Photo",
+      ],
     ]),
     couverture: 1,
     chapitres: [
