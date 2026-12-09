@@ -23,7 +23,7 @@ export function Hero() {
     <GalerieProvider>
       <ProfilProvider>
         <section aria-labelledby="accueil-titre" className={styles.section}>
-          <div className={styles.texte}>
+          <div className={styles.texte} data-recul="texte">
             <ProfilChoix className={styles.entree} style={d(0)} />
 
             <h1
@@ -58,7 +58,7 @@ export function Hero() {
             </div>
           </div>
 
-          <div className={styles.zone}>
+          <div className={styles.zone} data-recul="image">
             <div className={styles.cadre} data-hero-cadre>
               <GalerieVues premier={<HeroPicture preload />} />
             </div>

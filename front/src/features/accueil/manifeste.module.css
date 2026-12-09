@@ -1,0 +1,186 @@
+/* Manifeste de l'accueil (manifeste.tsx). */
+
+.section {
+  --bord: 1.25rem;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: 7rem var(--bord) 6rem;
+  background: #fff;
+}
+
+@media (min-width: 768px) {
+  .section {
+    --bord: 2rem;
+    padding-block: 9rem 5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .section {
+    --bord: 3rem;
+    padding-block: 11rem 5rem;
+  }
+}
+
+/* La grille de plan, qui s'efface vers les bords. */
+.grille {
+  --t: rgb(15 51 165 / 0.07);
+  --T: rgb(15 51 165 / 0.13);
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(var(--T) 1px, transparent 1px) center / 120px 120px,
+    linear-gradient(90deg, var(--T) 1px, transparent 1px) center / 120px 120px,
+    linear-gradient(var(--t) 1px, transparent 1px) center / 24px 24px,
+    linear-gradient(90deg, var(--t) 1px, transparent 1px) center / 24px 24px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 38%, #000 10%, transparent 75%);
+}
+
+.repere {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--color-filet);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-marine);
+}
+
+.point {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: var(--color-kaia-vert);
+  box-shadow: 0 0 0 4px rgb(90 174 62 / 0.18);
+}
+
+.phrase {
+  max-width: 21ch;
+  margin-top: 2rem;
+  font-size: clamp(2.125rem, 5.4vw, 5.75rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+  color: var(--color-marine);
+}
+
+.fort {
+  color: var(--color-kaia-bleu);
+}
+
+/* ---------- Les chiffres ---------- */
+
+.chiffres {
+  display: grid;
+  gap: 2.5rem;
+  margin-top: 5rem;
+}
+
+@media (min-width: 900px) {
+  .chiffres {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-top: 7.5rem;
+  }
+}
+
+.chiffre {
+  position: relative;
+  padding-top: 1.5rem;
+}
+
+.filet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgb(11 26 74 / 0.2);
+  transform-origin: left center;
+}
+
+.lien {
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  color: var(--color-marine);
+}
+
+.lien:focus-visible {
+  outline-offset: 6px;
+  border-radius: 0.75rem;
+}
+
+.masque {
+  display: block;
+  overflow: clip;
+  overflow-clip-margin: 0.1em;
+}
+
+.nombre {
+  display: block;
+  font-size: clamp(5rem, 10vw, 10.5rem);
+  font-weight: 700;
+  line-height: 0.86;
+  letter-spacing: -0.07em;
+  font-variant-numeric: tabular-nums;
+  transition: color 300ms ease;
+}
+
+.legende {
+  display: grid;
+  gap: 0.375rem;
+  max-width: 30ch;
+}
+
+.nom {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.detail {
+  display: block;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+  color: var(--color-gris);
+}
+
+.rond {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--color-filet);
+  border-radius: 50%;
+  color: var(--color-kaia-bleu);
+  transition:
+    background-color 260ms ease,
+    border-color 260ms ease,
+    color 260ms ease,
+    rotate 500ms var(--ease-kaia);
+}
+
+@media (hover: hover) {
+  .lien:hover .nombre {
+    color: var(--color-kaia-bleu);
+  }
+
+  .lien:hover .rond {
+    border-color: var(--color-kaia-bleu);
+    background: var(--color-kaia-bleu);
+    color: #fff;
+    rotate: 45deg;
+  }
+}

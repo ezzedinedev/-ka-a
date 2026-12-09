@@ -123,7 +123,7 @@ export function Demarche() {
 
   if (!en3d) {
     return (
-      <section aria-labelledby="demarche-titre" className={`${styles.section} ${styles.repli}`}>
+      <section aria-labelledby="demarche-titre" className={`${styles.section} ${styles.repli}`} data-feuille>
         {entete}
         <ol className={styles.liste}>
           {ETAPES.map((e, i) => (
@@ -142,7 +142,7 @@ export function Demarche() {
   const e = ETAPES[active];
 
   return (
-    <section ref={section} aria-labelledby="demarche-titre" className={styles.section} data-pret={pret || undefined}>
+    <section ref={section} aria-labelledby="demarche-titre" className={styles.section} data-pret={pret || undefined} data-feuille>
       <div className={styles.scene}>
         <canvas ref={toile} className={styles.toile} aria-hidden="true" />
         {entete}
