@@ -43,7 +43,8 @@ export const HISTOIRE: readonly { repere: string; titre: string; texte: string; 
 
 export const DIRECTEUR = {
   nom: "Léonce L. K. Bonego",
-  fonction: "Architecte, directeur général",
+  nomComplet: "Léonce Bonego Lébéné Kayaba",
+  fonction: "Architecte et président-directeur général",
   ordre: "Membre de l’Ordre des architectes du Burkina",
   domaines: ["Architecture", "Urbanisme", "Management et gestion des projets de construction", "Ingénierie, génie civil"],
   courriel: "l.bonego@kaiadeveloppement.com",

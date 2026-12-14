@@ -4,6 +4,7 @@ import { Aimant } from "@/components/aimant/aimant";
 import { Curseur } from "@/components/curseur/curseur";
 import { Defilement } from "@/components/defilement/defilement";
 import { GlassFilter } from "@/components/glass";
+import { adresseAccueil } from "@/features/agence/identite-site";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -14,7 +15,7 @@ const jakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   // Adresse publique du site, pour les liens canoniques et les images de partage (domaine à confirmer par KAÏA).
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.kaiadeveloppement.com"),
+  metadataBase: adresseAccueil,
   title: "KAÏA · Architecture et développement immobilier à Abidjan",
   description:
     "De la conception architecturale à la réalisation, KAÏA accompagne particuliers, entreprises et institutions dans leurs projets de construction.",

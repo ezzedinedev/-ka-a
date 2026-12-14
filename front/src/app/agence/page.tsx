@@ -13,6 +13,7 @@ import { AgenceMotion } from "@/features/agence/agence-motion";
 import { Engagements } from "@/features/agence/engagements";
 import { CONVICTION, DIRECTEUR, ENGAGEMENTS, HISTOIRE, PRESENCE } from "@/features/agence/agence-data";
 import { Metiers } from "@/features/agence/metiers";
+import { identiteAgence } from "@/features/agence/identite-site";
 import { Recit } from "@/features/agence/recit";
 import { Terrain } from "@/features/agence/terrain";
 import { lirePublications, projetsPublies } from "@/features/contenus/publications";
@@ -26,7 +27,7 @@ import styles from "./page.module.css";
 export const metadata: Metadata = {
   title: "L’agence · KAÏA",
   description:
-    "KAÏA, agence d’architecture et d’ingénierie en Côte d’Ivoire et au Burkina Faso : sa conviction, son histoire, ses huit métiers, ses chantiers, ses engagements et le mot de son directeur général, Léonce L. K. Bonego.",
+    `Découvrez KAÏA, ses métiers en Côte d’Ivoire et au Burkina Faso, et le mot de son président-directeur général, ${DIRECTEUR.nomComplet}.`,
   alternates: { canonical: "/agence" },
 };
 
@@ -103,7 +104,7 @@ const TITRE: readonly (readonly [string, boolean])[] = [
  * 4. les huit métiers en planche de photos : celle qu'on survole s'ouvre comme une lame ;
  * 5. les engagements, en séquence sur bleu : un seul à la fois occupe la scène ;
  * 6. sur le terrain : des projets réels défilent à l'horizontale pendant qu'on descend ;
- * 7. le mot du directeur général, sur marine ;
+ * 7. le mot du PDG, sur marine ;
  * 8. les deux pays qui glissent en sens contraires, et la demande, qui s'ouvre en brise-soleil.
  * Textes : features/agence/agence-data.ts (à faire valider par KAÏA). Le parcours de M. Bonego
  * viendra dans la section 5 quand il l'aura transmis : rien n'y est écrit d'ici là.
@@ -129,12 +130,11 @@ export default async function Agence() {
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "KAÏA",
+    ...identiteAgence,
     slogan: COORDONNEES.slogan,
     email: COORDONNEES.courriel,
     areaServed: PRESENCE.map((p) => ({ "@type": "Country", name: p.pays })),
-    employee: { "@type": "Person", name: DIRECTEUR.nom, jobTitle: DIRECTEUR.fonction, email: DIRECTEUR.courriel, image: portrait.src },
+    employee: { "@type": "Person", name: DIRECTEUR.nomComplet, alternateName: DIRECTEUR.nom, jobTitle: DIRECTEUR.fonction, email: DIRECTEUR.courriel, image: portrait.src },
   };
 
   return (
@@ -158,7 +158,6 @@ export default async function Agence() {
             </h1>
             <div className={styles.ouvertureCote}>
               <p className={styles.devise}>{COORDONNEES.slogan}</p>
-              <p className={styles.ouvertureTexte}>{CONVICTION.suite}</p>
             </div>
           </div>
 
@@ -170,7 +169,7 @@ export default async function Agence() {
               haut={<span className={styles.repere}>Sur nos chantiers</span>}
               bas={
                 <a href="#mot-du-directeur" className={styles.versMot}>
-                  Le mot du directeur
+                  Le mot du PDG
                   <span className={styles.versMotRond} aria-hidden="true">
                     <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                       <path d="M7 2.5v9M3 7.5l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -238,9 +237,9 @@ export default async function Agence() {
           <div className={styles.entete}>
             <p className={styles.etiquette}>Nos métiers</p>
             <h2 id="metiers-titre" className={styles.sectionTitre} data-titre="">
-              <Titre texte="Huit métiers, un seul interlocuteur" />
+              <Titre texte="Comment KAÏA accompagne votre projet" />
             </h2>
-            <p className={styles.chapeau}>Chacun a sa page : ce qu’il couvre, et comment il s’articule avec les autres.</p>
+            <p className={styles.chapeau}>Concevoir un bâtiment, aménager un site, suivre un chantier… Explorez nos huit métiers pour trouver la prestation qui répond à votre besoin.</p>
           </div>
           <Metiers metiers={metiers} />
         </section>
@@ -266,9 +265,8 @@ export default async function Agence() {
               <>
                 <p className={styles.etiquette}>Sur le terrain</p>
                 <h2 id="terrain-titre" className={styles.sectionTitre} data-titre="">
-                  <Titre texte="Des chantiers, des deux côtés" />
+                  <Titre texte="Nos projets en Côte d’Ivoire et au Burkina Faso" />
                 </h2>
-                <p className={styles.chapeau}>Une sélection : des chantiers livrés, d’autres en cours, d’autres encore à l’étude.</p>
                 <Link href="/projets" className={styles.lienFleche}>
                   Voir nos projets
                   <Fleche />
@@ -278,7 +276,7 @@ export default async function Agence() {
           />
         )}
 
-        {/* ---------- 7. Le mot du directeur général ---------- */}
+        {/* ---------- 7. Le mot du PDG ---------- */}
         <section id="mot-du-directeur" aria-labelledby="mot-titre" className={styles.mot} data-feuille="">
           <div className={styles.motGrille}>
             <div className={styles.motPortrait}>
@@ -288,11 +286,11 @@ export default async function Agence() {
                 rayon="2rem"
                 revele
                 parallaxe
-                bas={<span className={styles.portraitRepere}>Directeur général</span>}
+                bas={<span className={styles.portraitRepere}>PDG</span>}
               >
                 <Image
                   src={portrait}
-                  alt={`Photo : ${DIRECTEUR.nom}, directeur général de KAÏA, à son bureau.`}
+                  alt={`${DIRECTEUR.nom}, président-directeur général de KAÏA, à son bureau.`}
                   fill
                   placeholder="blur"
                   sizes="(min-width: 1024px) 38vw, 100vw"
@@ -303,7 +301,7 @@ export default async function Agence() {
 
             <div className={styles.motTexte}>
               <h2 id="mot-titre" className={styles.etiquetteClaire}>
-                Le mot du directeur général
+                Le mot du PDG
               </h2>
               <blockquote className={styles.citation}>
                 {DIRECTEUR.mot.map((p, i) =>
@@ -324,7 +322,7 @@ export default async function Agence() {
 
               <div className={styles.signature} data-fiche="">
                 <p className={styles.nom} data-fait="">
-                  {DIRECTEUR.nom}
+                  {DIRECTEUR.nomComplet}
                 </p>
                 <p className={styles.fonction} data-fait="">
                   {DIRECTEUR.fonction}
@@ -377,8 +375,7 @@ export default async function Agence() {
                 <span key={i} className={styles.appelLame} style={{ "--i": i } as CSSProperties} />
               ))}
             </span>
-            <p className={styles.appelSurtitre}>Côte d’Ivoire · Burkina Faso</p>
-            <p className={styles.appelTexte}>Un projet à nous confier ?</p>
+            <p className={styles.appelTexte}>Un projet à nous confier ?</p>
             <Link href="/parlons-de-votre-projet" className={styles.action}>
               Parlons de votre projet
               <span className={styles.pastille}>

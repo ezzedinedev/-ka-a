@@ -1,0 +1,10 @@
+// Même domaine pour les adresses canoniques, les aperçus de partage et les données structurées.
+export const adresseAccueil = new URL("/", process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.kaiadeveloppement.com");
+
+export const identiteAgence = {
+  "@type": "Organization",
+  "@id": new URL("#agence", adresseAccueil).href,
+  name: "KAÏA",
+  alternateName: "KAIA",
+  url: adresseAccueil.href,
+} as const;

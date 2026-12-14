@@ -1,0 +1,29 @@
+# Retrouver KAÏA à partir du nom de l’agence
+
+Le nom à afficher sur le site est **KAÏA**. Une personne qui saisit le nom sans tréma, en minuscules ou en majuscules doit pouvoir reconnaître l’agence d’architecture et de développement immobilier dans les résultats grâce à son activité et aux pays où elle intervient.
+
+## Recherches à suivre
+
+| Saisie à tester | Question du visiteur | Page attendue |
+| --- | --- | --- |
+| kaia, Kaia, KAIA, kaïa, Kaïa, KAÏA et casse mixte | Est-ce le site de l’agence que je cherche ? | Accueil |
+| kaia architecture, agence kaïa, kaia développement immobilier | Quels services propose l’agence ? | Accueil ou Agence |
+| kaia génie civil | Puis-je confier une étude à cette agence ? | Fiche Génie civil |
+| kaia côte d’ivoire, kaïa burkina faso | L’agence intervient-elle dans le pays de mon projet ? | Agence, section sur sa présence dans les deux pays |
+| kaia bonego, léonce bonego kaïa, pdg kaia architecture | Qui dirige cette agence ? | Agence, présentation du président-directeur général |
+| kaiadeveloppement, kaiadeveloppement.com | Comment retrouver le site vu sur un document ? | Accueil du domaine officiel |
+
+Les expressions liées au domaine servent à mesurer les recherches de navigation. Les graphies supplémentaires ou les fautes seront ajoutées au suivi à partir des requêtes observées. Une seule page d’accueil dessert toutes les graphies.
+
+## Point de départ
+
+Le 14 décembre 2026, une recherche Web sur « kaia » a notamment fait apparaître un actif numérique homonyme. Une recherche combinant la marque, l’architecture, les deux pays et Bonego a retrouvé les pages actuelles de KAÏA. Cet échantillon sert à repérer l’ambiguïté du nom. Le classement par pays reste à mesurer. [Exemple d’homonyme](https://www.binance.com/en/price/kaia) · [Présentation publique de KAÏA](https://kaiadeveloppement.com/accueil/)
+
+## Vérification au lancement
+
+La version locale de l’accueil indique « KAÏA » comme nom du site et « KAIA » comme variante sans tréma. Son titre précise l’activité de l’agence et sa description mentionne les deux pays. L’accueil et la page Agence utilisent le même identifiant pour l’organisation. Ces données ont été vérifiées dans le HTML de production généré localement. L’adresse canonique utilise le domaine configuré par `NEXT_PUBLIC_SITE_URL`, à confirmer pour la migration.
+
+1. Contrôler que le titre de l’accueil, son texte visible et la présentation de l’agence associent clairement KAÏA à l’architecture et au développement immobilier. Vérifier le domaine final et la destination des anciennes pages avant la migration.
+2. Dans le rapport Performances de Search Console, filtrer les requêtes par expression régulière. Pour le nom seul, utiliser `(?i)^ka[iï]a$`. Pour élargir aux mots qui entourent la marque et aux saisies du domaine, utiliser `(?i)ka[iï]a`, puis examiner les correspondances. Ce deuxième filtre peut aussi retenir des noms plus longs.
+3. Comparer chaque mois les impressions, les clics et les pages affichées pour la Côte d’Ivoire, le Burkina Faso et les autres pays. Le pays du rapport est celui de la recherche. Le pays cité dans la requête peut être celui du projet. Search Console masque certaines requêtes peu fréquentes : une variante absente du tableau peut tout de même avoir été saisie. [Aide Google Search Console](https://support.google.com/webmasters/answer/7576553?hl=fr)
+4. Dans les assistants avec recherche Web, tester « Que fait kaia ? », puis « Que fait kaia en architecture au Burkina Faso ? » et « Qui dirige l’agence Kaïa en Côte d’Ivoire ? ». Consigner la date, l’assistant, l’identité retenue et l’URL citée. Pour la question ambiguë, relever aussi les éventuelles demandes de précision.
