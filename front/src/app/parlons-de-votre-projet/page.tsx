@@ -7,14 +7,15 @@ import { Formulaire } from "@/features/demande/formulaire";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/parlons-de-votre-projet" },
   title: "Parlons de votre projet · KAÏA",
-  description: "Décrivez votre projet d’architecture, de construction ou d’aménagement : l’équipe de KAÏA étudie votre demande et vous recontacte.",
+  description: "Présentez votre projet d’architecture, de construction ou d’aménagement à l’équipe de KAÏA et précisez l’appui dont vous avez besoin.",
 };
 
 const entete = (
   <div className={styles.entete}>
     <h1 className={styles.titre}>Parlons de votre projet</h1>
-    <p className={styles.chapeau}>Quelques réponses suffisent : l’équipe de KAÏA étudie votre demande et vous recontacte.</p>
+    <p className={styles.chapeau}>Où en êtes-vous et de quel accompagnement avez-vous besoin ?</p>
   </div>
 );
 

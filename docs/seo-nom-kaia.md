@@ -21,6 +21,8 @@ Le 14 décembre 2026, une recherche Web sur « kaia » a notamment fait appara
 
 ## Vérification au lancement
 
+Le site génère `/sitemap.xml` depuis les huit pages publiques générales, le catalogue des expertises et les projets disposant d’une fiche. Le fichier `/robots.txt` indique l’adresse de ce plan. Sur la version de production locale, les 34 adresses du plan répondent en HTTP 200 et chacune déclare sa propre adresse canonique. Les pages d’administration, de connexion et de suivi client contrôlées portent la directive `noindex`.
+
 La version locale de l’accueil indique « KAÏA » comme nom du site et « KAIA » comme variante sans tréma. Son titre précise l’activité de l’agence et sa description mentionne les deux pays. L’accueil et la page Agence utilisent le même identifiant pour l’organisation. Ces données ont été vérifiées dans le HTML de production généré localement. L’adresse canonique utilise le domaine configuré par `NEXT_PUBLIC_SITE_URL`, à confirmer pour la migration.
 
 1. Contrôler que le titre de l’accueil, son texte visible et la présentation de l’agence associent clairement KAÏA à l’architecture et au développement immobilier. Vérifier le domaine final et la destination des anciennes pages avant la migration.
