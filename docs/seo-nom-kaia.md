@@ -17,6 +17,25 @@ Les expressions liées au domaine servent à mesurer les recherches de navigatio
 
 ## Point de départ
 
+### Recherches par métier
+
+Les huit fiches ont chacune un titre de recherche et une description propres. Les formulations ci-dessous servent à suivre les recherches avec ou sans « KAÏA ». Leur popularité reste à mesurer. Pour chaque famille, comparer les impressions par pays de recherche et relever séparément les requêtes citant la Côte d’Ivoire ou le Burkina Faso comme lieu du projet.
+
+| Fiche | Expressions à suivre |
+| --- | --- |
+| Architecture | architecture, agence d’architecture, conception de bâtiments |
+| Génie civil | génie civil, étude de structure, dimensionnement d’un ouvrage |
+| Gestion de projets | gestion de projet de construction, coordination des travaux, suivi de chantier |
+| Urbanisme | urbanisme, étude d’aménagement urbain, planification territoriale |
+| Patrimoine | gestion du patrimoine bâti, entretien du patrimoine immobilier |
+| Recherche et innovation | recherche appliquée en construction, expérimentation de matériaux de construction |
+| Solutions digitales | conception d’outil numérique métier, accompagnement à la mise en œuvre d’un outil numérique |
+| Formation et conseil | formation professionnelle en construction, expertise technique, conseil en construction |
+
+À chaque relevé, noter la fiche affichée, les impressions et les clics. Pour une requête ambiguë comme « gestion de patrimoine », vérifier si le visiteur recherche un service lié au bâtiment avant de modifier le contenu.
+
+### Première recherche sur le nom
+
 Le 14 décembre 2026, une recherche Web sur « kaia » a notamment fait apparaître un actif numérique homonyme. Une recherche combinant la marque, l’architecture, les deux pays et Bonego a retrouvé les pages actuelles de KAÏA. Cet échantillon sert à repérer l’ambiguïté du nom. Le classement par pays reste à mesurer. [Exemple d’homonyme](https://www.binance.com/en/price/kaia) · [Présentation publique de KAÏA](https://kaiadeveloppement.com/accueil/)
 
 ## Vérification au lancement

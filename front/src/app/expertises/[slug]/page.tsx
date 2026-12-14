@@ -10,6 +10,7 @@ import { Revelation } from "@/components/revelation/revelation";
 import { SiteNav } from "@/components/site-nav/site-nav";
 import { ETAPES } from "@/features/accueil/demarche-data";
 import { EXPERTISES, trouverExpertise } from "@/features/accueil/expertises-data";
+import { identiteAgence } from "@/features/agence/identite-site";
 import { CONSEILS } from "@/features/demande/conseils";
 import { Croquis } from "@/features/expertises/croquis";
 import styles from "./page.module.css";
@@ -33,11 +34,12 @@ export async function generateMetadata({ params }: PageProps<"/expertises/[slug]
   const { slug } = await params;
   const e = trouverExpertise(slug);
   if (!e) return {};
+  const titre = `${e.titreRecherche} · ${identiteAgence.name}`;
   return {
-    title: `${e.titre} · KAÏA`,
+    title: titre,
     description: e.description,
     alternates: { canonical: `/expertises/${e.slug}` },
-    openGraph: { title: `${e.titre} · KAÏA`, description: e.description, images: [{ url: e.image.src }] },
+    openGraph: { title: titre, description: e.description, images: [{ url: e.image.src }] },
   };
 }
 
@@ -69,7 +71,7 @@ export default async function PageExpertise({ params }: PageProps<"/expertises/[
       name: e.titre,
       description: e.description,
       serviceType: e.titre,
-      provider: { "@type": "Organization", name: "KAÏA" },
+      provider: identiteAgence,
       areaServed: [
         { "@type": "Country", name: "Côte d’Ivoire" },
         { "@type": "Country", name: "Burkina Faso" },
@@ -120,7 +122,7 @@ export default async function PageExpertise({ params }: PageProps<"/expertises/[
               </h1>
             </div>
             <div className={styles.coin}>
-              <Link href={demande} className={styles.rond} aria-label={`Demander une prestation : ${e.court}`}>
+              <Link href={demande} className={styles.rond} aria-label={`Demander une prestation : ${e.court}`}>
                 <Fleche taille={22} />
               </Link>
             </div>
@@ -172,11 +174,8 @@ export default async function PageExpertise({ params }: PageProps<"/expertises/[
           <section aria-labelledby="demarche-titre" className={styles.demarche}>
             <div className={styles.demarcheTete} data-revele="monte">
               <h2 id="demarche-titre" className={styles.sectionTitre}>
-                Où elle intervient dans votre projet
+                À quel moment du projet ?
               </h2>
-              <p className={styles.sectionChapeau}>
-                Les cinq temps d’un projet avec KAÏA. {e.court} intervient {e.etapes.length > 1 ? "aux étapes signalées" : "à l’étape signalée"}.
-              </p>
             </div>
             {/* Le tracé file le long des étapes jusqu'à la dernière où la prestation intervient. */}
             <ol className={styles.etapes} style={{ "--jusque": (Math.max(...e.etapes) + 0.5) / ETAPES.length } as CSSProperties}>
@@ -195,8 +194,7 @@ export default async function PageExpertise({ params }: PageProps<"/expertises/[
                   >
                     <span className={styles.etapeNumero}>{numero(i)}</span>
                     <h3 className={styles.etapeTitre}>{et.titre}</h3>
-                    <p className={styles.etapeTexte}>{et.texte}</p>
-                    {ici && <p className={styles.etapeIci}>{e.court} intervient ici</p>}
+                    {ici && <p className={styles.etapeTexte}>{et.texte}</p>}
                   </li>
                 );
               })}
@@ -208,40 +206,30 @@ export default async function PageExpertise({ params }: PageProps<"/expertises/[
         <section aria-labelledby="preparer-titre" className={styles.preparer}>
           <div className={styles.preparerTete} data-revele="monte">
             <h2 id="preparer-titre" className={styles.sectionTitre}>
-              Pour préparer votre demande
+              Préparer votre demande
             </h2>
-            <p className={styles.sectionChapeau}>
-              Trois points qui nous aident à vous répondre juste. Le formulaire vous les propose : il suffit de compléter.
-            </p>
-            <Link href={demande} className={styles.action}>
-              Décrire mon projet
-              <span className={styles.pastille}>
-                <Fleche />
-              </span>
-            </Link>
           </div>
 
           <div className={styles.feuilleBloc} data-revele="monte">
-            <Link href={demande} className={styles.feuille} aria-label={`Décrire mon projet : ${conseils.map((c) => c.texte).join(", ")}`}>
-              <span className={styles.feuilleTete} aria-hidden="true">
-                <span>Votre besoin</span>
+            <div className={styles.feuille}>
+              <div className={styles.feuilleTete}>
+                <span>À préciser</span>
                 <span className={styles.feuillePrestation}>{e.court}</span>
-              </span>
-              <span className={styles.feuilleCorps} aria-hidden="true">
+              </div>
+              <ul className={styles.feuilleCorps}>
                 {conseils.map((c, i) => (
-                  <span key={c.amorce} className={styles.ligne} style={{ "--l": i } as CSSProperties}>
-                    <span className={styles.amorce}>{c.amorce} :</span>
-                    <span className={styles.question}>{c.texte}</span>
-                  </span>
+                  <li key={c.amorce} className={styles.ligne} style={{ "--l": i } as CSSProperties}>
+                    {c.texte.replaceAll(" :", " :")}
+                  </li>
                 ))}
-              </span>
-              <span className={styles.feuillePied} aria-hidden="true">
-                Compléter dans le formulaire
+              </ul>
+              <Link href={demande} className={styles.feuillePied}>
+                Décrire mon projet
                 <span className={styles.feuilleRond}>
                   <Fleche />
                 </span>
-              </span>
-            </Link>
+              </Link>
+            </div>
           </div>
         </section>
 

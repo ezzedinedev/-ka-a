@@ -12,6 +12,7 @@ export type Expertise = {
   slug: string;
   /** Intitulé officiel communiqué par KAÏA (cahier des charges §4). */
   titre: string;
+  titreRecherche: string;
   /** Nom court, écrit sur la lame fermée. */
   court: string;
   /** Description du cahier des charges : proposition éditoriale, à faire approuver par KAÏA. */
@@ -36,8 +37,9 @@ export const EXPERTISES: readonly Expertise[] = [
   {
     slug: "architecture",
     titre: "Architecture",
+    titreRecherche: "Architecture et conception de bâtiments",
     court: "Architecture",
-    description: "Conception de bâtiments et d’espaces adaptés aux usages, au contexte et aux exigences environnementales, de l’esquisse aux plans.",
+    description: "KAÏA conçoit votre bâtiment, de la première esquisse aux plans. Vos usages, le terrain et les contraintes environnementales guident les choix de conception.",
     domaines: [
       "Conception de bâtiments et d’espaces",
       "Adaptation aux usages et au contexte",
@@ -55,9 +57,10 @@ export const EXPERTISES: readonly Expertise[] = [
   {
     slug: "etude-genie-civil",
     titre: "Étude génie civil",
+    titreRecherche: "Études de génie civil et dimensionnement des structures",
     court: "Génie civil",
     description:
-      "Études techniques des ouvrages et infrastructures : analyse des contraintes, principes structurels, dimensionnement et coordination technique.",
+      "KAÏA étudie les contraintes de votre ouvrage, dimensionne sa structure et coordonne les études techniques du projet.",
     domaines: [
       "Études techniques des ouvrages et infrastructures",
       "Analyse des contraintes",
@@ -73,9 +76,10 @@ export const EXPERTISES: readonly Expertise[] = [
   {
     slug: "management-projets-construction",
     titre: "Management et gestion des projets de construction",
+    titreRecherche: "Gestion de projets de construction et suivi de chantier",
     court: "Gestion de projets",
     description:
-      "Organisation, planification, coordination des intervenants, suivi technique des travaux, contrôle des objectifs et assistance à la réception.",
+      "KAÏA planifie les travaux, coordonne les intervenants et suit l’avancement du chantier. L’agence vous assiste aussi lors de la réception des travaux.",
     domaines: [
       "Organisation et planification",
       "Coordination des intervenants",
@@ -91,8 +95,9 @@ export const EXPERTISES: readonly Expertise[] = [
   {
     slug: "urbanisme-amenagement-territorial",
     titre: "Urbanisme, étude d’aménagement et de développement territorial",
+    titreRecherche: "Urbanisme et études d’aménagement du territoire",
     court: "Urbanisme",
-    description: "Analyse des territoires, planification spatiale, études urbaines, programmation et aménagement durable des espaces et des équipements.",
+    description: "Vous préparez un projet d’aménagement ? KAÏA étudie le territoire et ses usages pour vous aider à définir les espaces et les équipements à prévoir.",
     domaines: ["Analyse des territoires", "Planification spatiale", "Études urbaines", "Programmation", "Aménagement durable des espaces et des équipements"],
     etapes: [0],
     image: urbanisme,
@@ -102,8 +107,9 @@ export const EXPERTISES: readonly Expertise[] = [
   {
     slug: "gestion-patrimoine",
     titre: "Gestion de patrimoine",
+    titreRecherche: "Gestion et entretien du patrimoine immobilier",
     court: "Patrimoine",
-    description: "Accompagnement dans la connaissance, l’entretien, la préservation et la valorisation du patrimoine bâti et immobilier.",
+    description: "KAÏA vous aide à connaître l’état de vos bâtiments et à définir les priorités d’entretien pour préserver votre patrimoine immobilier.",
     domaines: ["Connaissance du patrimoine bâti et immobilier", "Entretien", "Préservation", "Valorisation"],
     etapes: [4],
     image: patrimoine,
@@ -113,9 +119,10 @@ export const EXPERTISES: readonly Expertise[] = [
   {
     slug: "recherche-innovation-developpement",
     titre: "Recherche, innovation et développement",
+    titreRecherche: "Recherche appliquée aux matériaux et méthodes de construction",
     court: "Recherche et innovation",
     description:
-      "Études exploratoires, recherche appliquée, expérimentation de méthodes, de matériaux et de solutions au service de l’innovation et de la durabilité.",
+      "Un matériau ou une méthode de construction mérite d’être étudié pour votre projet ? KAÏA mène des études exploratoires et expérimente des solutions adaptées à votre question.",
     domaines: ["Études exploratoires", "Recherche appliquée", "Expérimentation de méthodes et de matériaux", "Solutions pour l’innovation et la durabilité"],
     image: recherche,
     alt: "Architecte assemblant une maquette d’aménagement à la pince.",
@@ -124,8 +131,9 @@ export const EXPERTISES: readonly Expertise[] = [
   {
     slug: "solutions-digitales",
     titre: "Étude et création de solution digitale",
+    titreRecherche: "Conception d’outils numériques pour les professionnels",
     court: "Solutions digitales",
-    description: "Analyse des besoins numériques, conception de solutions digitales adaptées aux métiers et accompagnement de leur mise en œuvre.",
+    description: "KAÏA étudie la façon dont votre équipe travaille, conçoit un outil numérique adapté à ses besoins et vous accompagne dans sa mise en œuvre.",
     domaines: ["Analyse des besoins numériques", "Conception de solutions adaptées aux métiers", "Accompagnement de la mise en œuvre"],
     image: digital,
     alt: "Plans de façade affichés sur l’écran d’un poste de conception.",
@@ -134,8 +142,9 @@ export const EXPERTISES: readonly Expertise[] = [
   {
     slug: "formation-expertise-conseil",
     titre: "Formation, expertise et conseil professionnel",
+    titreRecherche: "Formation et conseil technique pour les professionnels de la construction",
     court: "Formation et conseil",
-    description: "Renforcement des compétences, accompagnement technique, missions d’expertise et conseil dans les domaines d’intervention de KAÏA.",
+    description: "Vous souhaitez former une équipe ou obtenir un avis technique sur un projet ? KAÏA propose des formations, des missions d’expertise et du conseil dans ses domaines d’intervention.",
     domaines: ["Renforcement des compétences", "Accompagnement technique", "Missions d’expertise", "Conseil professionnel"],
     image: formation,
     alt: "Deux professionnels échangeant devant un projet de maison en 3D sur un ordinateur portable.",
