@@ -12,8 +12,19 @@ export function Atelier() {
   const bloc = useRef<HTMLElement>(null);
   const toile = useRef<HTMLCanvasElement>(null);
   const moteur = useRef<SceneVilla | null>(null);
-  const prise = useRef<{ x: number; y: number; angle: number; hauteur: number; id: number; bouge: boolean } | null>(null);
+  const prise = useRef<{
+    x: number;
+    y: number;
+    angle: number;
+    hauteur: number;
+    id: number;
+    bouge: boolean;
+    vise: { angle: number; hauteur: number };
+    trace: { t: number; angle: number }[];
+  } | null>(null);
   const manuel = useRef(false);
+  // La villa réagit sans clic : elle suit la souris et tourne doucement au défilement.
+  const regard = useRef({ survol: 0, inclinaison: 0, defile: 0 });
   const [etat, regler] = useState(depart);
   const [pret, disponible] = useState(false);
   const [immersion, agrandir] = useState(false);
@@ -41,7 +52,16 @@ export function Atelier() {
       regler((e) => (e.construction === progression ? e : { ...e, construction: progression }));
       if (progression === 7) manuel.current = true;
     }
+    let orbite = 0;
+    function orienter() {
+      orbite = 0;
+      if (!section) return;
+      const r = section.getBoundingClientRect();
+      regard.current.defile = doux.matches ? 0 : (borner((innerHeight - r.top) / (innerHeight + r.height)) - 0.5) * 1.1;
+      appliquer();
+    }
     function suivre() {
+      if (!orbite) orbite = requestAnimationFrame(orienter);
       if (!image && !manuel.current) image = requestAnimationFrame(avancer);
     }
     function repli() {
@@ -63,6 +83,7 @@ export function Atelier() {
           if (annule) return;
           moteur.current = creerScene(canvas, gl);
           avancer();
+          orienter();
           disponible(true);
           addEventListener("scroll", suivre, { passive: true });
           doux.addEventListener("change", suivre);
@@ -78,6 +99,7 @@ export function Atelier() {
       annule = true;
       proche.disconnect();
       cancelAnimationFrame(image);
+      cancelAnimationFrame(orbite);
       removeEventListener("scroll", suivre);
       doux.removeEventListener("change", suivre);
       canvas.removeEventListener("webglcontextlost", repli);
@@ -139,30 +161,71 @@ export function Atelier() {
     decrire(null);
     changer({ vue: v, etage: false, zoom: 1, construction: 7 });
   }
+  function appliquer() {
+    const { survol, inclinaison, defile } = regard.current;
+    moteur.current?.regarder(survol + defile, inclinaison);
+  }
+  function survoler(e: PointerEvent<HTMLCanvasElement>) {
+    if (e.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    regard.current.survol = -((e.clientX - r.left) / r.width - 0.5) * 0.8;
+    regard.current.inclinaison = ((e.clientY - r.top) / r.height - 0.5) * 0.3;
+    appliquer();
+  }
+  function quitter(e: PointerEvent<HTMLCanvasElement>) {
+    if (e.pointerType !== "mouse") return;
+    regard.current.survol = 0;
+    regard.current.inclinaison = 0;
+    appliquer();
+  }
   function saisir(e: PointerEvent<HTMLCanvasElement>) {
     if (!e.isPrimary || e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    prise.current = { x: e.clientX, y: e.clientY, angle: etat.angle, hauteur: etat.hauteur, id: e.pointerId, bouge: false };
+    const { angle, hauteur } = etat;
+    prise.current = { x: e.clientX, y: e.clientY, angle, hauteur, id: e.pointerId, bouge: false, vise: { angle, hauteur }, trace: [] };
   }
   function tourner(e: PointerEvent<HTMLCanvasElement>) {
     const p = prise.current;
-    if (!p || e.pointerId !== p.id) return;
+    if (!p) return survoler(e);
+    if (e.pointerId !== p.id) return;
     const dx = e.clientX - p.x,
       dy = e.clientY - p.y;
     if (Math.hypot(dx, dy) < 5 && !p.bouge) return;
-    p.bouge = true;
+    if (!p.bouge) {
+      p.bouge = true;
+      manuel.current = true;
+      lire(false);
+      moteur.current?.tenir(true);
+    }
     if (plan) return;
-    changer({ angle: p.angle - (dx * 5) / e.currentTarget.clientWidth, hauteur: borner(p.hauteur + dy * 0.004, 0.12, 1.15) });
+    // Même vitesse de rotation quelle que soit la largeur : environ 70° pour 250 px.
+    const sensibilite = 4.6 / Math.max(640, e.currentTarget.clientWidth);
+    p.vise = { angle: p.angle - dx * sensibilite, hauteur: borner(p.hauteur + dy * 0.0028, 0.12, 1.15) };
+    p.trace = [...p.trace.slice(-4), { t: e.timeStamp, angle: p.vise.angle }];
+    moteur.current?.orienter(p.vise.angle, p.vise.hauteur);
   }
-  function relacher(e: PointerEvent<HTMLCanvasElement>) {
+  function terminer(e: PointerEvent<HTMLCanvasElement>, lacher: boolean) {
     const p = prise.current;
     if (!p || p.id !== e.pointerId) return;
     prise.current = null;
+    moteur.current?.tenir(false);
     if (!p.bouge) {
+      if (!lacher) return;
       const m = moteur.current?.pointer(e.clientX, e.clientY);
       decrire(m ?? null);
       ouvrir(!!m);
+      return;
     }
+    if (plan) return;
+    // Un geste rapide se prolonge un peu, comme une maquette posée sur un plateau.
+    let { angle } = p.vise;
+    const premier = p.trace[0],
+      dernier = p.trace[p.trace.length - 1];
+    if (lacher && premier && dernier && dernier.t > premier.t && e.timeStamp - dernier.t < 80 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const vitesse = (dernier.angle - premier.angle) / (dernier.t - premier.t);
+      angle += borner(vitesse * 240, -1.4, 1.4);
+    }
+    changer({ angle, hauteur: p.vise.hauteur });
   }
   function rejouer() {
     if (lecture) {
@@ -215,8 +278,10 @@ export function Atelier() {
               aria-hidden="true"
               onPointerDown={saisir}
               onPointerMove={tourner}
-              onPointerUp={relacher}
-              onPointerCancel={() => (prise.current = null)}
+              onPointerUp={(e) => terminer(e, true)}
+              onPointerLeave={quitter}
+              onPointerCancel={(e) => terminer(e, false)}
+              onLostPointerCapture={(e) => terminer(e, false)}
               data-plan={plan || undefined}
             />
             <span className={styles.synthese}>Image de synthèse</span>

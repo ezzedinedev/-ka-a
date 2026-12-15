@@ -99,6 +99,9 @@ export function creerScene(canvas: HTMLCanvasElement, contexte: WebGL2RenderingC
     construction = 7,
     heure = depart.heure;
   let dernier = 0;
+  let tenu = false;
+  // Décalage léger venu du survol et du défilement, ajouté à l’orientation choisie.
+  let regard = { angle: 0, hauteur: 0 };
   let ombres = "";
   let selection: Matiere | null = null;
   function demander() {
@@ -107,21 +110,24 @@ export function creerScene(canvas: HTMLCanvasElement, contexte: WebGL2RenderingC
   function dessiner(temps: number) {
     image = 0;
     if (!visible || document.hidden) return;
-    const pas = doux.matches ? 1 : 1 - Math.exp(-Math.min(64, temps - dernier) / 87);
+    const duree = Math.min(64, temps - dernier);
+    const pas = doux.matches ? 1 : 1 - Math.exp(-duree / 87);
+    // Pendant une prise, la caméra suit le geste presque sans retard.
+    const vif = doux.matches ? 1 : 1 - Math.exp(-duree / 18);
     dernier = temps;
     let encore = false;
-    function vers(val: number, but: number) {
-      if (Math.abs(val - but) < 0.001 || pas === 1) return but;
+    function vers(val: number, but: number, p = pas) {
+      if (Math.abs(val - but) < 0.001 || p === 1) return but;
       encore = true;
-      return val + (but - val) * pas;
+      return val + (but - val) * p;
     }
     const plan = cible.vue === "plan",
       eclatee = cible.vue === "eclatee";
     const abri = cible.vue === "ouverte";
     construction = vers(construction, cible.construction);
     ecart = vers(ecart, eclatee ? 1 : 0);
-    angle = vers(angle, plan ? 0 : cible.angle);
-    elevation = vers(elevation, plan ? Math.PI / 2 - 0.0001 : abri ? 1.05 : cible.hauteur);
+    angle = vers(angle, plan ? 0 : cible.angle + regard.angle, tenu ? vif : pas);
+    elevation = vers(elevation, plan ? Math.PI / 2 - 0.0001 : abri ? 1.05 : borner(cible.hauteur + regard.hauteur, 0.12, 1.15), tenu ? vif : pas);
     zoom = vers(zoom, cible.zoom);
     heure = vers(heure, cible.heure);
     plans.forEach((traits, i) => (traits.visible = plan && i === Number(cible.etage)));
@@ -198,6 +204,19 @@ export function creerScene(canvas: HTMLCanvasElement, contexte: WebGL2RenderingC
       cible = etat;
       selection = matiere;
       demander();
+    },
+    /** Oriente la caméra sans passer par l’état React, pour suivre un glissé. */
+    orienter(a: number, h: number) {
+      cible = { ...cible, angle: a, hauteur: h };
+      demander();
+    },
+    regarder(a: number, h: number) {
+      if (Math.abs(a - regard.angle) < 0.0005 && Math.abs(h - regard.hauteur) < 0.0005) return;
+      regard = { angle: a, hauteur: h };
+      demander();
+    },
+    tenir(actif: boolean) {
+      tenu = actif;
     },
     pointer(x: number, y: number): Matiere | undefined {
       const rect = canvas.getBoundingClientRect();

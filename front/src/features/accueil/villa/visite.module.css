@@ -70,6 +70,10 @@
 .toile:active {
   cursor: grabbing;
 }
+/* En plein écran la page ne défile plus : le doigt peut aussi incliner la vue. */
+.section[data-grand] .toile {
+  touch-action: none;
+}
 .toile[data-plan] {
   cursor: pointer;
 }
