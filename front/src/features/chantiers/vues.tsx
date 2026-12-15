@@ -105,7 +105,7 @@ export function Planning({ taches }: { taches: Tache[] }) {
                   <span className={styles.ganttNom}>
                     <strong>{tache.nom}</strong>
                     <span>
-                      {dateCourte(tache.debut)} – {dateCourte(tache.fin)}
+                      {dateCourte(tache.debut)} – {dateCourte(tache.fin)} · {pourcent(tache.avancement)}
                     </span>
                   </span>
                   <span className={styles.piste}>
@@ -123,6 +123,9 @@ export function Planning({ taches }: { taches: Tache[] }) {
                       onPointerLeave={() => definirSurvol(null)}
                       onFocus={() => definirSurvol(index)}
                       onBlur={() => definirSurvol(null)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") definirSurvol(null);
+                      }}
                     >
                       <span style={{ width: `${Math.max(0, Math.min(100, tache.avancement))}%` }} />
                       <span

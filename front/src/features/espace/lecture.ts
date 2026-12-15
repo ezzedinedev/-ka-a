@@ -22,6 +22,6 @@ export function useLecture<T>(url: string | null, version = 0): Lecture<T> | nul
   }, [url, cle]);
   // Une relance garde l'affichage précédent : pas de clignotement après une action.
   if (!etat) return null;
-  if (etat.cle === cle || etat.cle.split("#")[0] === url) return etat;
+  if (etat.cle === cle || (etat.donnees !== undefined && etat.cle.split("#")[0] === url)) return etat;
   return null;
 }

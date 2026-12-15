@@ -32,7 +32,7 @@ const VIDE: Version = { version: 0, brouillon: null, publication: null };
 function expliquer(erreur: unknown) {
   if (erreur instanceof ErreurSession && erreur.statut === 409)
     return "Ce contenu a changé depuis son ouverture. Rechargez la version enregistrée pour la relire.";
-  if (erreur instanceof ErreurSession && erreur.statut === 422) return "Certaines réponses sont à corriger : elles sont signalées sous chaque champ.";
+  if (erreur instanceof ErreurSession && erreur.statut === 422) return "Corrigez les champs signalés puis réessayez.";
   if (erreur instanceof ErreurSession) return erreur.message;
   return "Impossible de joindre l’administration. Réessayez dans un instant.";
 }
@@ -206,7 +206,7 @@ function Formulaire({
   }
 
   async function supprimer() {
-    if (!retirer || !window.confirm(`Retirer définitivement « ${rubrique.nom} » du site et du tableau de bord ?`)) return;
+    if (!retirer || !window.confirm(`Retirer définitivement « ${rubrique.nom} » du site et du tableau de bord ?`)) return;
     patienter(true);
     try {
       await requeteSession(url + "/" + rubrique.cle, { method: "DELETE" });
@@ -295,7 +295,13 @@ function Formulaire({
                   changer={(v) => changer(nom, v)}
                 />
               ) : champ.type === "choix" ? (
-                <select id={id} value={String(valeur ?? "")} aria-describedby={decrit} onChange={(e) => changer(nom, e.target.value)}>
+                <select
+                  id={id}
+                  value={String(valeur ?? "")}
+                  aria-invalid={fautes.length > 0 || undefined}
+                  aria-describedby={decrit}
+                  onChange={(e) => changer(nom, e.target.value)}
+                >
                   <option value="" disabled>
                     Choisir…
                   </option>
@@ -432,7 +438,11 @@ function NouveauProjet({ desactive, cree }: { desactive: boolean; cree: (cle: st
       <div className={ecran.champ}>
         <label htmlFor="titre-nouveau-projet">Titre du nouveau projet</label>
         <input id="titre-nouveau-projet" autoFocus required minLength={3} maxLength={180} value={titre} onChange={(e) => definirTitre(e.target.value)} />
-        {erreur && <p className={styles.erreurChamp}>{erreur}</p>}
+        {erreur && (
+          <p role="alert" className={styles.erreurChamp}>
+            {erreur}
+          </p>
+        )}
       </div>
       <div className={styles.elementActions}>
         <button type="submit" className={ecran.bouton} disabled={occupe || titre.trim().length < 3}>
@@ -507,7 +517,37 @@ export function Editeur({ catalogue }: { catalogue: Rubrique[] }) {
           }}
         />
         {verrou && <p className={styles.verrou}>Enregistrez ou annulez vos modifications pour changer de contenu.</p>}
-        {sections.length === 0 && <p className={ecran.aide}>Aucun contenu ne correspond à « {filtre} ».</p>}
+        {sections.length === 0 ? (
+          <div>
+            <p role="status" className={ecran.aide}>
+              Aucun contenu ne correspond à « {filtre} ».
+            </p>
+            <button type="button" className={styles.petit} onClick={() => filtrer("")}>
+              Effacer la recherche
+            </button>
+          </div>
+        ) : (
+          <label className={`${ecran.champ} ${styles.selecteur}`}>
+            <span>Choisir une rubrique</span>
+            <select disabled={verrou} value={visibles.includes(rubrique) ? rubrique.cle : ""} onChange={(e) => choisir(e.target.value)}>
+              <option value="" disabled>
+                Sélectionner un résultat
+              </option>
+              {sections.map((section) => (
+                <optgroup key={section} label={section}>
+                  {visibles
+                    .filter((r) => r.section === section)
+                    .map((r) => (
+                      <option key={r.cle} value={r.cle}>
+                        {r.nom}
+                        {contenus[r.cle]?.brouillon ? " · Brouillon" : ""}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+        )}
         {sections.map((section) => (
           <div key={section} className={styles.groupe}>
             <h2>{section}</h2>
@@ -525,7 +565,11 @@ export function Editeur({ catalogue }: { catalogue: Rubrique[] }) {
                         onClick={() => choisir(r.cle)}
                       >
                         <span>{r.nom}</span>
-                        {etat?.brouillon && <span className={styles.point} aria-label="brouillon à valider" />}
+                        {etat?.brouillon && (
+                          <span className={styles.point}>
+                            <span className="sr-only">Brouillon à valider</span>
+                          </span>
+                        )}
                       </button>
                     </li>
                   );

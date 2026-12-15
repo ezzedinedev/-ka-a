@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, use, useCallback, useEffect, useState, type ReactNode } from "react";
+import { createContext, use, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icone } from "@/components/icones/interface";
 import { Passage } from "@/components/passage/passage";
 import { ErreurSession, requeteSession, type Utilisateur } from "@/lib/api-session";
@@ -43,7 +43,9 @@ export function CoqueEspace({ acces, children }: { acces: "interne" | "externe";
   const [aTraiter, definirATraiter] = useState<number | null>(null);
   const [compte, relancerCompte] = useState(0);
   const [sortie, definirSortie] = useState(false);
+  const [echecSortie, signalerEchecSortie] = useState(false);
   const [menu, ouvrirMenu] = useState(false);
+  const bascule = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const controle = new AbortController();
@@ -82,10 +84,15 @@ export function CoqueEspace({ acces, children }: { acces: "interne" | "externe";
 
   async function deconnecter() {
     definirSortie(true);
+    signalerEchecSortie(false);
     try {
       await requeteSession<void>("/api/v1/session", { method: "DELETE" });
-    } catch {
-      // Une session déjà close mène au même endroit.
+    } catch (erreur) {
+      if (!(erreur instanceof ErreurSession && erreur.statut === 401)) {
+        definirSortie(false);
+        signalerEchecSortie(true);
+        return;
+      }
     }
     routeur.replace("/espace-client");
   }
@@ -98,12 +105,30 @@ export function CoqueEspace({ acces, children }: { acces: "interne" | "externe";
       <a href="#ecran" className={styles.evitement}>
         Aller au contenu
       </a>
-      <header className={styles.rail}>
+      <header
+        className={styles.rail}
+        onKeyDown={(e) => {
+          if (menu && e.key === "Escape") {
+            ouvrirMenu(false);
+            bascule.current?.focus();
+          }
+        }}
+        onBlur={(e) => {
+          if (menu && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) ouvrirMenu(false);
+        }}
+      >
         <Link href="/" className={styles.marque} aria-label="KAÏA, site public">
           <Image src="/marque/kaia-logo.svg" alt="" width={58} height={50} unoptimized priority />
         </Link>
         {utilisateur && (
-          <button type="button" className={styles.bascule} aria-expanded={menu} aria-controls="navigation-espace" onClick={() => ouvrirMenu(!menu)}>
+          <button
+            ref={bascule}
+            type="button"
+            className={styles.bascule}
+            aria-expanded={menu}
+            aria-controls="navigation-espace"
+            onClick={() => ouvrirMenu(!menu)}
+          >
             <Icone nom={menu ? "croix" : "menu"} />
             <span className="sr-only">{menu ? "Fermer le menu" : "Ouvrir le menu"}</span>
           </button>
@@ -162,14 +187,24 @@ export function CoqueEspace({ acces, children }: { acces: "interne" | "externe";
               </span>
               <button type="button" className={styles.sortie} onClick={deconnecter} disabled={sortie}>
                 <Icone nom="sortie" taille={18} />
-                <span>{sortie ? "Déconnexion…" : "Se déconnecter"}</span>
+                <span>{sortie ? "Déconnexion…" : echecSortie ? "Réessayer la déconnexion" : "Se déconnecter"}</span>
               </button>
+              {echecSortie && (
+                <p className={styles.echecSortie} role="alert">
+                  Déconnexion non confirmée. Vérifiez votre connexion et réessayez.
+                </p>
+              )}
             </div>
           )}
         </div>
       </header>
       <main id="ecran" tabIndex={-1} className={styles.principal}>
         <div className={styles.contenu}>
+          <noscript>
+            <h1>Accéder à votre espace</h1>
+            <p>Activez JavaScript dans votre navigateur puis rechargez la page pour vérifier votre session.</p>
+            <Link href="/">Revenir au site KAÏA</Link>
+          </noscript>
           {etape.etat === "chargement" ? (
             <div className={styles.attente} role="status">
               <span className="sr-only">Ouverture de votre espace…</span>
@@ -182,7 +217,13 @@ export function CoqueEspace({ acces, children }: { acces: "interne" | "externe";
               principal
               icone="cadenas"
               titre="Espace momentanément indisponible"
-              action={{ libelle: "Réessayer", surClic: () => reessayer(essai + 1) }}
+              action={{
+                libelle: "Réessayer",
+                surClic: () => {
+                  definirEtape({ etat: "chargement" });
+                  reessayer(essai + 1);
+                },
+              }}
               alerte
             >
               {etape.message}

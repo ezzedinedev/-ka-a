@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { Icone, type NomIcone } from "@/components/icones/interface";
 import type { ChantierInterne } from "@/features/chantiers/types";
 import { useEspace } from "./coque";
@@ -11,7 +12,19 @@ import styles from "./tableau-de-bord.module.css";
 
 type Total = { total: number };
 
-function Tache({ href, icone, libelle, nombre, detail }: { href: string; icone: NomIcone; libelle: string; nombre: number | undefined; detail: string }) {
+function Tache({
+  href,
+  icone,
+  libelle,
+  nombre,
+  detail,
+}: {
+  href: string;
+  icone: NomIcone;
+  libelle: string;
+  nombre: number | undefined | null;
+  detail: string;
+}) {
   const vide = nombre === 0;
   return (
     <li>
@@ -21,9 +34,9 @@ function Tache({ href, icone, libelle, nombre, detail }: { href: string; icone: 
         </span>
         <span className={styles.tacheTexte}>
           <strong>{libelle}</strong>
-          <span>{nombre === undefined ? "Lecture en cours…" : vide ? "Rien en attente" : detail}</span>
+          <span>{nombre === null ? "Total indisponible" : nombre === undefined ? "Lecture en cours…" : vide ? "Rien en attente" : detail}</span>
         </span>
-        <span className={styles.tacheNombre} aria-label={nombre === undefined ? undefined : `${nombre} en attente`}>
+        <span className={styles.tacheNombre} aria-label={nombre == null ? undefined : `${nombre} en attente`}>
           {nombre ?? "–"}
         </span>
         <Icone nom="fleche" className={styles.tacheFleche} />
@@ -33,10 +46,11 @@ function Tache({ href, icone, libelle, nombre, detail }: { href: string; icone: 
 }
 
 export function TableauDeBord() {
-  const { utilisateur } = useEspace();
-  const demandes = useLecture<Total>("/api/v1/administration/reception/demandes?statut=nouveau");
-  const messages = useLecture<Total>("/api/v1/administration/reception/messages?statut=nouveau");
-  const chantiers = useLecture<{ chantiers: ChantierInterne[] }>("/api/v1/administration/chantiers");
+  const { utilisateur, recompter } = useEspace();
+  const [version, relire] = useState(0);
+  const demandes = useLecture<Total>("/api/v1/administration/reception/demandes?statut=nouveau", version);
+  const messages = useLecture<Total>("/api/v1/administration/reception/messages?statut=nouveau", version);
+  const chantiers = useLecture<{ chantiers: ChantierInterne[] }>("/api/v1/administration/chantiers", version);
   const liste = chantiers?.donnees?.chantiers;
   const aPublier = liste?.filter((chantier) => chantier.changements_non_publies).length;
   const direction = utilisateur.role === "direction";
@@ -58,6 +72,22 @@ export function TableauDeBord() {
           : "Ce qui attend une réponse, et l’état des chantiers que vous renseignez."}
       </EnteteEcran>
 
+      {!!(demandes?.erreur || messages?.erreur || chantiers?.erreur) && (
+        <div className={styles.incident}>
+          <p role="alert">Certaines données n’ont pas pu être chargées.</p>
+          <button
+            type="button"
+            className={ecran.bouton}
+            data-variante="secondaire"
+            onClick={() => {
+              relire((n) => n + 1);
+              recompter();
+            }}
+          >
+            Réessayer
+          </button>
+        </div>
+      )}
       <div className={styles.grille}>
         <section aria-labelledby="a-traiter" className={styles.colonne}>
           <h2 id="a-traiter">À traiter</h2>
@@ -66,21 +96,21 @@ export function TableauDeBord() {
               href="/administration/demandes"
               icone="reception"
               libelle="Demandes de prestation"
-              nombre={demandes?.donnees?.total}
+              nombre={demandes?.erreur ? null : demandes?.donnees?.total}
               detail="Envoyées depuis le formulaire de devis"
             />
             <Tache
               href="/administration/demandes?collection=messages"
               icone="bulle"
               libelle="Messages"
-              nombre={messages?.donnees?.total}
+              nombre={messages?.erreur ? null : messages?.donnees?.total}
               detail="Reçus depuis la page Contact"
             />
             <Tache
               href="/administration/chantiers"
               icone="envoi"
               libelle={direction ? "Suivis à publier" : "Suivis en attente de publication"}
-              nombre={aPublier}
+              nombre={chantiers?.erreur ? null : aPublier}
               detail={direction ? "Changements que les clients ne voient pas encore" : "La direction les publiera"}
             />
           </ul>
@@ -98,7 +128,7 @@ export function TableauDeBord() {
             <Attente lignes={3} libelle="Lecture des chantiers…" />
           ) : chantiers.erreur ? (
             <Etat icone="chantier" titre="Chantiers indisponibles" compact alerte>
-              La liste n’a pas pu être lue. Rechargez la page dans un instant.
+              Réessayez dans un instant pour afficher les derniers suivis.
             </Etat>
           ) : !liste?.length ? (
             <Etat icone="chantier" titre="Aucun chantier pour l’instant" compact lien={{ libelle: "Ouvrir un chantier", href: "/administration/chantiers" }}>

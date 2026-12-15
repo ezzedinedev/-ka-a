@@ -51,7 +51,8 @@
   font-size: 0.92rem;
   font-weight: 650;
   line-height: 1.2;
-  white-space: nowrap;
+  max-width: 100%;
+  text-align: center;
   cursor: pointer;
   transition:
     background-color 0.25s var(--ease-kaia),
@@ -82,7 +83,7 @@
   color: var(--color-kaia-bleu);
 }
 .bouton[data-variante="discret"] {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0.45rem 0.85rem;
   border-color: transparent;
   background: transparent;
@@ -109,6 +110,7 @@
 /* Champs : filet assez contrasté pour être vu (3:1), le bleu au focus. */
 .champ {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
   min-width: 0;
 }
@@ -121,6 +123,7 @@
 .champ :is(input, select, textarea),
 .saisie {
   width: 100%;
+  min-width: 0;
   min-height: 46px;
   padding: 0.6rem 0.85rem;
   border: 1px solid #8b94a3;
@@ -128,7 +131,7 @@
   background: #fff;
   color: var(--color-encre);
   font: inherit;
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-variant-numeric: tabular-nums;
   transition:
     border-color 0.2s var(--ease-kaia),
@@ -250,6 +253,12 @@
 }
 .etat .bouton {
   margin-top: 1.25rem;
+}
+@media (max-width: 30rem) {
+  .etat {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
 }
 
 .attente {

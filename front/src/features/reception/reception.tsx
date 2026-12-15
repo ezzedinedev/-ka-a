@@ -7,6 +7,7 @@ import { ErreurSession, requeteSession } from "@/lib/api-session";
 import { IconeCourriel, IconeTelephone } from "@/components/icones/icones";
 import { Icone } from "@/components/icones/interface";
 import { useEspace } from "@/features/espace/coque";
+import { Attente } from "@/features/espace/ecran";
 import styles from "./reception.module.css";
 
 type Collection = "demandes" | "messages";
@@ -114,15 +115,20 @@ function Registre({ collection, filtre, page }: { collection: Collection; filtre
         ))}
       </nav>
       {!etat ? (
-        <p role="status" className={styles.chargement}>
-          Chargement de la liste…
-        </p>
+        <Attente lignes={4} libelle="Chargement de la liste…" />
       ) : etat.erreur ? (
         <Echec erreur={etat.erreur} reprendre={() => relire(version + 1)} />
       ) : (
         etat.donnees && (
           <>
-            {etat.donnees.elements.length ? (
+            {page > etat.donnees.derniere_page ? (
+              <div className={styles.etat} role="status">
+                <h2>Cette page n’est plus disponible</h2>
+                <Link className={styles.lien} href={chemin(collection, filtre)}>
+                  Revenir à la première page
+                </Link>
+              </div>
+            ) : etat.donnees.elements.length ? (
               <ul className={styles.liste}>
                 {etat.donnees.elements.map((fiche) => (
                   <li key={fiche.id}>
@@ -154,7 +160,7 @@ function Registre({ collection, filtre, page }: { collection: Collection; filtre
                 </p>
               </div>
             )}
-            {(etat.donnees.derniere_page > 1 || page > 1) && (
+            {etat.donnees.derniere_page > 1 && page <= etat.donnees.derniere_page && (
               <nav aria-label="Pagination" className={styles.pagination}>
                 {page > 1 && <Link href={chemin(collection, filtre, Math.min(page - 1, etat.donnees.derniere_page))}>Page précédente</Link>}
                 <span>
@@ -204,9 +210,7 @@ function Fiche({ collection, filtre, page, id }: { collection: Collection; filtr
         Revenir à la liste
       </Link>
       {!etat ? (
-        <p role="status" className={styles.chargement}>
-          Ouverture de la fiche…
-        </p>
+        <Attente libelle="Ouverture de la fiche…" />
       ) : etat.erreur ? (
         <Echec erreur={etat.erreur} reprendre={() => relire(version + 1)} />
       ) : (
@@ -264,7 +268,7 @@ function Fiche({ collection, filtre, page, id }: { collection: Collection; filtr
                 )}
                 {fiche.statut === "nouveau" && action !== "succes" && (
                   <button className={styles.action} onClick={traiter} disabled={action === "envoi"}>
-                    {action === "envoi" ? "Enregistrement…" : "Marquer comme traité"}
+                    {action === "envoi" ? "Enregistrement…" : collection === "demandes" ? "Marquer comme traitée" : "Marquer comme traité"}
                   </button>
                 )}
                 {erreurAction !== undefined && (

@@ -45,7 +45,7 @@ function BlocAvis({ avis }: { avis: Avis }) {
 const garde = { plan: false };
 function abandonAccepte() {
   if (!garde.plan) return true;
-  const accepte = window.confirm("Le plan contient des modifications non enregistrées. Les abandonner ?");
+  const accepte = window.confirm("Le plan contient des modifications non enregistrées. Les abandonner ?");
   if (accepte) garde.plan = false;
   return accepte;
 }
@@ -129,7 +129,7 @@ function EditionPlan({ chantier, enregistre }: { chantier: ChantierInterne; enre
         <header className={styles.blocTete}>
           <div>
             <h3 id="titre-lots">Lots</h3>
-            <p>Chaque lot pèse une part du chantier ; l’avancement global en est la moyenne pondérée.</p>
+            <p>Le poids de chaque lot détermine sa contribution à l’avancement global.</p>
           </div>
           <p className={styles.global}>
             <span>{pourcent(Math.round(avancementPondere(lots)))}</span>
@@ -212,10 +212,10 @@ function EditionPlan({ chantier, enregistre }: { chantier: ChantierInterne; enre
             <p className={styles.total} data-etat={equilibre ? "juste" : total > 100 ? "trop" : "manque"} aria-live="polite">
               <Icone nom={equilibre ? "coche" : "croix"} taille={16} />
               {equilibre
-                ? "Les poids totalisent 100 %."
+                ? "Les poids totalisent 100 %."
                 : total > 100
-                  ? `Les poids totalisent ${pourcent(total)} : retirez ${pourcent(total - 100)}.`
-                  : `Les poids totalisent ${pourcent(total)} : il reste ${pourcent(100 - total)} à répartir.`}
+                  ? `Les poids totalisent ${pourcent(total)}. Retirez ${pourcent(total - 100)}.`
+                  : `Les poids totalisent ${pourcent(total)}. Il reste ${pourcent(100 - total)} à répartir.`}
             </p>
           )}
         </div>
@@ -225,7 +225,7 @@ function EditionPlan({ chantier, enregistre }: { chantier: ChantierInterne; enre
         <header className={styles.blocTete}>
           <div>
             <h3 id="titre-planning">Planning</h3>
-            <p>Les tâches datées dessinent le Gantt ; la part foncée de chaque barre est son avancement.</p>
+            <p>Les tâches datées apparaissent dans le planning. La partie foncée indique l’avancement.</p>
           </div>
         </header>
         <Planning taches={taches} />
@@ -468,7 +468,7 @@ function Visites({ chantier, enregistre }: { chantier: ChantierInterne; enregist
       <header className={styles.blocTete}>
         <div>
           <h3>Journal des visites</h3>
-          <p>Chaque visite est consignée à part ; la corriger ou la retirer ne touche pas aux autres.</p>
+          <p>Vous pouvez corriger ou retirer une visite sans modifier les autres.</p>
         </div>
         {edition !== "nouvelle" && (
           <button type="button" className={ecran.bouton} onClick={() => definirEdition("nouvelle")}>
@@ -486,7 +486,7 @@ function Visites({ chantier, enregistre }: { chantier: ChantierInterne; enregist
             <FormulaireVisite visite={visite} envoyer={envoyer(visite)} fermer={() => definirEdition(null)} />
           ) : suppression === visite.id ? (
             <div className={styles.confirmation} role="group" aria-label="Confirmer le retrait">
-              <p>Retirer cette visite du journal ?</p>
+              <p>Retirer cette visite du journal ?</p>
               <button type="button" className={ecran.bouton} data-variante="danger" onClick={() => supprimer(visite.id!)}>
                 Retirer
               </button>
@@ -580,7 +580,7 @@ function Documents({ chantier, enregistre }: { chantier: ChantierInterne; enregi
           <Icone nom="depot" taille={22} />
         </span>
         <span>
-          <strong>{envoi ? `Envoi de « ${envoi} »…` : "Déposer un document"}</strong>
+          <strong>{envoi ? `Envoi de « ${envoi} »…` : "Déposer un document"}</strong>
           <span>Glissez un fichier ici ou choisissez-le. PDF, JPG, PNG ou WebP, 10 Mo au plus.</span>
         </span>
       </label>
@@ -720,7 +720,7 @@ function Fiche({
 }: {
   chantier: ChantierInterne;
   onglet: Onglet;
-  ouvrir: (onglet: Onglet) => void;
+  ouvrir: (onglet: Onglet) => boolean;
   enregistre: () => void;
 }) {
   const { utilisateur } = useEspace();
@@ -757,7 +757,7 @@ function Fiche({
             {chantier.publication ? (
               <>Dernière publication le {dateHeure(chantier.publication.publie_le)}</>
             ) : (
-              "Ce suivi n’a jamais été publié : ses membres ne voient encore rien."
+              "Le suivi sera visible par les membres dès sa première publication."
             )}
           </p>
         </div>
@@ -788,7 +788,7 @@ function Fiche({
           <Icone nom="oeil" taille={18} />
           {direction
             ? "Des changements ne sont pas encore visibles des membres. Publiez le suivi quand il est prêt."
-            : "Des changements attendent la publication de la direction ; les membres voient encore la version précédente."}
+            : "Ces changements seront visibles après publication par la direction."}
         </p>
       )}
       <BlocAvis avis={avis} />
@@ -803,14 +803,18 @@ function Fiche({
             aria-selected={onglet === cle}
             aria-controls="panneau-chantier"
             tabIndex={onglet === cle ? 0 : -1}
-            onClick={() => ouvrir(cle)}
+            onClick={() => {
+              if (cle !== onglet) ouvrir(cle);
+            }}
             onKeyDown={(e) => {
               const cles = Object.keys(ONGLETS) as Onglet[];
               const pas = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-              if (!pas) return;
-              const suivant = cles[(cles.indexOf(cle) + pas + cles.length) % cles.length];
-              ouvrir(suivant);
-              document.getElementById(`onglet-${suivant}`)?.focus();
+              if (!pas && e.key !== "Home" && e.key !== "End") return;
+              e.preventDefault();
+              const suivant =
+                e.key === "Home" ? cles[0] : e.key === "End" ? cles[cles.length - 1] : cles[(cles.indexOf(cle) + pas + cles.length) % cles.length];
+              if (suivant === onglet) return;
+              if (ouvrir(suivant)) document.getElementById(`onglet-${suivant}`)?.focus();
             }}
           >
             {ONGLETS[cle]}
@@ -866,12 +870,12 @@ function NouveauChantier({ cree, fermer }: { cree: (id: number) => void; fermer:
             required
             minLength={2}
             maxLength={180}
-            placeholder="Villa R+1 à Cocody"
+            placeholder="Nom du chantier"
             aria-invalid={erreur ? true : undefined}
             aria-describedby={erreur ? "nom-chantier-erreur" : undefined}
           />
           {erreur && (
-            <p className={ecran.erreur} id="nom-chantier-erreur">
+            <p className={ecran.erreur} id="nom-chantier-erreur" role="alert">
               {erreur}
             </p>
           )}
@@ -899,11 +903,14 @@ export function AdministrationChantiers() {
   const chantiers = lecture?.donnees?.chantiers;
   const voulu = Number(parametres.get("chantier"));
   const valeurOnglet = parametres.get("onglet");
-  const onglet: Onglet = valeurOnglet && valeurOnglet in ONGLETS ? (valeurOnglet as Onglet) : "plan";
+  const onglet: Onglet = valeurOnglet && Object.hasOwn(ONGLETS, valeurOnglet) ? (valeurOnglet as Onglet) : "plan";
   const courant = chantiers?.find((chantier) => chantier.id === voulu) ?? chantiers?.[0];
 
-  const aller = (id: number, suivant: Onglet = "plan") =>
-    abandonAccepte() && routeur.replace(`${chemin}?chantier=${id}${suivant === "plan" ? "" : `&onglet=${suivant}`}`, { scroll: false });
+  const aller = (id: number, suivant: Onglet = "plan") => {
+    if (!abandonAccepte()) return false;
+    routeur.replace(`${chemin}?chantier=${id}${suivant === "plan" ? "" : `&onglet=${suivant}`}`, { scroll: false });
+    return true;
+  };
 
   return (
     <>

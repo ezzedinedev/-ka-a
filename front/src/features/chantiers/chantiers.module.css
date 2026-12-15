@@ -107,6 +107,8 @@
 
 .fiche {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
   gap: 1.25rem;
   min-width: 0;
 }
@@ -215,10 +217,12 @@
 
 .plan {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2.75rem;
 }
 .bloc {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.1rem;
   min-width: 0;
 }
@@ -278,7 +282,7 @@
   align-items: center;
 }
 .colonnesTaches {
-  grid-template-columns: minmax(10rem, 1fr) 10.5rem 10.5rem 7rem 2.75rem;
+  grid-template-columns: minmax(8rem, 1fr) 10.5rem 10.5rem 7rem 2.75rem;
 }
 .ligneTitres {
   padding: 0 0.15rem;
@@ -1028,7 +1032,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (max-width: 48rem) {
+@container (max-width: 42rem) {
   .ligneTitres {
     display: none;
   }
@@ -1080,6 +1084,8 @@
   .barreEnregistrement p {
     flex-basis: 100%;
   }
+}
+@media (max-width: 48rem) {
   .echelle,
   .gantt li {
     grid-template-columns: minmax(0, 1fr);
@@ -1095,7 +1101,7 @@
     padding-bottom: 0.5rem;
   }
   .champsVisite {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
   }
   .journal > li {
     grid-template-columns: 3.5rem minmax(0, 1fr);

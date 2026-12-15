@@ -42,7 +42,7 @@ function Signalement({ chantier, ajoute }: { chantier: ChantierPortail; ajoute: 
   return (
     <section aria-labelledby="signaler" className={`${ecran.panneau} ${styles.signalement}`}>
       <h2 id="signaler">Signaler un point à l’équipe</h2>
-      <p className={styles.aideSection}>Une réserve, une contrainte, une question : l’équipe KAÏA la reçoit et vous répond sur le chantier.</p>
+      <p className={styles.aideSection}>Décrivez une réserve, une contrainte ou une question concernant ce chantier.</p>
       <form onSubmit={envoyer}>
         <fieldset disabled={envoi}>
           <div className={ecran.champ}>
@@ -50,16 +50,23 @@ function Signalement({ chantier, ajoute }: { chantier: ChantierPortail; ajoute: 
             <textarea
               id="observation"
               value={texte}
-              onChange={(e) => definirTexte(e.target.value)}
+              onChange={(e) => {
+                definirTexte(e.target.value);
+                definirErreur("");
+                definirEnvoyee(false);
+              }}
               required
               minLength={5}
               maxLength={5000}
               rows={4}
               aria-invalid={erreur ? true : undefined}
-              aria-describedby={erreur ? "observation-erreur" : undefined}
+              aria-describedby={erreur ? "observation-aide observation-erreur" : "observation-aide"}
             />
+            <p id="observation-aide" className={ecran.aide}>
+              De 5 à 5 000 caractères. <span aria-hidden="true">{nombreFr(texte.length)} / 5 000</span>
+            </p>
             {erreur && (
-              <p className={ecran.erreur} id="observation-erreur">
+              <p className={ecran.erreur} id="observation-erreur" role="alert">
                 {erreur}
               </p>
             )}
@@ -116,10 +123,17 @@ function Suivi({ chantier, entreprise, ajoute }: { chantier: ChantierPortail; en
       <EnteteEcran
         titre={chantier.nom}
         actions={
-          <a className={ecran.bouton} data-variante="secondaire" href={`${origineApi}/api/v1/chantiers/${chantier.id}/rapport`}>
-            <Icone nom="telechargement" taille={18} />
-            Rapport PDF
-          </a>
+          <>
+            {entreprise && (
+              <a className={ecran.bouton} href="#observation">
+                Signaler un point
+              </a>
+            )}
+            <a className={ecran.bouton} data-variante="secondaire" href={`${origineApi}/api/v1/chantiers/${chantier.id}/rapport`}>
+              <Icone nom="telechargement" taille={18} />
+              Rapport PDF
+            </a>
+          </>
         }
       >
         Point arrêté par l’équipe KAÏA le {dateLongue(publication.publie_le)}.
@@ -184,7 +198,7 @@ export function PortailChantiers() {
   if (!lecture) return <Attente lignes={3} libelle="Lecture de vos chantiers…" />;
   if (lecture.erreur && !chantiers)
     return (
-      <Etat icone="chantier" titre="Suivi momentanément indisponible" alerte action={{ libelle: "Réessayer", surClic: () => relire((n) => n + 1) }}>
+      <Etat principal icone="chantier" titre="Suivi momentanément indisponible" alerte action={{ libelle: "Réessayer", surClic: () => relire((n) => n + 1) }}>
         {lecture.erreur instanceof ErreurSession ? lecture.erreur.message : "Le suivi n’a pas pu être lu."}
       </Etat>
     );
@@ -199,7 +213,13 @@ export function PortailChantiers() {
     );
 
   const voulu = Number(parametres.get("chantier"));
-  const courant = chantiers.find((chantier) => chantier.id === voulu) ?? chantiers[0];
+  const courant = parametres.has("chantier") ? chantiers.find((chantier) => chantier.id === voulu) : chantiers[0];
+  if (!courant)
+    return (
+      <Etat principal icone="chantier" titre="Chantier indisponible" lien={{ libelle: "Voir mes chantiers", href: chemin }}>
+        Ce chantier ne figure pas dans votre espace. Sélectionnez un chantier associé à votre compte.
+      </Etat>
+    );
   const avecAjouts = { ...courant, mes_observations: [...(ajouts[courant.id] ?? []), ...courant.mes_observations] };
 
   return (

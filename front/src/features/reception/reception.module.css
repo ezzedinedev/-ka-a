@@ -53,8 +53,7 @@
   color: white;
   background: var(--color-kaia-bleu);
 }
-.etat,
-.chargement {
+.etat {
   padding: 2.75rem 2.5rem;
   background: var(--color-papier);
   border-radius: 1.25rem;
@@ -306,8 +305,7 @@
     margin: 0.85rem 0;
     gap: 0.1rem;
   }
-  .etat,
-  .chargement {
+  .etat {
     padding: 1.7rem 1.25rem;
   }
   .ligne {
@@ -346,8 +344,7 @@
   }
 }
 @media (scripting: none) {
-  .outil,
-  .chargement {
+  .outil {
     display: none;
   }
 }
