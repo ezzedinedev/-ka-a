@@ -3,7 +3,7 @@
 import { LiensAccord } from "@/features/informations/liens-accord";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { IconeCourriel, IconeWhatsApp } from "@/components/icones/icones";
-import { COORDONNEES } from "@/features/accueil/coordonnees";
+import { useCoordonnees } from "@/features/contenus/contexte";
 import { envoyerMessage, type ResultatEnvoi } from "@/features/demande/envoi";
 import f from "@/features/demande/formulaire.module.css";
 
@@ -72,6 +72,7 @@ function Fleche() {
 }
 
 export function FormulaireMessage() {
+  const coord = useCoordonnees();
   const base = useId();
   const id = (c: string) => `${base}-${c}`;
   const formRef = useRef<HTMLFormElement>(null);
@@ -318,13 +319,13 @@ export function FormulaireMessage() {
           {etat.raison !== "validation" && etat.raison !== "trop" && (
             <div className={f.alerteActions}>
               <a
-                href={`mailto:${COORDONNEES.courriel}?subject=${encodeURIComponent("Message depuis le site")}&body=${encodeURIComponent(texteManuel)}`}
+                href={`mailto:${coord.courriel}?subject=${encodeURIComponent("Message depuis le site")}&body=${encodeURIComponent(texteManuel)}`}
                 className={f.secours}
               >
                 <IconeCourriel />
                 Envoyer par e-mail
               </a>
-              <a href={`${COORDONNEES.whatsapp}?text=${encodeURIComponent(texteManuel)}`} target="_blank" rel="noopener noreferrer" className={f.secours}>
+              <a href={`${coord.whatsapp}?text=${encodeURIComponent(texteManuel)}`} target="_blank" rel="noopener noreferrer" className={f.secours}>
                 <IconeWhatsApp />
                 Envoyer sur WhatsApp
               </a>

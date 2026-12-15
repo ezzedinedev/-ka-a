@@ -8,8 +8,9 @@ import { PiedDePage } from "@/components/pied-de-page/pied-de-page";
 import { Mots } from "@/components/revelation/mots";
 import { Revelation } from "@/components/revelation/revelation";
 import { SiteNav } from "@/components/site-nav/site-nav";
-import { ETAPES } from "@/features/accueil/demarche-data";
-import { EXPERTISES, trouverExpertise } from "@/features/accueil/expertises-data";
+import { EXPERTISES } from "@/features/accueil/expertises-data";
+import { etapes, expertises } from "@/features/contenus/fusion";
+import { lirePublications } from "@/features/contenus/publications";
 import { identiteAgence } from "@/features/agence/identite-site";
 import { CONSEILS } from "@/features/demande/conseils";
 import { Croquis } from "@/features/expertises/croquis";
@@ -32,7 +33,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/expertises/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const e = trouverExpertise(slug);
+  const e = expertises(await lirePublications()).find((x) => x.slug === slug);
   if (!e) return {};
   const titre = `${e.titreRecherche} · ${identiteAgence.name}`;
   return {
@@ -55,11 +56,14 @@ const numero = (i: number) => String(i + 1).padStart(2, "0");
 
 export default async function PageExpertise({ params }: PageProps<"/expertises/[slug]">) {
   const { slug } = await params;
-  const e = trouverExpertise(slug);
+  const publications = await lirePublications();
+  const liste = expertises(publications);
+  const lesEtapes = etapes(publications);
+  const e = liste.find((x) => x.slug === slug);
   if (!e) notFound();
 
-  const rang = EXPERTISES.findIndex((x) => x.slug === e.slug);
-  const suivante = EXPERTISES[(rang + 1) % EXPERTISES.length];
+  const rang = liste.findIndex((x) => x.slug === e.slug);
+  const suivante = liste[(rang + 1) % liste.length];
   const demande = `/parlons-de-votre-projet?prestation=${e.slug}`;
   const conseils = CONSEILS[e.slug] ?? [];
 
@@ -104,7 +108,7 @@ export default async function PageExpertise({ params }: PageProps<"/expertises/[
               Nos expertises
             </Link>
             <p className={styles.rang}>
-              Prestation <strong>{numero(rang)}</strong> sur {numero(EXPERTISES.length - 1)}
+              Prestation <strong>{numero(rang)}</strong> sur {numero(liste.length - 1)}
             </p>
           </div>
 
@@ -185,11 +189,11 @@ export default async function PageExpertise({ params }: PageProps<"/expertises/[
               </h2>
             </div>
             {/* Le tracé file le long des étapes jusqu'à la dernière où la prestation intervient. */}
-            <ol className={styles.etapes} style={{ "--jusque": (Math.max(...e.etapes) + 0.5) / ETAPES.length } as CSSProperties}>
+            <ol className={styles.etapes} style={{ "--jusque": (Math.max(...e.etapes) + 0.5) / lesEtapes.length } as CSSProperties}>
               <li className={styles.trace} aria-hidden="true">
                 <span className={styles.traceFil} data-revele="trait" />
               </li>
-              {ETAPES.map((et, i) => {
+              {lesEtapes.map((et, i) => {
                 const ici = e.etapes?.includes(i);
                 return (
                   <li
@@ -246,7 +250,7 @@ export default async function PageExpertise({ params }: PageProps<"/expertises/[
           <Link href={`/expertises/${suivante.slug}`} className={styles.suivante}>
             <span className={styles.suivanteTexte} data-revele="monte">
               <span className={styles.suivanteRepere}>
-                Prestation suivante <span className={styles.suivanteNumero}>{numero(EXPERTISES.indexOf(suivante))}</span>
+                Prestation suivante <span className={styles.suivanteNumero}>{numero(liste.indexOf(suivante))}</span>
               </span>
               <span id="suivante-titre" className={styles.suivanteTitre}>
                 {suivante.titre}
@@ -278,7 +282,7 @@ export default async function PageExpertise({ params }: PageProps<"/expertises/[
 
           <nav aria-label="Toutes nos expertises" className={styles.toutes} data-revele="monte">
             <ol>
-              {EXPERTISES.map((x, i) => (
+              {liste.map((x, i) => (
                 <li key={x.slug}>
                   <Link href={`/expertises/${x.slug}`} className={styles.puce} aria-current={x.slug === e.slug ? "page" : undefined}>
                     <span className={styles.puceNumero}>{numero(i)}</span>

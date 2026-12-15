@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ETAPES } from "./demarche-data";
 import type { Maquette } from "./maquette";
 import styles from "./demarche.module.css";
+import { useEtapes } from "@/features/contenus/contexte";
 
 const N = ETAPES.length;
 const deux = (n: number) => String(n).padStart(2, "0");
@@ -44,6 +45,7 @@ const CHAPEAU = "De la première étude à la vie du bâtiment, une même équip
  * dit où l'on en est et mène à chaque étape. Sans WebGL, les cinq étapes en liste.
  */
 export function Demarche() {
+  const liste = useEtapes();
   const peut3d = useSyncExternalStore(rien, lireWebgl, () => null);
   const [perdu, setPerdu] = useState(false);
   const [active, setActive] = useState(0);
@@ -126,7 +128,7 @@ export function Demarche() {
       <section aria-labelledby="demarche-titre" className={`${styles.section} ${styles.repli}`} data-feuille>
         {entete}
         <ol className={styles.liste}>
-          {ETAPES.map((e, i) => (
+          {liste.map((e, i) => (
             <li key={e.titre} className={styles.item}>
               <span className={styles.itemNumero}>{deux(i + 1)}</span>
               <h3 className={styles.itemTitre}>{e.titre}</h3>
@@ -139,7 +141,7 @@ export function Demarche() {
     );
   }
 
-  const e = ETAPES[active];
+  const e = liste[active];
 
   return (
     <section ref={section} aria-labelledby="demarche-titre" className={styles.section} data-pret={pret || undefined} data-feuille>
@@ -150,7 +152,7 @@ export function Demarche() {
         <div ref={texte} className={styles.etape} aria-live="polite">
           <p className={styles.compteur} aria-hidden="true">
             <span className={styles.masque}>
-              {ETAPES.map((x, i) => (
+              {liste.map((x, i) => (
                 <span key={x.titre} className={styles.defile} data-pos={i < active ? "avant" : i > active ? "apres" : "ici"}>
                   {deux(i + 1)}
                 </span>
@@ -166,7 +168,7 @@ export function Demarche() {
         </div>
 
         <ol ref={regle} className={styles.regle} aria-label="Étapes de la démarche">
-          {ETAPES.map((x, i) => (
+          {liste.map((x, i) => (
             <li key={x.titre}>
               <button
                 type="button"

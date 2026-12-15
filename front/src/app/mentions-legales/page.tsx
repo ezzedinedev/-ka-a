@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { COORDONNEES } from "@/features/accueil/coordonnees";
+import { coordonnees } from "@/features/contenus/fusion";
+import { lirePublications } from "@/features/contenus/publications";
 import { DocumentPublic } from "@/features/informations/document";
 import styles from "@/features/informations/document.module.css";
 
@@ -8,7 +9,8 @@ const titre = "Mentions légales";
 const description = "Les informations d’identification de l’agence, les coordonnées de contact et les renseignements sur l’hébergement du site.";
 export const metadata: Metadata = { title: titre + " · KAÏA", description, alternates: { canonical: "/mentions-legales" } };
 
-export default function MentionsLegales() {
+export default async function MentionsLegales() {
+  const coord = coordonnees(await lirePublications());
   return (
     <DocumentPublic titre={titre} description={description}>
       <section className={styles.registre}>
@@ -37,9 +39,9 @@ export default function MentionsLegales() {
           <div>
             <dt>Joindre l’agence</dt>
             <dd>
-              <a href={"mailto:" + COORDONNEES.courriel}>{COORDONNEES.courriel}</a>
+              <a href={"mailto:" + coord.courriel}>{coord.courriel}</a>
               <br />
-              <a href={COORDONNEES.telephone.lien}>{COORDONNEES.telephone.affiche}</a>
+              <a href={coord.telephone.lien}>{coord.telephone.affiche}</a>
             </dd>
           </div>
         </dl>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { LiensAccord } from "@/features/informations/liens-accord";
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { IconeCourriel, IconeTelephone, IconeWhatsApp } from "@/components/icones/icones";
-import { COORDONNEES } from "@/features/accueil/coordonnees";
+import { useCoordonnees } from "@/features/contenus/contexte";
 import { Avancement, type Etape } from "./avancement";
 import { effacerBrouillon, ecrireBrouillon, lireBrouillon } from "./brouillon";
 import { CONSEILS } from "./conseils";
@@ -327,26 +327,27 @@ function Pilules({
 }
 
 function Contacts() {
+  const coord = useCoordonnees();
   return (
     <ul className={styles.contacts} aria-label="Nous joindre directement">
       <li>
-        <a href={COORDONNEES.telephone.lien} className={styles.contact}>
+        <a href={coord.telephone.lien} className={styles.contact}>
           <span className={styles.icone}>
             <IconeTelephone />
           </span>
-          {COORDONNEES.telephone.affiche}
+          {coord.telephone.affiche}
         </a>
       </li>
       <li>
-        <a href={`mailto:${COORDONNEES.courriel}`} className={styles.contact}>
+        <a href={`mailto:${coord.courriel}`} className={styles.contact}>
           <span className={styles.icone}>
             <IconeCourriel />
           </span>
-          {COORDONNEES.courriel}
+          {coord.courriel}
         </a>
       </li>
       <li>
-        <a href={COORDONNEES.whatsapp} target="_blank" rel="noopener noreferrer" className={styles.contact}>
+        <a href={coord.whatsapp} target="_blank" rel="noopener noreferrer" className={styles.contact}>
           <span className={styles.icone}>
             <IconeWhatsApp />
           </span>
@@ -363,6 +364,7 @@ function Contacts() {
 
 /** `entete` : le titre de la page, rendu côté serveur et posé en haut de la colonne de gauche. */
 export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; entete?: ReactNode }) {
+  const coord = useCoordonnees();
   const [v, setV] = useState<Valeurs>(() => initiales(prerempli));
   const [pieces, setPieces] = useState<File[]>([]);
   const [vus, setVus] = useState<ReadonlySet<Champ>>(new Set());
@@ -1054,18 +1056,13 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
             {etat.raison !== "validation" && etat.raison !== "trop" && (
               <div className={styles.alerteActions}>
                 <a
-                  href={`mailto:${COORDONNEES.courriel}?subject=${encodeURIComponent("Demande de prestation")}&body=${encodeURIComponent(texteManuel)}`}
+                  href={`mailto:${coord.courriel}?subject=${encodeURIComponent("Demande de prestation")}&body=${encodeURIComponent(texteManuel)}`}
                   className={styles.secours}
                 >
                   <IconeCourriel />
                   Envoyer par e-mail
                 </a>
-                <a
-                  href={`${COORDONNEES.whatsapp}?text=${encodeURIComponent(texteManuel)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.secours}
-                >
+                <a href={`${coord.whatsapp}?text=${encodeURIComponent(texteManuel)}`} target="_blank" rel="noopener noreferrer" className={styles.secours}>
                   <IconeWhatsApp />
                   Envoyer sur WhatsApp
                 </a>

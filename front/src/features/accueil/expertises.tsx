@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { EXPERTISES } from "./expertises-data";
 import styles from "./expertises.module.css";
+import { useExpertises } from "@/features/contenus/contexte";
 
 const N = EXPERTISES.length;
 
@@ -30,6 +31,7 @@ const deux = (n: number) => String(n).padStart(2, "0");
  * Téléphone et tablette : une bande de cartes qu'on fait glisser au doigt, sans scène figée.
  */
 export function Expertises() {
+  const liste = useExpertises();
   const [active, setActive] = useState(0);
   const [precedente, setPrecedente] = useState<number | null>(null);
   const [sens, setSens] = useState<"bas" | "haut">("bas");
@@ -84,14 +86,14 @@ export function Expertises() {
     scrollTo({ top: haut + ((i + 0.5) / N) * course, behavior: doux ? "auto" : "smooth" });
   };
 
-  const x = EXPERTISES[active];
+  const x = liste[active];
 
   return (
     <section ref={section} aria-labelledby="expertises-titre" className={styles.section}>
       {/* ---------- Grand écran : la scène ---------- */}
       <div className={styles.scene} data-sens={sens}>
         <div className={styles.cadre}>
-          {EXPERTISES.map((e, i) => (
+          {liste.map((e, i) => (
             <div
               key={e.slug}
               className={styles.calque}
@@ -105,7 +107,7 @@ export function Expertises() {
           <nav aria-label="Aller à une expertise" className={`verre ${styles.rail}`}>
             <span className={styles.jauge} ref={jauge} aria-hidden="true" />
             <ol className={styles.railListe}>
-              {EXPERTISES.map((e, i) => (
+              {liste.map((e, i) => (
                 <li key={e.slug}>
                   <button type="button" className={styles.railBouton} aria-current={i === active ? "step" : undefined} onClick={() => aller(i)}>
                     {e.court}
@@ -131,7 +133,7 @@ export function Expertises() {
           <div className={styles.chapitre}>
             <p className={styles.compteur} aria-hidden="true">
               <span className={styles.masque}>
-                {EXPERTISES.map((e, i) => (
+                {liste.map((e, i) => (
                   <span key={e.slug} className={styles.defile} data-pos={i < active ? "avant" : i > active ? "apres" : "ici"}>
                     {deux(i + 1)}
                   </span>
@@ -141,7 +143,7 @@ export function Expertises() {
             </p>
 
             <div className={styles.grandTitre} aria-hidden="true">
-              {EXPERTISES.map((e, i) => (
+              {liste.map((e, i) => (
                 <span key={e.slug} className={styles.defile} data-pos={i < active ? "avant" : i > active ? "apres" : "ici"}>
                   {e.court}
                 </span>
@@ -170,7 +172,7 @@ export function Expertises() {
         </h2>
         <p className={styles.chapeau}>De la première étude à la gestion du patrimoine, KAÏA intervient sur toute la vie d’un ouvrage.</p>
         <ul className={styles.bande}>
-          {EXPERTISES.map((e, i) => (
+          {liste.map((e, i) => (
             <li key={e.slug} className={styles.fiche}>
               <div className={styles.ficheImage}>
                 <Image src={e.image} alt={e.alt} fill sizes="(min-width: 640px) 46vw, 84vw" className="object-cover" style={{ objectPosition: e.position }} />

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Fragment, type CSSProperties } from "react";
-import { COORDONNEES } from "@/features/accueil/coordonnees";
+import { coordonnees } from "@/features/contenus/fusion";
+import { lirePublications } from "@/features/contenus/publications";
 import { IconeCourriel, IconeTelephone, IconeWhatsApp } from "@/components/icones/icones";
 import { Batiment } from "./batiment";
 import styles from "./pied-de-page.module.css";
@@ -15,8 +16,6 @@ const SITE = [
   { href: "/espace-client", label: "Espace client" },
 ] as const;
 
-const MOTS = COORDONNEES.slogan.split(" ");
-
 /** L'année du copyright, calculée au prérendu et gardée en cache (Next.js refuse une date nue). */
 async function annee() {
   "use cache";
@@ -30,6 +29,8 @@ async function annee() {
  * Les réseaux sociaux n'y figurent pas encore : leurs adresses ne sont pas connues (coordonnees.ts).
  */
 export async function PiedDePage() {
+  const coord = coordonnees(await lirePublications());
+  const MOTS = coord.slogan.split(" ");
   return (
     <footer className={styles.pied}>
       <div className={styles.tete}>
@@ -50,7 +51,7 @@ export async function PiedDePage() {
 
       <div className={styles.chantier}>
         <p className={styles.slogan}>
-          <span className="sr-only">{COORDONNEES.slogan}</span>
+          <span className="sr-only">{coord.slogan}</span>
           {MOTS.map((m, i) => (
             <Fragment key={i}>
               <span aria-hidden="true" className={styles.mot} style={{ "--a": 8 + i * 8, "--b": 30 + i * 8 } as CSSProperties}>
@@ -66,23 +67,23 @@ export async function PiedDePage() {
       <div className={styles.infos}>
         <ul className={styles.contacts} aria-label="Nous joindre">
           <li>
-            <a href={COORDONNEES.telephone.lien} className={styles.contact}>
+            <a href={coord.telephone.lien} className={styles.contact}>
               <span className={styles.icone}>
                 <IconeTelephone />
               </span>
-              <span className={styles.contactTexte}>{COORDONNEES.telephone.affiche}</span>
+              <span className={styles.contactTexte}>{coord.telephone.affiche}</span>
             </a>
           </li>
           <li>
-            <a href={`mailto:${COORDONNEES.courriel}`} className={styles.contact}>
+            <a href={`mailto:${coord.courriel}`} className={styles.contact}>
               <span className={styles.icone}>
                 <IconeCourriel />
               </span>
-              <span className={styles.contactTexte}>{COORDONNEES.courriel}</span>
+              <span className={styles.contactTexte}>{coord.courriel}</span>
             </a>
           </li>
           <li>
-            <a href={COORDONNEES.whatsapp} target="_blank" rel="noopener noreferrer" className={styles.contact}>
+            <a href={coord.whatsapp} target="_blank" rel="noopener noreferrer" className={styles.contact}>
               <span className={`${styles.icone} ${styles.iconeMarque}`}>
                 <IconeWhatsApp />
               </span>
@@ -105,7 +106,7 @@ export async function PiedDePage() {
 
       <div className={styles.bas}>
         <p>
-          © {await annee()} KAÏA, {COORDONNEES.pays}
+          © {await annee()} KAÏA, {coord.pays}
         </p>
         <ul className={styles.legal}>
           <li>

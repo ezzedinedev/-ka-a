@@ -6,17 +6,16 @@ import { Cadre } from "@/components/cadre/cadre";
 import { PiedDePage } from "@/components/pied-de-page/pied-de-page";
 import { Revelation } from "@/components/revelation/revelation";
 import { SiteNav } from "@/components/site-nav/site-nav";
-import { COORDONNEES } from "@/features/accueil/coordonnees";
-import { EXPERTISES } from "@/features/accueil/expertises-data";
 import { VUES as VUES_FADA } from "@/features/accueil/projets-data";
 import { AgenceMotion } from "@/features/agence/agence-motion";
 import { Engagements } from "@/features/agence/engagements";
-import { CONVICTION, DIRECTEUR, ENGAGEMENTS, HISTOIRE, PRESENCE } from "@/features/agence/agence-data";
+import { PRESENCE } from "@/features/agence/agence-data";
 import { Conviction } from "@/features/agence/conviction";
 import { Metiers } from "@/features/agence/metiers";
 import { identiteAgence } from "@/features/agence/identite-site";
 import { Recit } from "@/features/agence/recit";
 import { Terrain } from "@/features/agence/terrain";
+import * as contenus from "@/features/contenus/fusion";
 import { lirePublications, projetsPublies } from "@/features/contenus/publications";
 import { FicheMotion } from "@/features/projets/fiche-motion";
 import equipe from "../../../public/images/accueil/equipe-chantier.jpg";
@@ -25,11 +24,14 @@ import releves from "../../../public/images/accueil/suivi-releves.jpg";
 import portrait from "../../../public/images/agence/directeur.jpg";
 import styles from "./page.module.css";
 
-export const metadata: Metadata = {
-  title: "L’agence · KAÏA",
-  description: `Découvrez KAÏA, ses métiers en Côte d’Ivoire et au Burkina Faso, et le mot de son président-directeur général, ${DIRECTEUR.nomComplet}.`,
-  alternates: { canonical: "/agence" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const pdg = contenus.directeur(await lirePublications());
+  return {
+    title: "L’agence · KAÏA",
+    description: `Découvrez KAÏA, ses métiers en Côte d’Ivoire et au Burkina Faso, et le mot de son président-directeur général, ${pdg.nomComplet}.`,
+    alternates: { canonical: "/agence" },
+  };
+}
 
 /** Les projets montrés « sur le terrain » : des deux pays, les chantiers livrés d'abord. */
 const TERRAIN = ["epp-abia-koumassi", "chefferie-abia-koumassi", "hotel-akwaba", "aerogare-fada-ngourma", "ursa", "centre-basket-ouagadougou"];
@@ -101,8 +103,11 @@ const TITRE: readonly (readonly [string, boolean])[] = [
  */
 export default async function Agence() {
   const [publications, projets] = await Promise.all([lirePublications(), projetsPublies()]);
-  const histoire = HISTOIRE.map((chapitre, i) => ({ ...chapitre, ...publications[`histoire-${i + 1}`], ...IMAGES_HISTOIRE[i] }));
-  const engagements = ENGAGEMENTS.map((engagement, i) => publications[`engagement-${i + 1}`] ?? engagement);
+  const coord = contenus.coordonnees(publications);
+  const pdg = contenus.directeur(publications);
+  const laConviction = contenus.conviction(publications);
+  const histoire = contenus.histoire(publications).map((chapitre, i) => ({ ...chapitre, ...IMAGES_HISTOIRE[i] }));
+  const engagements = contenus.engagements(publications);
   const terrain = TERRAIN.flatMap((slug) => {
     const p = projets.find((projet) => projet.slug === slug && projet.aUneFiche);
     const vue = p?.vues[p.couverture];
@@ -120,20 +125,20 @@ export default async function Agence() {
   // Une vue « après les travaux » choisie par son nom : un plan large, qui tient dans le diptyque.
   const aujourdhui = vueDe("epp-abia-koumassi", "Un bloc de classes sur la cour");
   const demain = vueDe("centre-basket-ouagadougou");
-  const metiers = EXPERTISES.map((e) => ({ slug: e.slug, court: e.court, titre: e.titre, image: e.image, position: e.position }));
+  const metiers = contenus.expertises(publications).map((e) => ({ slug: e.slug, court: e.court, titre: e.titre, image: e.image, position: e.position }));
 
   const jsonLd = {
     "@context": "https://schema.org",
     ...identiteAgence,
-    slogan: COORDONNEES.slogan,
-    email: COORDONNEES.courriel,
+    slogan: coord.slogan,
+    email: coord.courriel,
     areaServed: PRESENCE.map((p) => ({ "@type": "Country", name: p.pays })),
     employee: {
       "@type": "Person",
-      name: DIRECTEUR.nomComplet,
-      alternateName: DIRECTEUR.nom,
-      jobTitle: DIRECTEUR.fonction,
-      email: DIRECTEUR.courriel,
+      name: pdg.nomComplet,
+      alternateName: pdg.nom,
+      jobTitle: pdg.fonction,
+      email: pdg.courriel,
       image: portrait.src,
     },
   };
@@ -158,7 +163,7 @@ export default async function Agence() {
               ))}
             </h1>
             <div className={styles.ouvertureCote}>
-              <p className={styles.devise}>{COORDONNEES.slogan}</p>
+              <p className={styles.devise}>{coord.slogan}</p>
             </div>
           </div>
 
@@ -204,7 +209,7 @@ export default async function Agence() {
 
         {/* ---------- 2. La conviction ---------- */}
         {aujourdhui && demain && (
-          <Conviction phrase={CONVICTION.phrase} suite={CONVICTION.suite} pays={PRESENCE.map((p) => p.pays)} aujourdhui={aujourdhui} demain={demain} />
+          <Conviction phrase={laConviction.phrase} suite={laConviction.suite} pays={PRESENCE.map((p) => p.pays)} aujourdhui={aujourdhui} demain={demain} />
         )}
 
         {/* ---------- 3. L'histoire ---------- */}
@@ -273,7 +278,7 @@ export default async function Agence() {
               >
                 <Image
                   src={portrait}
-                  alt={`${DIRECTEUR.nom}, président-directeur général de KAÏA, à son bureau.`}
+                  alt={`${pdg.nom}, président-directeur général de KAÏA, à son bureau.`}
                   fill
                   placeholder="blur"
                   sizes="(min-width: 1024px) 38vw, 100vw"
@@ -287,7 +292,7 @@ export default async function Agence() {
                 Le mot du PDG
               </h2>
               <blockquote className={styles.citation}>
-                {DIRECTEUR.mot.map((p, i) =>
+                {pdg.mot.map((p, i) =>
                   i === 0 ? (
                     <p key={i} className={styles.motPremier} data-allume="">
                       <span className={styles.guillemet} aria-hidden="true">
@@ -305,26 +310,26 @@ export default async function Agence() {
 
               <div className={styles.signature} data-fiche="">
                 <p className={styles.nom} data-fait="">
-                  {DIRECTEUR.nomComplet}
+                  {pdg.nomComplet}
                 </p>
                 <p className={styles.fonction} data-fait="">
-                  {DIRECTEUR.fonction}
+                  {pdg.fonction}
                   <br />
-                  {DIRECTEUR.ordre}
+                  {pdg.ordre}
                 </p>
                 <span className={styles.filetClair} data-filet="" aria-hidden="true" />
                 <ul className={styles.domaines} aria-label="Ses domaines" data-fait="">
-                  {DIRECTEUR.domaines.map((d) => (
+                  {pdg.domaines.map((d) => (
                     <li key={d}>{d}</li>
                   ))}
                 </ul>
-                <ul className={styles.joindre} aria-label={`Joindre ${DIRECTEUR.nom}`} data-fait="">
+                <ul className={styles.joindre} aria-label={`Joindre ${pdg.nom}`} data-fait="">
                   <li>
-                    <a href={`mailto:${DIRECTEUR.courriel}`} className={styles.lienClair}>
-                      {DIRECTEUR.courriel}
+                    <a href={`mailto:${pdg.courriel}`} className={styles.lienClair}>
+                      {pdg.courriel}
                     </a>
                   </li>
-                  {DIRECTEUR.telephones.map((t) => (
+                  {pdg.telephones.map((t) => (
                     <li key={t.lien}>
                       <a href={t.lien} className={styles.lienClair} aria-label={`${t.affiche}, ${t.pays}`}>
                         {t.affiche}

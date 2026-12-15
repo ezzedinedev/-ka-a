@@ -7,7 +7,8 @@ import { PiedDePage } from "@/components/pied-de-page/pied-de-page";
 import { Mots } from "@/components/revelation/mots";
 import { Revelation } from "@/components/revelation/revelation";
 import { SiteNav } from "@/components/site-nav/site-nav";
-import { COORDONNEES } from "@/features/accueil/coordonnees";
+import { coordonnees } from "@/features/contenus/fusion";
+import { lirePublications } from "@/features/contenus/publications";
 import { Copier } from "@/features/contact/copier";
 import { FormulaireMessage } from "@/features/contact/message";
 import styles from "@/features/contact/contact.module.css";
@@ -32,7 +33,8 @@ function Fleche() {
   );
 }
 
-export default function Contact() {
+export default async function Contact() {
+  const coord = coordonnees(await lirePublications());
   return (
     <>
       <SiteNav current="/contact" />
@@ -48,19 +50,19 @@ export default function Contact() {
 
           <ul className={styles.lignes}>
             <li className={styles.ligne}>
-              <a href={COORDONNEES.telephone.lien} className={styles.ligneLien}>
+              <a href={coord.telephone.lien} className={styles.ligneLien}>
                 <span className={styles.ligneIcone}>
                   <IconeTelephone />
                 </span>
                 <span className={styles.ligneTexte}>
                   <span className={styles.ligneNom}>Appeler</span>
-                  <span className={styles.ligneValeur}>{COORDONNEES.telephone.affiche}</span>
+                  <span className={styles.ligneValeur}>{coord.telephone.affiche}</span>
                 </span>
               </a>
-              <Copier valeur={COORDONNEES.telephone.affiche.replace(/\s/g, "")} nom="le numéro" />
+              <Copier valeur={coord.telephone.affiche.replace(/\s/g, "")} nom="le numéro" />
             </li>
             <li className={styles.ligne}>
-              <a href={`mailto:${COORDONNEES.courriel}`} className={styles.ligneLien}>
+              <a href={`mailto:${coord.courriel}`} className={styles.ligneLien}>
                 <span className={styles.ligneIcone}>
                   <IconeCourriel />
                 </span>
@@ -68,15 +70,15 @@ export default function Contact() {
                   <span className={styles.ligneNom}>Écrire</span>
                   <span className={`${styles.ligneValeur} ${styles.ligneCourriel}`}>
                     {/* Coupure permise après « @ » seulement, jamais au milieu du domaine. */}
-                    {COORDONNEES.courriel.split("@")[0]}@<wbr />
-                    {COORDONNEES.courriel.split("@")[1]}
+                    {coord.courriel.split("@")[0]}@<wbr />
+                    {coord.courriel.split("@")[1]}
                   </span>
                 </span>
               </a>
-              <Copier valeur={COORDONNEES.courriel} nom="l’adresse e-mail" />
+              <Copier valeur={coord.courriel} nom="l’adresse e-mail" />
             </li>
             <li className={styles.ligne}>
-              <a href={COORDONNEES.whatsapp} target="_blank" rel="noopener noreferrer" className={styles.ligneLien}>
+              <a href={coord.whatsapp} target="_blank" rel="noopener noreferrer" className={styles.ligneLien}>
                 <span className={`${styles.ligneIcone} ${styles.ligneIconeMarque}`}>
                   <IconeWhatsApp />
                 </span>

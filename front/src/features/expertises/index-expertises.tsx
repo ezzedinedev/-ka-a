@@ -5,8 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, type CSSProperties, type PointerEvent } from "react";
 import { Cadre } from "@/components/cadre/cadre";
-import { EXPERTISES } from "@/features/accueil/expertises-data";
 import styles from "./index-expertises.module.css";
+import { useExpertises } from "@/features/contenus/contexte";
 
 const numero = (i: number) => String(i + 1).padStart(2, "0");
 const RESSORT = { stiffness: 140, damping: 18, mass: 0.6 };
@@ -52,6 +52,7 @@ function Roulette({ texte }: { texte: string }) {
  * description. En mode doux : pas d'inclinaison ni de roulement, les photos changent sur place.
  */
 export function IndexExpertises() {
+  const liste = useExpertises();
   const [etat, setEtat] = useState({ actif: 0, precedent: -1 });
   const reduit = useReducedMotion();
   const mx = useMotionValue(0);
@@ -71,12 +72,12 @@ export function IndexExpertises() {
     my.set(0);
   };
 
-  const actif = EXPERTISES[etat.actif];
+  const actif = liste[etat.actif];
 
   return (
     <div className={styles.index} onPointerMove={suivre} onPointerLeave={lacher}>
       <ol className={styles.liste}>
-        {EXPERTISES.map((e, i) => (
+        {liste.map((e, i) => (
           <li key={e.slug} id={e.slug} className={styles.item} data-revele="monte" style={{ "--d": `${Math.min(i, 5) * 70}ms` } as CSSProperties}>
             <Link
               href={`/expertises/${e.slug}`}
@@ -125,7 +126,7 @@ export function IndexExpertises() {
                 <span key={etat.actif} className={styles.compteurChiffre}>
                   {numero(etat.actif)}
                 </span>
-                <span className={styles.compteurTotal}>/ {String(EXPERTISES.length).padStart(2, "0")}</span>
+                <span className={styles.compteurTotal}>/ {String(liste.length).padStart(2, "0")}</span>
               </span>
             }
             bas={
@@ -135,7 +136,7 @@ export function IndexExpertises() {
             }
           >
             <span className={styles.grille} />
-            {EXPERTISES.map((e, i) => (
+            {liste.map((e, i) => (
               <span key={e.slug} className={styles.couche} data-etat={i === etat.actif ? "actif" : i === etat.precedent ? "precedent" : "repos"}>
                 <Image src={e.image} alt="" fill placeholder="blur" sizes="28rem" style={{ objectPosition: e.position }} />
               </span>

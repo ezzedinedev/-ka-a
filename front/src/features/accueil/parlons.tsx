@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Cadre } from "@/components/cadre/cadre";
 import { IconeCourriel, IconeTelephone, IconeWhatsApp } from "@/components/icones/icones";
 import { CLE_PROFIL, PAYS, PRESTATIONS, PROFILS, type Option } from "@/features/demande/options";
-import { COORDONNEES } from "./coordonnees";
+import { useCoordonnees } from "@/features/contenus/contexte";
 import { EXPERTISES } from "./expertises-data";
 import styles from "./parlons.module.css";
 
@@ -85,6 +85,7 @@ function Cartouche({ className, profil, pays, mission }: { className: string; pr
  * remplit. Le profil est celui choisi au premier écran, s'il l'a été.
  */
 export function Parlons() {
+  const coord = useCoordonnees();
   const [profil, setProfil] = useState<string>(PROFILS[0].id);
   const [prestation, setPrestation] = useState<string>(PRESTATIONS[0].id);
   const [pays, setPays] = useState<string>(PAYS[0].id);
@@ -209,23 +210,23 @@ export function Parlons() {
 
         <ul className={styles.direct} aria-label="Nous joindre directement">
           <li>
-            <a href={COORDONNEES.telephone.lien} className={styles.contact}>
+            <a href={coord.telephone.lien} className={styles.contact}>
               <span className={styles.icone}>
                 <IconeTelephone />
               </span>
-              {COORDONNEES.telephone.affiche}
+              {coord.telephone.affiche}
             </a>
           </li>
           <li>
-            <a href={`mailto:${COORDONNEES.courriel}`} className={styles.contact}>
+            <a href={`mailto:${coord.courriel}`} className={styles.contact}>
               <span className={styles.icone}>
                 <IconeCourriel />
               </span>
-              {COORDONNEES.courriel}
+              {coord.courriel}
             </a>
           </li>
           <li>
-            <a href={COORDONNEES.whatsapp} target="_blank" rel="noopener noreferrer" className={styles.contact}>
+            <a href={coord.whatsapp} target="_blank" rel="noopener noreferrer" className={styles.contact}>
               <span className={`${styles.icone} ${styles.iconeMarque}`}>
                 <IconeWhatsApp />
               </span>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { COORDONNEES } from "@/features/accueil/coordonnees";
+import { coordonnees } from "@/features/contenus/fusion";
+import { lirePublications } from "@/features/contenus/publications";
 import { DocumentPublic } from "@/features/informations/document";
 import styles from "@/features/informations/document.module.css";
 
@@ -13,7 +14,8 @@ const rubriques = [
   { id: "droits", titre: "Vos droits et votre contact" },
 ] as const;
 
-export default function Confidentialite() {
+export default async function Confidentialite() {
+  const coord = coordonnees(await lirePublications());
   return (
     <DocumentPublic titre={titre} description={description} confidentialite>
       <div className={styles.lecture}>
@@ -87,8 +89,8 @@ export default function Confidentialite() {
               opposer à leur traitement. Si vous avez une référence de message ou de demande, indiquez-la pour aider l’agence à retrouver votre envoi.
             </p>
             <p>
-              Écrivez à <a href={"mailto:" + COORDONNEES.courriel}>{COORDONNEES.courriel}</a>. L’identité du responsable du traitement et ses coordonnées
-              dédiées restent à confirmer.
+              Écrivez à <a href={"mailto:" + coord.courriel}>{coord.courriel}</a>. L’identité du responsable du traitement et ses coordonnées dédiées restent à
+              confirmer.
             </p>
             <p>
               Pour vous informer sur vos droits :{" "}
