@@ -40,6 +40,8 @@ export function SiteNav({ current, surImage = false }: { current: string; surIma
   const [open, setOpen] = useState(false);
   const sheetId = useId();
   const menuRef = useRef<HTMLButtonElement>(null);
+  const barreRef = useRef<HTMLElement>(null);
+  const ouvertRef = useRef(open);
 
   const place = useCallback((index: number, animate: boolean) => {
     const list = listRef.current;
@@ -85,6 +87,39 @@ export function SiteNav({ current, surImage = false }: { current: string; surIma
     return () => window.removeEventListener("resize", onResize);
   }, [activeIndex, place]);
 
+  // Le menu ouvert, lu par l'écoute du défilement sans la réinstaller.
+  useEffect(() => {
+    ouvertRef.current = open;
+  }, [open]);
+
+  /*
+   * La barre suit la lecture : elle prend un fond dépoli dès qu'on a quitté le haut de page,
+   * s'efface quand on descend et revient dès qu'on remonte. Attributs posés après l'hydratation.
+   */
+  useEffect(() => {
+    const barre = barreRef.current;
+    if (!barre) return;
+    let dernier = window.scrollY;
+    let image = 0;
+    const lire = () => {
+      image = 0;
+      const y = window.scrollY;
+      barre.toggleAttribute("data-defile", y > 24);
+      if (y > dernier + 6 && y > 220 && !ouvertRef.current) barre.setAttribute("data-cache", "");
+      else if (y < dernier - 6 || y <= 220) barre.removeAttribute("data-cache");
+      dernier = y;
+    };
+    const surDefilement = () => {
+      if (!image) image = requestAnimationFrame(lire);
+    };
+    lire();
+    window.addEventListener("scroll", surDefilement, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", surDefilement);
+      cancelAnimationFrame(image);
+    };
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
@@ -98,7 +133,7 @@ export function SiteNav({ current, surImage = false }: { current: string; surIma
   }, [open]);
 
   return (
-    <header className={styles.barre} style={{ viewTransitionName: "kaia-barre" }} data-sur-image={surImage || undefined}>
+    <header ref={barreRef} className={styles.barre} style={{ viewTransitionName: "kaia-barre" }} data-sur-image={surImage || undefined}>
       <Link href="/" className={styles.logo} aria-label="KAÏA, accueil">
         {/* eslint-disable-next-line @next/next/no-img-element -- logo vectoriel, aucune optimisation utile */}
         <img src="/marque/kaia-logo.svg" alt="" width={1293} height={1102} />

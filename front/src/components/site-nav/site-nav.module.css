@@ -5,7 +5,7 @@
  */
 
 .barre {
-  position: absolute;
+  position: fixed;
   inset: 0 0 auto;
   z-index: 50;
   display: flex;
@@ -16,7 +16,31 @@
   padding-inline: 1.25rem;
   transition:
     opacity 600ms ease 200ms,
-    transform 800ms var(--ease-kaia) 200ms;
+    transform 800ms var(--ease-kaia) 200ms,
+    translate 500ms var(--ease-kaia),
+    height 400ms var(--ease-kaia),
+    inset 400ms var(--ease-kaia),
+    background-color 300ms ease,
+    box-shadow 300ms ease;
+}
+
+/* Hors du haut de page : un fond dépoli et une barre plus basse. */
+.barre[data-defile] {
+  height: 4.25rem;
+  background: rgb(255 255 255 / 0.84);
+  box-shadow: 0 1px 0 rgb(14 21 37 / 0.06);
+  backdrop-filter: blur(16px) saturate(1.4);
+}
+
+/* En descendant, elle s'efface ; elle revient dès qu'on remonte. */
+.barre[data-cache] {
+  translate: 0 -110%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barre {
+    transition: none;
+  }
 }
 
 @media (min-width: 768px) {
@@ -56,11 +80,11 @@
 }
 
 /* Sur une photo : le logo sur une pastille blanche, comme une encoche, et le lien discret en blanc. */
-.barre[data-sur-image] {
+.barre[data-sur-image]:not([data-defile]) {
   inset: 0.75rem 0.75rem auto;
 }
 
-.barre[data-sur-image] .logo {
+.barre[data-sur-image]:not([data-defile]) .logo {
   display: grid;
   place-items: center;
   padding: 0.4rem 0.65rem;
@@ -68,17 +92,17 @@
   background: #fff;
 }
 
-.barre[data-sur-image] .logo img {
+.barre[data-sur-image]:not([data-defile]) .logo img {
   height: 2.25rem;
 }
 
 @media (min-width: 768px) {
-  .barre[data-sur-image] .logo img {
+  .barre[data-sur-image]:not([data-defile]) .logo img {
     height: 2.6rem;
   }
 }
 
-.barre[data-sur-image] .discret {
+.barre[data-sur-image]:not([data-defile]) .discret {
   color: #fff;
 }
 
