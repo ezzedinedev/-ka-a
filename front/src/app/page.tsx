@@ -13,7 +13,8 @@ import { projetsPublies } from "@/features/contenus/publications";
 import { Splash } from "@/features/splash/splash";
 
 const titre = "KAÏA · Agence d’architecture et de développement immobilier";
-const description = "KAÏA accompagne les projets d’architecture et de construction en Côte d’Ivoire et au Burkina Faso. Découvrez les métiers de l’agence et ses projets.";
+const description =
+  "KAÏA accompagne les projets d’architecture et de construction en Côte d’Ivoire et au Burkina Faso. Découvrez les métiers de l’agence et ses projets.";
 
 export const metadata: Metadata = {
   title: titre,

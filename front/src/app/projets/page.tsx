@@ -5,11 +5,12 @@ import { PiedDePage } from "@/components/pied-de-page/pied-de-page";
 import { Mots } from "@/components/revelation/mots";
 import { Revelation } from "@/components/revelation/revelation";
 import { SiteNav } from "@/components/site-nav/site-nav";
-import { projetsPublies } from "@/features/contenus/publications";
+import { lirePublications, projetsPublies } from "@/features/contenus/publications";
 import { Catalogue, type Carte } from "@/features/projets/catalogue";
 import { Planche } from "@/features/projets/planche";
 import { FAMILLES } from "@/features/projets/projets-data";
 import styles from "./page.module.css";
+import { page } from "@/features/contenus/fusion";
 
 export const metadata: Metadata = {
   title: "Nos projets · KAÏA",
@@ -32,6 +33,7 @@ function Fleche() {
  * projets, filtrable par famille. Les chiffres de l'en-tête ne disent que ce que montre la page.
  */
 export default async function PageProjets() {
+  const textes = page(await lirePublications(), "page-projets");
   const projets = await projetsPublies();
   const [vedette, ...autres] = projets;
 
@@ -68,9 +70,7 @@ export default async function PageProjets() {
             <Mots texte="Nos projets" delai={80} />
           </h1>
           <div className={styles.enteteDroite}>
-            <p className={styles.chapeau}>
-              Découvrez une sélection de nos études en images de synthèse et de nos chantiers en photos, avant et après les travaux.
-            </p>
+            <p className={styles.chapeau}>{textes.chapeau}</p>
             <dl className={styles.reperes}>
               {reperes.map((r, i) => (
                 <div key={r.libelle} className={styles.repere} style={{ "--d": `${200 + i * 90}ms` } as CSSProperties}>
@@ -120,7 +120,7 @@ export default async function PageProjets() {
           <div className={styles.tousTete}>
             <span className={styles.filetHaut} data-revele="trait" aria-hidden="true" />
             <h2 id="tous-titre" className={styles.sectionTitre} data-revele="monte">
-              Explorer les projets
+              {textes.tousTitre}
             </h2>
           </div>
           <Catalogue cartes={cartes} familles={FAMILLES} />
@@ -130,10 +130,10 @@ export default async function PageProjets() {
         <section aria-labelledby="votre-titre" className={styles.votre}>
           <span className={styles.filetHaut} data-revele="trait" aria-hidden="true" />
           <h2 id="votre-titre" className={styles.votreTitre} data-revele="monte">
-            Un projet à nous confier ?
+            {textes.votreTitre}
           </h2>
           <p className={styles.votreTexte} data-revele="monte">
-            Dites-nous où se situe votre projet et ce que vous envisagez de construire ou de rénover.
+            {textes.votreTexte}
           </p>
           <div className={styles.votreAction} data-revele="monte">
             <Link href="/parlons-de-votre-projet" className={styles.action}>

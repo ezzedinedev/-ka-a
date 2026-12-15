@@ -1,16 +1,18 @@
 import type { MetadataRoute } from "next";
 import { EXPERTISES } from "@/features/accueil/expertises-data";
 import { adresseAccueil } from "@/features/agence/identite-site";
-import { AVEC_FICHE } from "@/features/projets/projets-data";
+import { projetsPublies } from "@/features/contenus/publications";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Projets du code et projets ajoutés depuis le tableau de bord, dès qu'ils ont une fiche.
+  const fiches = (await projetsPublies()).filter((p) => p.aUneFiche);
   const chemins = [
     "/",
     "/agence",
     "/expertises",
     ...EXPERTISES.map(({ slug }) => `/expertises/${slug}`),
     "/projets",
-    ...AVEC_FICHE.map(({ slug }) => `/projets/${slug}`),
+    ...fiches.map(({ slug }) => `/projets/${slug}`),
     "/contact",
     "/parlons-de-votre-projet",
     "/mentions-legales",

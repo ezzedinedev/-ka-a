@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, type ReactNode, useContext, useMemo } from "react";
-import { coordonnees, etapes, expertises, type Publications } from "./fusion";
+import { coordonnees, etapes, expertises, page, type Publications } from "./fusion";
+import type { ClePage } from "./pages-data";
 
 /**
  * Les contenus publiés, pour les composants du navigateur (formulaires, planches animées).
@@ -27,4 +28,9 @@ export function useExpertises() {
 export function useEtapes() {
   const publications = useContext(Contexte);
   return useMemo(() => etapes(publications), [publications]);
+}
+
+export function usePage<C extends ClePage>(cle: C) {
+  const publications = useContext(Contexte);
+  return useMemo(() => page(publications, cle), [publications, cle]);
 }

@@ -8,20 +8,22 @@ import { Attente, Etat, ecran } from "@/features/espace/ecran";
 import { useLecture } from "@/features/espace/lecture";
 import { ErreurSession, requeteSession } from "@/lib/api-session";
 import type { Rubrique, Valeur, Valeurs, Vue } from "./catalogue";
+import { ChampImage, ChampImages, srcImage, type ImageRef } from "./champs-images";
 import styles from "./editeur.module.css";
 
 const url = "/api/v1/administration/contenus";
 
 /** La forme d'un champ, telle que l'API la décrit (App\Contenus\Registre). */
 type Champ = {
-  type: "ligne" | "texte" | "paragraphes" | "liste" | "telephone" | "courriel" | "vue";
+  type: "ligne" | "texte" | "paragraphes" | "liste" | "telephone" | "courriel" | "vue" | "choix" | "image" | "images";
   libelle: string;
   aide?: string;
   max: number;
   nombre?: number;
   facultatif?: boolean;
+  options?: Record<string, string>;
 };
-type Forme = { section: string; libelle: string; champs: Record<string, Champ> };
+type Forme = { section: string; libelle: string; ajout?: boolean; champs: Record<string, Champ> };
 type Version = { version: number; brouillon: Valeurs | null; publication: Valeurs | null };
 type Reponse = { rubriques: Record<string, Forme>; contenus: Record<string, Version>; peut_publier: boolean };
 
@@ -130,6 +132,7 @@ function Formulaire({
   peutPublier,
   actualiser,
   verrouiller,
+  retirer,
 }: {
   rubrique: Rubrique;
   forme: Forme;
@@ -137,6 +140,7 @@ function Formulaire({
   peutPublier: boolean;
   actualiser: (version: Version) => void;
   verrouiller: (valeur: boolean) => void;
+  retirer?: () => void;
 }) {
   const prefixe = useId();
   const initial = lire(rubrique, etat);
@@ -147,7 +151,9 @@ function Formulaire({
   const [conflit, constaterConflit] = useState(false);
   const modifie = !egal(saisie, initial);
   const publiable = peutPublier && !!etat.brouillon && !modifie;
-  const champs = Object.entries(forme.champs).filter(([, champ]) => champ.type !== "vue" || rubrique.vues);
+  const deposees = ((forme.ajout ? saisie.vues : saisie.ajouts) as ImageRef[] | undefined) ?? [];
+  const vues: Vue[] = [...(rubrique.vues ?? []), ...deposees.map((i, k) => ({ nom: i.nom || `Image ${k + 1}`, src: srcImage(i.fichier), alt: i.alt }))];
+  const champs = Object.entries(forme.champs).filter(([, champ]) => champ.type !== "vue" || vues.length > 0);
 
   function changer(nom: string, valeur: Valeur) {
     const suivante = { ...saisie, [nom]: valeur };
@@ -155,16 +161,21 @@ function Formulaire({
     verrouiller(!egal(suivante, initial));
   }
 
-  /** Ce qui part à l'API : les listes facultatives vides ne sont pas envoyées. */
-  function charge(): Valeurs {
-    const resultat: Valeurs = {};
+  /** Ce qui part à l'API : les champs facultatifs vides ne sont pas envoyés. */
+  function charge(): Record<string, unknown> {
+    const resultat: Record<string, unknown> = {};
+    const image = (i: ImageRef) => ({ fichier: i.fichier, alt: i.alt.trim(), ...(i.nom?.trim() ? { nom: i.nom.trim() } : {}) });
     for (const [nom, champ] of Object.entries(forme.champs)) {
       const valeur = saisie[nom];
       if (valeur === undefined) continue;
-      if (Array.isArray(valeur)) {
-        const pleins = valeur.map((v) => v.trim()).filter(Boolean);
-        if (pleins.length === 0 && champ.facultatif) continue;
-        resultat[nom] = pleins;
+      if (champ.type === "image") {
+        if (typeof valeur === "object" && !Array.isArray(valeur)) resultat[nom] = image(valeur);
+      } else if (champ.type === "images") {
+        const liste = (valeur as ImageRef[]).map(image);
+        if (liste.length > 0 || !champ.facultatif) resultat[nom] = liste;
+      } else if (Array.isArray(valeur)) {
+        const pleins = (valeur as string[]).map((v) => v.trim()).filter(Boolean);
+        if (pleins.length > 0 || !champ.facultatif) resultat[nom] = pleins;
       } else resultat[nom] = typeof valeur === "string" ? valeur.trim() : valeur;
     }
     return resultat;
@@ -183,7 +194,7 @@ function Formulaire({
         body: JSON.stringify(publication ? { version: etat.version } : { version: etat.version, ...envoi }),
       });
       reussi = true;
-      actualiser(publication ? { version: reponse.version, brouillon: null, publication: initial } : { ...etat, version: reponse.version, brouillon: envoi });
+      actualiser(publication ? { version: reponse.version, brouillon: null, publication: initial } : { ...etat, version: reponse.version, brouillon: saisie });
     } catch (e) {
       echouer(expliquer(e));
       if (e instanceof ErreurSession) definirErreurs(e.erreurs ?? {});
@@ -191,6 +202,19 @@ function Formulaire({
     } finally {
       patienter(false);
       verrouiller(!reussi && modifie);
+    }
+  }
+
+  async function supprimer() {
+    if (!retirer || !window.confirm(`Retirer définitivement « ${rubrique.nom} » du site et du tableau de bord ?`)) return;
+    patienter(true);
+    try {
+      await requeteSession(url + "/" + rubrique.cle, { method: "DELETE" });
+      verrouiller(false);
+      retirer();
+    } catch (e) {
+      echouer(expliquer(e));
+      patienter(false);
     }
   }
 
@@ -239,7 +263,7 @@ function Formulaire({
           const decrit = [champ.aide && `${id}-aide`, fautes.length > 0 && `${id}-erreur`].filter(Boolean).join(" ") || undefined;
           return (
             <div key={nom} className={ecran.champ}>
-              {champ.type === "vue" || champ.type === "paragraphes" || champ.type === "liste" ? (
+              {["vue", "paragraphes", "liste", "image", "images"].includes(champ.type) ? (
                 <p id={id} className={styles.couvertureTitre}>
                   {champ.libelle}
                   {champ.facultatif && <span className={styles.facultatif}> (facultatif)</span>}
@@ -252,10 +276,37 @@ function Formulaire({
                   {champ.aide}
                 </p>
               )}
-              {champ.type === "vue" && rubrique.vues ? (
-                <ChampVue id={id} vues={rubrique.vues} valeur={typeof valeur === "number" ? valeur : 0} changer={(v) => changer(nom, v)} />
+              {champ.type === "vue" ? (
+                <ChampVue id={id} vues={vues} valeur={typeof valeur === "number" ? valeur : 0} changer={(v) => changer(nom, v)} />
+              ) : champ.type === "image" ? (
+                <ChampImage
+                  id={id}
+                  valeur={valeur && typeof valeur === "object" && !Array.isArray(valeur) ? valeur : undefined}
+                  actuelle={rubrique.actuelles?.[nom]}
+                  desactive={occupe}
+                  changer={(v) => changer(nom, v as Valeur)}
+                />
+              ) : champ.type === "images" ? (
+                <ChampImages
+                  id={id}
+                  valeur={(valeur as ImageRef[] | undefined) ?? []}
+                  maximum={champ.nombre ?? 40}
+                  desactive={occupe}
+                  changer={(v) => changer(nom, v)}
+                />
+              ) : champ.type === "choix" ? (
+                <select id={id} value={String(valeur ?? "")} aria-describedby={decrit} onChange={(e) => changer(nom, e.target.value)}>
+                  <option value="" disabled>
+                    Choisir…
+                  </option>
+                  {Object.entries(champ.options ?? {}).map(([cle, libelle]) => (
+                    <option key={cle} value={cle}>
+                      {libelle}
+                    </option>
+                  ))}
+                </select>
               ) : champ.type === "paragraphes" || champ.type === "liste" ? (
-                <ChampListe id={id} champ={champ} valeur={Array.isArray(valeur) ? valeur : []} changer={(v) => changer(nom, v)} />
+                <ChampListe id={id} champ={champ} valeur={Array.isArray(valeur) ? (valeur as string[]) : []} changer={(v) => changer(nom, v)} />
               ) : champ.type === "texte" ? (
                 <>
                   <textarea
@@ -335,6 +386,61 @@ function Formulaire({
           </button>
         )}
         {!modifie && etat.brouillon && !peutPublier && <p className={ecran.aide}>La direction relira ce brouillon avant de le mettre en ligne.</p>}
+        {retirer && (
+          <button type="button" className={ecran.bouton} data-variante="discret" data-ton="danger" disabled={occupe} onClick={() => void supprimer()}>
+            <Icone nom="corbeille" taille={16} />
+            Retirer ce projet
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}
+
+/** Crée un projet à partir de son titre ; il reste invisible sur le site tant qu'il n'est pas publié. */
+function NouveauProjet({ desactive, cree }: { desactive: boolean; cree: (cle: string) => void }) {
+  const [ouvert, ouvrir] = useState(false);
+  const [titre, definirTitre] = useState("");
+  const [occupe, patienter] = useState(false);
+  const [erreur, echouer] = useState("");
+
+  async function creer(e: FormEvent) {
+    e.preventDefault();
+    patienter(true);
+    echouer("");
+    try {
+      const reponse = await requeteSession<{ cle: string }>(url + "/projets", { method: "POST", body: JSON.stringify({ titre }) });
+      definirTitre("");
+      ouvrir(false);
+      cree(reponse.cle);
+    } catch (erreurEnvoi) {
+      echouer(erreurEnvoi instanceof ErreurSession ? (Object.values(erreurEnvoi.erreurs).flat()[0] ?? erreurEnvoi.message) : expliquer(erreurEnvoi));
+    } finally {
+      patienter(false);
+    }
+  }
+
+  if (!ouvert)
+    return (
+      <button type="button" className={ecran.bouton} disabled={desactive} onClick={() => ouvrir(true)}>
+        <Icone nom="plus" taille={16} />
+        Nouveau projet
+      </button>
+    );
+  return (
+    <form onSubmit={creer} className={styles.nouveau}>
+      <div className={ecran.champ}>
+        <label htmlFor="titre-nouveau-projet">Titre du nouveau projet</label>
+        <input id="titre-nouveau-projet" autoFocus required minLength={3} maxLength={180} value={titre} onChange={(e) => definirTitre(e.target.value)} />
+        {erreur && <p className={styles.erreurChamp}>{erreur}</p>}
+      </div>
+      <div className={styles.elementActions}>
+        <button type="submit" className={ecran.bouton} disabled={occupe || titre.trim().length < 3}>
+          {occupe ? "Création…" : "Créer le projet"}
+        </button>
+        <button type="button" className={styles.petit} onClick={() => ouvrir(false)}>
+          Annuler
+        </button>
       </div>
     </form>
   );
@@ -359,7 +465,20 @@ export function Editeur({ catalogue }: { catalogue: Rubrique[] }) {
   const donnees = lecture.donnees;
   const contenus = { ...donnees.contenus, ...locales };
   // Seules les rubriques que l'API connaît sont proposées.
-  const disponibles = catalogue.filter((r) => donnees.rubriques[r.cle]);
+  const ajoutes: Rubrique[] = Object.entries(donnees.rubriques)
+    .filter(([, forme]) => forme.ajout)
+    .map(([cleAjout]) => {
+      const etat = contenus[cleAjout];
+      const titre = (etat?.brouillon ?? etat?.publication)?.titre;
+      return {
+        cle: cleAjout,
+        section: "Projets ajoutés",
+        nom: typeof titre === "string" && titre ? titre : "Projet sans titre",
+        page: `/projets/${cleAjout.slice("ajout-".length)}`,
+        initial: {},
+      };
+    });
+  const disponibles = [...ajoutes, ...catalogue.filter((r) => donnees.rubriques[r.cle])];
   const cherche = filtre.trim().toLocaleLowerCase("fr");
   const visibles = cherche ? disponibles.filter((r) => `${r.nom} ${r.section}`.toLocaleLowerCase("fr").includes(cherche)) : disponibles;
   const rubrique = disponibles.find((r) => r.cle === cle) ?? disponibles[0];
@@ -380,6 +499,13 @@ export function Editeur({ catalogue }: { catalogue: Rubrique[] }) {
           <label htmlFor="filtre-contenus">Rechercher un contenu</label>
           <input id="filtre-contenus" type="search" value={filtre} onChange={(e) => filtrer(e.target.value)} placeholder="Projet, métier, rubrique…" />
         </div>
+        <NouveauProjet
+          desactive={verrou}
+          cree={(nouvelle) => {
+            choisir(nouvelle);
+            reprendre(essai + 1);
+          }}
+        />
         {verrou && <p className={styles.verrou}>Enregistrez ou annulez vos modifications pour changer de contenu.</p>}
         {sections.length === 0 && <p className={ecran.aide}>Aucun contenu ne correspond à « {filtre} ».</p>}
         {sections.map((section) => (
@@ -416,6 +542,14 @@ export function Editeur({ catalogue }: { catalogue: Rubrique[] }) {
           etat={version}
           peutPublier={donnees.peut_publier}
           actualiser={(valeur) => definirLocales({ ...locales, [rubrique.cle]: valeur })}
+          retirer={
+            donnees.rubriques[rubrique.cle].ajout && donnees.peut_publier
+              ? () => {
+                  choisir(catalogue[0].cle);
+                  reprendre(essai + 1);
+                }
+              : undefined
+          }
           verrouiller={verrouiller}
         />
       </section>

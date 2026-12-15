@@ -7,7 +7,7 @@ import { PiedDePage } from "@/components/pied-de-page/pied-de-page";
 import { Mots } from "@/components/revelation/mots";
 import { Revelation } from "@/components/revelation/revelation";
 import { SiteNav } from "@/components/site-nav/site-nav";
-import { coordonnees } from "@/features/contenus/fusion";
+import { coordonnees, page } from "@/features/contenus/fusion";
 import { lirePublications } from "@/features/contenus/publications";
 import { Copier } from "@/features/contact/copier";
 import { FormulaireMessage } from "@/features/contact/message";
@@ -34,7 +34,9 @@ function Fleche() {
 }
 
 export default async function Contact() {
-  const coord = coordonnees(await lirePublications());
+  const publications = await lirePublications();
+  const coord = coordonnees(publications);
+  const textes = page(publications, "page-contact");
   return (
     <>
       <SiteNav current="/contact" />
@@ -45,7 +47,7 @@ export default async function Contact() {
             <h1 id="contact-titre" className={styles.titre}>
               <Mots texte="Contact" delai={80} />
             </h1>
-            <p className={styles.chapeau}>Pour poser une question, proposer un partenariat ou envoyer une candidature, contactez notre équipe.</p>
+            <p className={styles.chapeau}>{textes.chapeau}</p>
           </div>
 
           <ul className={styles.lignes}>
@@ -102,12 +104,12 @@ export default async function Contact() {
             <h2 id="message-titre" className={styles.sectionTitre}>
               Laissez-nous un message
             </h2>
-            <p className={styles.sectionTexte}>Nous vous répondrons par e-mail ou par téléphone si vous nous laissez un numéro.</p>
+            <p className={styles.sectionTexte}>{textes.messageTexte}</p>
 
             <Link href="/parlons-de-votre-projet" className={styles.projet}>
               <span className={styles.projetTexte}>
-                <span className={styles.projetTitre}>Un projet à nous confier ?</span>
-                <span className={styles.projetSous}>Précisez le lieu du projet et l’accompagnement que vous recherchez.</span>
+                <span className={styles.projetTitre}>{textes.projetTitre}</span>
+                <span className={styles.projetSous}>{textes.projetTexte}</span>
               </span>
               <Batiment avance={100} className={styles.projetDessin} />
               <span className={styles.projetAction}>

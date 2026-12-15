@@ -7,9 +7,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { ETAPES } from "./demarche-data";
 import { EXPERTISES } from "./expertises-data";
 import styles from "./manifeste.module.css";
-
-/* Phrase de KAÏA (premier écran de « L'agence ») ; les mots marqués * passent en bleu. */
-const PHRASE = "Construire son patrimoine, c’est d’abord avoir *une *vision, faire *un *choix et agir *avec *confiance.";
+import { usePage } from "@/features/contenus/contexte";
 
 const CHIFFRES: { valeur: number; nom: string; detail: string; href: string }[] = [
   { valeur: EXPERTISES.length, nom: "Expertises", detail: "De l’architecture à la formation, sous un même toit.", href: "/expertises" },
@@ -34,6 +32,8 @@ function Fleche() {
  * entier et les chiffres sont posés.
  */
 export function Manifeste() {
+  // Phrase de KAÏA, modifiable depuis le tableau de bord ; les mots marqués * passent en bleu.
+  const phrase = usePage("page-accueil").manifeste;
   const racine = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -61,7 +61,7 @@ export function Manifeste() {
     return () => ctx.revert();
   }, []);
 
-  const mots: ReactNode[] = PHRASE.split(" ").map((brut, i, tous) => {
+  const mots: ReactNode[] = phrase.split(" ").map((brut, i, tous) => {
     const fort = brut.startsWith("*");
     const mot = fort ? brut.slice(1) : brut;
     return (

@@ -6,6 +6,8 @@ import { Revelation } from "@/components/revelation/revelation";
 import { SiteNav } from "@/components/site-nav/site-nav";
 import { IndexExpertises } from "@/features/expertises/index-expertises";
 import styles from "./page.module.css";
+import { lirePublications } from "@/features/contenus/publications";
+import { page } from "@/features/contenus/fusion";
 
 export const metadata: Metadata = {
   title: "Nos expertises · KAÏA",
@@ -27,7 +29,8 @@ function Fleche() {
  * (features/expertises/index-expertises). Le titre monte mot à mot au chargement ; les lignes
  * entrent au défilement. En mode doux, tout est posé d'emblée.
  */
-export default function Expertises() {
+export default async function Expertises() {
+  const textes = page(await lirePublications(), "page-expertises");
   return (
     <>
       <SiteNav current="/expertises" />
@@ -37,9 +40,7 @@ export default function Expertises() {
             <Mots texte="Nos expertises" delai={80} />
           </h1>
           <div className={styles.intro}>
-            <p className={styles.chapeau}>
-              Étudier un terrain, concevoir un bâtiment, organiser les travaux : découvrez comment KAÏA peut vous accompagner.
-            </p>
+            <p className={styles.chapeau}>{textes.chapeau}</p>
           </div>
         </header>
 
@@ -48,10 +49,10 @@ export default function Expertises() {
         <section aria-labelledby="hesitation-titre" className={styles.hesitation}>
           <span className={styles.hesitationFilet} data-revele="trait" aria-hidden="true" />
           <h2 id="hesitation-titre" className={styles.hesitationTitre} data-revele="monte">
-            Quelle prestation choisir ?
+            {textes.hesitationTitre}
           </h2>
           <p className={styles.hesitationTexte} data-revele="monte">
-            Parlez-nous de votre projet. Nous vous aiderons à choisir la prestation adaptée.
+            {textes.hesitationTexte}
           </p>
           <div className={styles.hesitationAction} data-revele="monte">
             <Link href="/contact#message-titre" className={styles.action}>

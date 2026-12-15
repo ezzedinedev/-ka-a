@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ETAPES } from "./demarche-data";
 import type { Maquette } from "./maquette";
 import styles from "./demarche.module.css";
-import { useEtapes } from "@/features/contenus/contexte";
+import { useEtapes, usePage } from "@/features/contenus/contexte";
 
 const N = ETAPES.length;
 const deux = (n: number) => String(n).padStart(2, "0");
@@ -36,7 +36,6 @@ function allerA(el: HTMLElement, i: number) {
 }
 
 const TITRE = "Notre démarche";
-const CHAPEAU = "De la première étude à la vie du bâtiment, une même équipe vous accompagne à chaque étape.";
 
 /**
  * « Notre démarche » : du plan au bâtiment. Sur le bleu nuit d'un tirage de plan, une maquette
@@ -45,6 +44,7 @@ const CHAPEAU = "De la première étude à la vie du bâtiment, une même équip
  * dit où l'on en est et mène à chaque étape. Sans WebGL, les cinq étapes en liste.
  */
 export function Demarche() {
+  const textes = usePage("page-accueil");
   const liste = useEtapes();
   const peut3d = useSyncExternalStore(rien, lireWebgl, () => null);
   const [perdu, setPerdu] = useState(false);
@@ -119,7 +119,7 @@ export function Demarche() {
       <h2 id="demarche-titre" className={styles.titre}>
         {TITRE}
       </h2>
-      <p className={styles.chapeau}>{CHAPEAU}</p>
+      <p className={styles.chapeau}>{textes.demarcheChapeau}</p>
     </div>
   );
 

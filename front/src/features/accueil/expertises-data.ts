@@ -39,7 +39,8 @@ export const EXPERTISES: readonly Expertise[] = [
     titre: "Architecture",
     titreRecherche: "Architecture et conception de bâtiments",
     court: "Architecture",
-    description: "KAÏA conçoit votre bâtiment, de la première esquisse aux plans. Vos usages, le terrain et les contraintes environnementales guident les choix de conception.",
+    description:
+      "KAÏA conçoit votre bâtiment, de la première esquisse aux plans. Vos usages, le terrain et les contraintes environnementales guident les choix de conception.",
     domaines: [
       "Conception de bâtiments et d’espaces",
       "Adaptation aux usages et au contexte",
@@ -59,8 +60,7 @@ export const EXPERTISES: readonly Expertise[] = [
     titre: "Étude génie civil",
     titreRecherche: "Études de génie civil et dimensionnement des structures",
     court: "Génie civil",
-    description:
-      "KAÏA étudie les contraintes de votre ouvrage, dimensionne sa structure et coordonne les études techniques du projet.",
+    description: "KAÏA étudie les contraintes de votre ouvrage, dimensionne sa structure et coordonne les études techniques du projet.",
     domaines: [
       "Études techniques des ouvrages et infrastructures",
       "Analyse des contraintes",
@@ -97,7 +97,8 @@ export const EXPERTISES: readonly Expertise[] = [
     titre: "Urbanisme, étude d’aménagement et de développement territorial",
     titreRecherche: "Urbanisme et études d’aménagement du territoire",
     court: "Urbanisme",
-    description: "Vous préparez un projet d’aménagement ? KAÏA étudie le territoire et ses usages pour vous aider à définir les espaces et les équipements à prévoir.",
+    description:
+      "Vous préparez un projet d’aménagement ? KAÏA étudie le territoire et ses usages pour vous aider à définir les espaces et les équipements à prévoir.",
     domaines: ["Analyse des territoires", "Planification spatiale", "Études urbaines", "Programmation", "Aménagement durable des espaces et des équipements"],
     etapes: [0],
     image: urbanisme,
@@ -144,7 +145,8 @@ export const EXPERTISES: readonly Expertise[] = [
     titre: "Formation, expertise et conseil professionnel",
     titreRecherche: "Formation et conseil technique pour les professionnels de la construction",
     court: "Formation et conseil",
-    description: "Vous souhaitez former une équipe ou obtenir un avis technique sur un projet ? KAÏA propose des formations, des missions d’expertise et du conseil dans ses domaines d’intervention.",
+    description:
+      "Vous souhaitez former une équipe ou obtenir un avis technique sur un projet ? KAÏA propose des formations, des missions d’expertise et du conseil dans ses domaines d’intervention.",
     domaines: ["Renforcement des compétences", "Accompagnement technique", "Missions d’expertise", "Conseil professionnel"],
     image: formation,
     alt: "Deux professionnels échangeant devant un projet de maison en 3D sur un ordinateur portable.",

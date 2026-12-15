@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { EXPERTISES } from "./expertises-data";
 import styles from "./expertises.module.css";
-import { useExpertises } from "@/features/contenus/contexte";
+import { useExpertises, usePage } from "@/features/contenus/contexte";
 
 const N = EXPERTISES.length;
 
@@ -31,6 +31,7 @@ const deux = (n: number) => String(n).padStart(2, "0");
  * Téléphone et tablette : une bande de cartes qu'on fait glisser au doigt, sans scène figée.
  */
 export function Expertises() {
+  const textes = usePage("page-accueil");
   const liste = useExpertises();
   const [active, setActive] = useState(0);
   const [precedente, setPrecedente] = useState<number | null>(null);
@@ -170,7 +171,7 @@ export function Expertises() {
         <h2 className={styles.titre}>
           Nos expertises<span className={styles.nombre}>({N})</span>
         </h2>
-        <p className={styles.chapeau}>De la première étude à la gestion du patrimoine, KAÏA intervient sur toute la vie d’un ouvrage.</p>
+        <p className={styles.chapeau}>{textes.expertisesChapeau}</p>
         <ul className={styles.bande}>
           {liste.map((e, i) => (
             <li key={e.slug} className={styles.fiche}>

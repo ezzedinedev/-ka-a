@@ -6,11 +6,11 @@ import { Cadre } from "@/components/cadre/cadre";
 import { PiedDePage } from "@/components/pied-de-page/pied-de-page";
 import { Revelation } from "@/components/revelation/revelation";
 import { SiteNav } from "@/components/site-nav/site-nav";
-import { VUES as VUES_FADA } from "@/features/accueil/projets-data";
 import { AgenceMotion } from "@/features/agence/agence-motion";
 import { Engagements } from "@/features/agence/engagements";
 import { PRESENCE } from "@/features/agence/agence-data";
 import { Conviction } from "@/features/agence/conviction";
+import { IMAGES_HISTOIRE, PHOTO_OUVERTURE as equipe, PORTRAIT as portrait } from "@/features/agence/images-agence";
 import { Metiers } from "@/features/agence/metiers";
 import { identiteAgence } from "@/features/agence/identite-site";
 import { Recit } from "@/features/agence/recit";
@@ -18,10 +18,6 @@ import { Terrain } from "@/features/agence/terrain";
 import * as contenus from "@/features/contenus/fusion";
 import { lirePublications, projetsPublies } from "@/features/contenus/publications";
 import { FicheMotion } from "@/features/projets/fiche-motion";
-import equipe from "../../../public/images/accueil/equipe-chantier.jpg";
-import esquisse from "../../../public/images/accueil/esquisse.jpg";
-import releves from "../../../public/images/accueil/suivi-releves.jpg";
-import portrait from "../../../public/images/agence/directeur.jpg";
 import styles from "./page.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -35,13 +31,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Les projets montrés « sur le terrain » : des deux pays, les chantiers livrés d'abord. */
 const TERRAIN = ["epp-abia-koumassi", "chefferie-abia-koumassi", "hotel-akwaba", "aerogare-fada-ngourma", "ursa", "centre-basket-ouagadougou"];
-
-/** Une image par chapitre de l'histoire (sources : docs/sources-photos.md). */
-const IMAGES_HISTOIRE = [
-  { image: esquisse, alt: "Photo : un architecte dessine à la main l’esquisse d’une maison.", synthese: false },
-  { image: releves, alt: "Photo : des mains annotent un carnet au milieu de plans et de photos de chantier.", synthese: false },
-  { image: VUES_FADA[0].image, alt: VUES_FADA[0].alt, synthese: true },
-];
 
 function Fleche() {
   return (
@@ -75,17 +64,18 @@ function Allume({ texte }: { texte: string }) {
   ));
 }
 
-/** Le titre du premier écran : ses mots montent au chargement (globals.css, « mots »), les deux pays en bleu. */
-const TITRE: readonly (readonly [string, boolean])[] = [
-  ["Architecture", false],
-  ["et", false],
-  ["ingénierie,", false],
-  ["en", false],
-  ["Côte d’Ivoire", true],
-  ["et", false],
-  ["au", false],
-  ["Burkina Faso.", true],
-];
+/**
+ * Le titre du premier écran, mot par mot : ses mots montent au chargement (globals.css, « mots »),
+ * les deux pays, tenus chacun d'un seul bloc, s'écrivent en bleu.
+ */
+function motsDuTitre(titre: string): [string, boolean][] {
+  return titre
+    .replace(/Côte d’Ivoire/g, "Côte\u00a0d’Ivoire")
+    .replace(/Burkina Faso/g, "Burkina\u00a0Faso")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((mot) => [mot, /^(Côte|Burkina)\u00a0/.test(mot)]);
+}
 
 /**
  * « L'agence » (cahier des charges §3.2) :
@@ -106,7 +96,11 @@ export default async function Agence() {
   const coord = contenus.coordonnees(publications);
   const pdg = contenus.directeur(publications);
   const laConviction = contenus.conviction(publications);
-  const histoire = contenus.histoire(publications).map((chapitre, i) => ({ ...chapitre, ...IMAGES_HISTOIRE[i] }));
+  const histoire = contenus.histoireAvecImages(publications, IMAGES_HISTOIRE);
+  const textes = contenus.page(publications, "page-agence");
+  const TITRE = motsDuTitre(textes.titre);
+  const ouverture = contenus.imagePubliee(publications, "page-agence", "photo");
+  const portraitPublie = contenus.imagePubliee(publications, "directeur", "portrait");
   const engagements = contenus.engagements(publications);
   const terrain = TERRAIN.flatMap((slug) => {
     const p = projets.find((projet) => projet.slug === slug && projet.aUneFiche);
@@ -139,7 +133,7 @@ export default async function Agence() {
       alternateName: pdg.nom,
       jobTitle: pdg.fonction,
       email: pdg.courriel,
-      image: portrait.src,
+      image: (portraitPublie?.image ?? portrait).src,
     },
   };
 
@@ -185,8 +179,8 @@ export default async function Agence() {
               }
             >
               <Image
-                src={equipe}
-                alt="Photo : l’équipe KAÏA en casques et gilets aux couleurs de l’agence, sur un chantier en cours."
+                src={ouverture?.image ?? equipe}
+                alt={ouverture ? `Photo : ${ouverture.alt}` : "Photo : l’équipe KAÏA en casques et gilets aux couleurs de l’agence, sur un chantier en cours."}
                 fill
                 priority
                 fetchPriority="high"
@@ -216,7 +210,7 @@ export default async function Agence() {
         <section aria-labelledby="histoire-titre" className={styles.histoire}>
           <div className={styles.entete}>
             <h2 id="histoire-titre" className={styles.sectionTitre} data-titre="">
-              <Titre texte="D’une idée à deux pays" />
+              <Titre texte={textes.histoireTitre} />
             </h2>
           </div>
           <Recit chapitres={histoire} />
@@ -226,9 +220,9 @@ export default async function Agence() {
         <section aria-labelledby="metiers-titre" className={styles.metiers}>
           <div className={styles.entete}>
             <h2 id="metiers-titre" className={styles.sectionTitre} data-titre="">
-              <Titre texte="Huit métiers, un seul interlocuteur" />
+              <Titre texte={textes.metiersTitre} />
             </h2>
-            <p className={styles.chapeau}>Chacun a sa page : ce qu’il couvre, et comment il s’articule avec les autres.</p>
+            <p className={styles.chapeau}>{textes.metiersChapeau}</p>
           </div>
           <Metiers metiers={metiers} />
         </section>
@@ -239,7 +233,7 @@ export default async function Agence() {
           tete={
             <div className={styles.engagementsTete}>
               <h2 id="engagements-titre" className={`${styles.sectionTitre} ${styles.engagementsTitre}`} data-titre="">
-                <Titre texte="Ce que vous pouvez attendre de nous" />
+                <Titre texte={textes.engagementsTitre} />
               </h2>
             </div>
           }
@@ -252,9 +246,9 @@ export default async function Agence() {
             tete={
               <>
                 <h2 id="terrain-titre" className={styles.sectionTitre} data-titre="">
-                  <Titre texte="Des chantiers, des deux côtés" />
+                  <Titre texte={textes.terrainTitre} />
                 </h2>
-                <p className={styles.chapeau}>Une sélection : des chantiers livrés, d’autres en cours, d’autres encore à l’étude.</p>
+                <p className={styles.chapeau}>{textes.terrainChapeau}</p>
                 <Link href="/projets" className={styles.lienFleche}>
                   Voir nos projets
                   <Fleche />
@@ -277,8 +271,8 @@ export default async function Agence() {
                 bas={<span className={styles.portraitRepere}>PDG</span>}
               >
                 <Image
-                  src={portrait}
-                  alt={`${pdg.nom}, président-directeur général de KAÏA, à son bureau.`}
+                  src={portraitPublie?.image ?? portrait}
+                  alt={portraitPublie ? `Photo : ${portraitPublie.alt}` : `${pdg.nom}, président-directeur général de KAÏA, à son bureau.`}
                   fill
                   placeholder="blur"
                   sizes="(min-width: 1024px) 38vw, 100vw"
@@ -363,7 +357,7 @@ export default async function Agence() {
                 <span key={i} className={styles.appelLame} style={{ "--i": i } as CSSProperties} />
               ))}
             </span>
-            <p className={styles.appelTexte}>Un projet à nous confier ?</p>
+            <p className={styles.appelTexte}>{textes.appel}</p>
             <Link href="/parlons-de-votre-projet" className={styles.action}>
               Parlons de votre projet
               <span className={styles.pastille}>
