@@ -219,6 +219,7 @@ export function Atelier() {
               onPointerCancel={() => (prise.current = null)}
               data-plan={plan || undefined}
             />
+            <span className={styles.synthese}>Image de synthèse</span>
           </div>
           {pret && (
             <>
@@ -241,7 +242,6 @@ export function Atelier() {
               </div>
             </>
           )}
-          <p className={styles.legende}>Maquette de démonstration · Image de synthèse</p>
         </div>
         <div className={styles.panneau}>
           {pret ? (
