@@ -8,6 +8,7 @@ import { Hero } from "@/features/accueil/hero";
 import { Manifeste } from "@/features/accueil/manifeste";
 import { Parlons } from "@/features/accueil/parlons";
 import { Projets } from "@/features/accueil/projets";
+import { Atelier } from "@/features/accueil/villa/atelier";
 import { adresseAccueil, identiteAgence } from "@/features/agence/identite-site";
 import { projetsPublies } from "@/features/contenus/publications";
 import { Splash } from "@/features/splash/splash";
@@ -42,6 +43,7 @@ export default async function Accueil() {
       <main id="contenu" tabIndex={-1} className="outline-none">
         <Hero />
         <Manifeste />
+        <Atelier />
         <Expertises />
         <Projets fiche={{ titre: projet.titre, description: projet.description }} />
         <Demarche />

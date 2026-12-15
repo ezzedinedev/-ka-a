@@ -1,0 +1,349 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { Bouton, Cadran, Icone } from "./commandes";
+import type { SceneVilla } from "./scene";
+import { borner, depart, etapes, matieres, vues, type Matiere, type Reglages, type Vue } from "./visite";
+import styles from "./visite.module.css";
+
+export function Atelier() {
+  const bloc = useRef<HTMLElement>(null);
+  const toile = useRef<HTMLCanvasElement>(null);
+  const moteur = useRef<SceneVilla | null>(null);
+  const prise = useRef<{ x: number; y: number; angle: number; hauteur: number; id: number; bouge: boolean } | null>(null);
+  const manuel = useRef(false);
+  const [etat, regler] = useState(depart);
+  const [pret, disponible] = useState(false);
+  const [immersion, agrandir] = useState(false);
+  const [lecture, lire] = useState(false);
+  const reprise = useRef(0);
+  const [matiere, decrire] = useState<Matiere | null>(null);
+  const [guide, ouvrir] = useState(false);
+  const { vue, heure, construction, zoom } = etat;
+  const plan = vue === "plan";
+  const etape = etapes[Math.round(construction)];
+  const nuit = pret && !plan && heure >= 18.25;
+
+  useEffect(() => {
+    const canvas = toile.current,
+      section = bloc.current;
+    if (!canvas || !section) return;
+    let annule = false,
+      image = 0;
+    const doux = matchMedia("(prefers-reduced-motion: reduce)");
+    function avancer() {
+      image = 0;
+      if (!section || manuel.current) return;
+      const y = section.getBoundingClientRect().top;
+      const progression = doux.matches ? 7 : 7 * borner((0.64 - y / innerHeight) / 0.57);
+      regler((e) => (e.construction === progression ? e : { ...e, construction: progression }));
+      if (progression === 7) manuel.current = true;
+    }
+    function suivre() {
+      if (!image && !manuel.current) image = requestAnimationFrame(avancer);
+    }
+    function repli() {
+      annule = true;
+      disponible(false);
+      lire(false);
+      agrandir(false);
+      moteur.current?.detruire();
+      moteur.current = null;
+    }
+    const proche = new IntersectionObserver(
+      async ([entree]) => {
+        if (!entree.isIntersecting || annule) return;
+        proche.disconnect();
+        try {
+          const gl = canvas.getContext("webgl2", { alpha: true, antialias: true });
+          if (!gl) return;
+          const { creerScene } = await import("./scene");
+          if (annule) return;
+          moteur.current = creerScene(canvas, gl);
+          avancer();
+          disponible(true);
+          addEventListener("scroll", suivre, { passive: true });
+          doux.addEventListener("change", suivre);
+        } catch {
+          repli();
+        }
+      },
+      { rootMargin: "500px" },
+    );
+    proche.observe(section);
+    canvas.addEventListener("webglcontextlost", repli);
+    return () => {
+      annule = true;
+      proche.disconnect();
+      cancelAnimationFrame(image);
+      removeEventListener("scroll", suivre);
+      doux.removeEventListener("change", suivre);
+      canvas.removeEventListener("webglcontextlost", repli);
+      moteur.current?.detruire();
+      moteur.current = null;
+    };
+  }, []);
+
+  useEffect(() => moteur.current?.regler(etat, guide ? (matiere ?? "bois") : null), [etat, guide, matiere, pret]);
+
+  useEffect(() => {
+    if (!lecture) return;
+    const doux = matchMedia("(prefers-reduced-motion: reduce)");
+    const debut = performance.now() - reprise.current * 950;
+    let image = 0;
+    function construire(t: number) {
+      const n = borner((t - debut) / 950, 0, 7);
+      regler((e) => ({ ...e, construction: doux.matches ? Math.floor(n) : n }));
+      if (n < 7) image = requestAnimationFrame(construire);
+      else lire(false);
+    }
+    image = requestAnimationFrame(construire);
+    return () => cancelAnimationFrame(image);
+  }, [lecture]);
+
+  useEffect(() => {
+    const section = bloc.current;
+    if (!immersion || !section) return;
+    const ancien = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const autres: HTMLElement[] = [];
+    for (let parent: HTMLElement | null = section; parent && parent !== document.body; parent = parent.parentElement) {
+      for (const voisin of parent.parentElement!.children) {
+        if (voisin !== parent && voisin instanceof HTMLElement && !voisin.inert) {
+          voisin.setAttribute("inert", "");
+          autres.push(voisin);
+        }
+      }
+    }
+    const quitter = (e: KeyboardEvent) => {
+      if (e.key === "Escape") agrandir(false);
+    };
+    addEventListener("keydown", quitter);
+    return () => {
+      document.body.style.overflow = ancien;
+      section.style.minHeight = "";
+      autres.forEach((el) => el.removeAttribute("inert"));
+      removeEventListener("keydown", quitter);
+    };
+  }, [immersion]);
+
+  function changer(p: Partial<Reglages>) {
+    manuel.current = true;
+    lire(false);
+    regler((e) => ({ ...e, ...p }));
+  }
+  function voir(v: Vue) {
+    ouvrir(false);
+    decrire(null);
+    changer({ vue: v, etage: false, zoom: 1, construction: 7 });
+  }
+  function saisir(e: PointerEvent<HTMLCanvasElement>) {
+    if (!e.isPrimary || e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    prise.current = { x: e.clientX, y: e.clientY, angle: etat.angle, hauteur: etat.hauteur, id: e.pointerId, bouge: false };
+  }
+  function tourner(e: PointerEvent<HTMLCanvasElement>) {
+    const p = prise.current;
+    if (!p || e.pointerId !== p.id) return;
+    const dx = e.clientX - p.x,
+      dy = e.clientY - p.y;
+    if (Math.hypot(dx, dy) < 5 && !p.bouge) return;
+    p.bouge = true;
+    if (plan) return;
+    changer({ angle: p.angle - (dx * 5) / e.currentTarget.clientWidth, hauteur: borner(p.hauteur + dy * 0.004, 0.12, 1.15) });
+  }
+  function relacher(e: PointerEvent<HTMLCanvasElement>) {
+    const p = prise.current;
+    if (!p || p.id !== e.pointerId) return;
+    prise.current = null;
+    if (!p.bouge) {
+      const m = moteur.current?.pointer(e.clientX, e.clientY);
+      decrire(m ?? null);
+      ouvrir(!!m);
+    }
+  }
+  function rejouer() {
+    if (lecture) {
+      lire(false);
+      return;
+    }
+    reprise.current = construction >= 7 ? 0 : construction;
+    ouvrir(false);
+    changer({ vue: "villa", construction: reprise.current });
+    lire(true);
+  }
+  function basculer() {
+    const el = bloc.current;
+    if (!immersion && el) el.style.minHeight = el.offsetHeight + "px";
+    agrandir(!immersion);
+  }
+
+  return (
+    <section
+      ref={bloc}
+      className={styles.section}
+      id="villa"
+      aria-labelledby="villa-titre"
+      data-pret={pret || undefined}
+      data-nuit={nuit || undefined}
+      data-grand={immersion || undefined}
+    >
+      <div
+        className={styles.atelier}
+        role={immersion ? "dialog" : undefined}
+        aria-modal={immersion || undefined}
+        aria-labelledby={immersion ? "villa-titre" : undefined}
+      >
+        <h2 id="villa-titre" className={styles.titre}>
+          La lumière aussi <em>se dessine.</em>
+        </h2>
+        <div className={styles.espace}>
+          <div className={styles.modele}>
+            <Image
+              src="/images/accueil/villa-demonstration.webp"
+              fill
+              unoptimized
+              fetchPriority="low"
+              className={styles.apercu}
+              alt="Villa de démonstration à deux niveaux avec brise-soleil, terrasse et bassin."
+            />
+            <canvas
+              ref={toile}
+              className={styles.toile}
+              aria-hidden="true"
+              onPointerDown={saisir}
+              onPointerMove={tourner}
+              onPointerUp={relacher}
+              onPointerCancel={() => (prise.current = null)}
+              data-plan={plan || undefined}
+            />
+          </div>
+          {pret && (
+            <>
+              <div className={styles.outils}>
+                <Bouton
+                  nom="retour"
+                  label="Rétablir la vue initiale"
+                  agir={() => {
+                    voir("villa");
+                    changer(depart);
+                  }}
+                />
+                <Bouton nom={immersion ? "fermer" : "agrandir"} label={immersion ? "Fermer le plein écran" : "Agrandir en plein écran"} agir={basculer} />
+              </div>
+              <div className={styles.rotation}>
+                {!plan && <Bouton nom="gauche" label="Tourner vers la gauche" agir={() => changer({ angle: etat.angle - Math.PI / 6 })} />}
+                <Bouton nom="moins" label="Éloigner la vue" agir={() => changer({ zoom: borner(zoom - 0.2, 0.8, 2) })} limite={zoom <= 0.81} />
+                <Bouton nom="plus" label="Rapprocher la vue" agir={() => changer({ zoom: borner(zoom + 0.2, 0.8, 2) })} limite={zoom >= 1.99} />
+                {!plan && <Bouton nom="droite" label="Tourner vers la droite" agir={() => changer({ angle: etat.angle + Math.PI / 6 })} />}
+              </div>
+            </>
+          )}
+          <p className={styles.legende}>Maquette de démonstration · Image de synthèse</p>
+        </div>
+        <div className={styles.panneau}>
+          {pret ? (
+            <>
+              {plan ? (
+                <div className={styles.niveaux}>
+                  {[false, true].map((etage) => (
+                    <button type="button" key={String(etage)} aria-pressed={etat.etage === etage} onClick={() => changer({ etage })}>
+                      {etage ? "Étage" : "Rez-de-chaussée"}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <Cadran heure={heure} choisir={(h) => changer({ heure: h })} />
+              )}
+              <div className={styles.explication} aria-live="polite">
+                {guide ? (
+                  <>
+                    <label className={styles.choix}>
+                      Détail architectural
+                      <select value={matiere || "bois"} onChange={(e) => decrire(e.target.value as Matiere)}>
+                        {Object.entries(matieres).map(([cle, [nom]]) => (
+                          <option value={cle} key={cle}>
+                            {nom}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <p>{matieres[matiere || "bois"][1]}</p>
+                  </>
+                ) : (
+                  <p>
+                    {plan
+                      ? "Passez d’un niveau à l’autre pour voir comment les pièces s’organisent."
+                      : vue === "ouverte"
+                        ? "Sous la toiture, les chambres donnent sur la terrasse. Faites pivoter la villa pour les découvrir."
+                        : vue === "eclatee"
+                          ? "Les niveaux se séparent pour révéler la structure de la villa."
+                          : construction < 7
+                            ? "Du terrain nu au jardin, suivez la construction de la villa."
+                            : "Faites pivoter la villa et touchez un matériau pour découvrir son rôle."}
+                  </p>
+                )}
+              </div>
+            </>
+          ) : (
+            <p>Les lames de bois filtrent le soleil devant les chambres. Au rez-de-chaussée, la terrasse prolonge le séjour jusqu’au bassin.</p>
+          )}
+        </div>
+        {pret && (
+          <div className={styles.barre}>
+            <div className={styles.vues} role="group" aria-label="Vues de la maquette">
+              {(Object.keys(vues) as Vue[]).map((cle) => (
+                <button type="button" key={cle} aria-pressed={vue === cle} onClick={() => voir(cle)}>
+                  <Icone nom={cle} />
+                  {vues[cle]}
+                </button>
+              ))}
+              <button
+                type="button"
+                aria-pressed={guide}
+                onClick={() => {
+                  ouvrir(!guide);
+                  decrire(null);
+                }}
+              >
+                <Icone nom="matiere" />
+                Matériaux
+              </button>
+            </div>
+            <div className={styles.chantier}>
+              <Bouton
+                nom={lecture ? "pause" : "lecture"}
+                label={lecture ? "Mettre en pause" : construction >= 7 ? "Rejouer la construction" : "Reprendre la construction"}
+                agir={rejouer}
+              />
+              <label>
+                {construction === 7 ? "Construction" : etape}
+                <input
+                  type="range"
+                  min="0"
+                  max="7"
+                  step="0.05"
+                  aria-label="Étape de construction"
+                  aria-valuetext={etape}
+                  value={construction}
+                  onChange={(e) => {
+                    ouvrir(false);
+                    changer({ vue: "villa", construction: e.target.valueAsNumber });
+                  }}
+                />
+              </label>
+            </div>
+          </div>
+        )}
+        <Link className={styles.action} href="/parlons-de-votre-projet?prestation=architecture" onClick={() => agrandir(false)}>
+          Parlons de votre projet{" "}
+          <span>
+            <Icone nom="fleche" />
+          </span>
+        </Link>
+      </div>
+    </section>
+  );
+}
