@@ -43,8 +43,8 @@ export function Avancement({ etapes, envoyee = false }: { etapes: Etape[]; envoy
         {envoyee
           ? "Demande envoyée"
           : courante === -1
-            ? "Tout est prêt : vous pouvez envoyer."
-            : `Étape ${courante + 1} sur ${etapes.length} : ${etapes[courante].titre}`}
+            ? "Votre demande est prête à être envoyée."
+            : `Étape ${courante + 1} sur ${etapes.length}`}
       </p>
       <ol className={styles.etapes}>
         {etapes.map((e, i) => {
@@ -69,7 +69,7 @@ export function Avancement({ etapes, envoyee = false }: { etapes: Etape[]; envoy
                   )}
                 </span>
                 <span className={styles.etapeTitre}>{e.titre}</span>
-                <span className={styles.etapeEtat}>{complete ? "Complet" : `${e.manquantes} réponse${e.manquantes > 1 ? "s" : ""} à donner`}</span>
+                <span className={styles.etapeEtat}>{complete ? "Terminée" : `${e.manquantes} réponse${e.manquantes > 1 ? "s" : ""} à compléter`}</span>
               </button>
             </li>
           );

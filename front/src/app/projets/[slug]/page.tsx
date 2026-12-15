@@ -188,7 +188,7 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
 
           <div className={styles.scene} data-recul="image">
             <div className={styles.sceneImage}>
-              <Image src={couverture.image} alt={couverture.alt} fill priority placeholder="blur" sizes="100vw" className={styles.photo} />
+              <Image src={couverture.image} alt={couverture.alt} fill priority fetchPriority="high" placeholder="blur" sizes="100vw" className={styles.photo} />
             </div>
             {!p.photos && <span className={styles.synthese}>Image de synthèse</span>}
             <div className={styles.cartel}>
@@ -293,9 +293,6 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
               <h2 id="immersion-titre" className={styles.immersionTitre} data-titre="">
                 <TitreMots texte="Immersion avec nous dans le chantier" />
               </h2>
-              <p className={styles.immersionChapeau} data-revele="monte">
-                Suivez le chantier comme si vous y étiez. Lancez le film et montez le son.
-              </p>
             </div>
             <ImmersionChantier film={film.src} extrait={film.extrait} affiche={film.affiche} duree={film.duree} legende={`${p.titre}, ${p.lieu ?? p.pays}`} />
           </section>
@@ -309,8 +306,8 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
         {p.slug === FADA.slug ? (
           <Projets
             id="visite"
-            titre={`La visite, en ${nombre} vues`}
-            chapeau="Faites défiler : la salle tourne d’une vue à l’autre."
+            titre={`L’aérogare en ${nombre} vues`}
+            chapeau="Du parvis aux pistes, faites défiler les vues de l’aérogare."
             surFiche
             repli={galerie}
           />
@@ -324,9 +321,8 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
             <h2 id="votre-titre" className={styles.votreTitre} data-titre="">
               <TitreMots texte="Un projet à nous confier ?" />
             </h2>
-            <p className={styles.votreTexte}>Décrivez-le en quelques lignes : nous vous répondons avec l’accompagnement adapté.</p>
             <Link href={demande} className={styles.actionClaire}>
-              Parlons de votre projet
+              Décrire mon projet
               <span className={styles.pastilleBleue}>
                 <Fleche />
               </span>

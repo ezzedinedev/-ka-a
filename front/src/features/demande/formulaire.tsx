@@ -80,12 +80,11 @@ const NOMS_API: Partial<Record<Champ, string>> = {
 };
 
 const MESSAGES_ECHEC: Record<Raison, string> = {
-  "non-branche":
-    "L’envoi en ligne n’est pas encore ouvert : votre demande n’a pas été transmise. Vos réponses sont conservées ; vous pouvez nous les envoyer en un clic, par e-mail ou sur WhatsApp.",
-  reseau: "La connexion a échoué. Vérifiez votre réseau, puis renvoyez : vos réponses sont conservées.",
-  serveur: "Le service n’a pas pu enregistrer votre demande. Réessayez dans quelques minutes, ou envoyez-la-nous directement.",
-  trop: "Plusieurs envois ont été faits en peu de temps. Patientez une minute avant de renvoyer.",
-  validation: "Certaines réponses ont été refusées par le service : elles sont signalées dans le formulaire.",
+  "non-branche": "L’envoi en ligne est indisponible. Vous pouvez nous transmettre votre demande par e-mail ou sur WhatsApp.",
+  reseau: "La connexion a été interrompue. Vérifiez votre connexion et réessayez.",
+  serveur: "Nous n’avons pas pu enregistrer votre demande. Réessayez dans quelques minutes ou contactez-nous directement.",
+  trop: "Vous avez effectué plusieurs envois. Patientez avant de réessayer.",
+  validation: "Vérifiez les champs signalés avant de renvoyer votre demande.",
 };
 
 const DELAI_PHRASE: Record<string, string> = {
@@ -558,7 +557,7 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
             Votre demande est envoyée.
           </h2>
           <p className={styles.confirmationTexte}>
-            Merci{v.nom.trim() ? `, ${v.nom.trim()}` : ""}. L’équipe de KAÏA l’étudie et vous recontacte
+            Notre équipe étudiera votre projet et vous répondra
             {v.contact === "whatsapp"
               ? " sur WhatsApp"
               : v.contact === "email"
@@ -601,18 +600,20 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
     <div className={styles.grille}>
       <div className={styles.colonneRecit}>
         {entete}
-        <div className={styles.recitCadre} aria-hidden="true">
-          <Recit v={v} />
-        </div>
+        {v.profil && v.prestation && v.pays && (
+          <div className={styles.recitCadre} aria-hidden="true">
+            <Recit v={v} />
+          </div>
+        )}
         <Avancement etapes={etapes} />
-        <p className={styles.direct}>Vous préférez nous parler directement ?</p>
+        <p className={styles.direct}>Vous préférez nous parler directement ?</p>
         <Contacts />
       </div>
 
       <form ref={formRef} className={styles.formulaire} onSubmit={envoyer} noValidate aria-describedby={id("note")}>
         <div className={styles.tete}>
           <p id={id("note")} className={styles.note}>
-            Toutes les réponses sont nécessaires, sauf celles marquées « facultatif ».
+            Les champs facultatifs sont signalés.
           </p>
           {(repris || ecrit) && (
             <p className={styles.brouillon}>
@@ -785,7 +786,7 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
 
           <fieldset className={styles.champ}>
             <legend className={styles.etiquette}>
-              Où en êtes-vous ? <Facultatif />
+              Où en êtes-vous ? <Facultatif />
             </legend>
             <Pilules nom="avancement" options={AVANCEMENTS} valeur={v.avancement} choisir={basculer} multiple />
           </fieldset>
@@ -824,7 +825,7 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
                           <path d="M12 5v14M5 12h14" />
                         </svg>
                         {c.texte}
-                        <span className="sr-only"> : ajouter à la description</span>
+                        <span className="sr-only"> : ajouter à la description</span>
                       </button>
                     </li>
                   ))}
@@ -1004,13 +1005,13 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
           <div className={styles.duo}>
             <fieldset className={styles.champ}>
               <legend className={styles.etiquette}>
-                Comment préférez-vous être contacté ? <Facultatif />
+                Comment pouvons-nous vous joindre ? <Facultatif />
               </legend>
               <Pilules nom="contact" options={CONTACTS} valeur={v.contact} choisir={(x) => changer("contact", x)} />
             </fieldset>
             <fieldset className={styles.champ}>
               <legend className={styles.etiquette}>
-                À quel moment ? <Facultatif />
+                À quel moment ? <Facultatif />
               </legend>
               <Pilules nom="creneau" options={CRENEAUX} valeur={v.creneau} choisir={(x) => changer("creneau", x)} />
             </fieldset>

@@ -567,7 +567,7 @@ fieldset[aria-invalid="true"] .pilule span {
   display: grid;
   gap: 0.625rem;
   padding: 1.125rem 1.25rem;
-  border-left: 3px solid #b42318;
+  border: 1px solid #b42318;
   border-radius: 0.5rem;
   background: #fef3f2;
   font-size: 0.9375rem;

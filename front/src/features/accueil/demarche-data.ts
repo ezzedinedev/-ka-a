@@ -29,7 +29,7 @@ export const ETAPES: readonly Etape[] = [
   },
   {
     titre: "Suivre",
-    texte: "Vous suivez votre chantier en ligne : avancement, photos et documents validés, avec un SMS à chaque nouveau rapport.",
+    texte: "Dans votre espace client, vous consultez l’avancement des travaux et les documents publiés par l’agence.",
     metiers: "Suivi de chantier",
   },
   {

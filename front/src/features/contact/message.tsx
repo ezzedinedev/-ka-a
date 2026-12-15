@@ -32,12 +32,11 @@ const MESSAGE_MIN = 10;
 const MESSAGE_MAX = 2000;
 
 const ECHECS: Record<Raison, string> = {
-  "non-branche":
-    "L’envoi en ligne n’est pas encore ouvert : votre message n’a pas été transmis. Il est conservé ici ; envoyez-le-nous en un clic, par e-mail ou sur WhatsApp.",
-  reseau: "La connexion a échoué. Vérifiez votre réseau, puis renvoyez : votre message est conservé.",
-  serveur: "Le service n’a pas pu enregistrer votre message. Réessayez dans quelques minutes, ou envoyez-le-nous directement.",
-  trop: "Plusieurs envois ont été faits en peu de temps. Patientez une minute avant de renvoyer.",
-  validation: "Certaines réponses ont été refusées par le service : elles sont signalées dans le formulaire.",
+  "non-branche": "L’envoi en ligne est indisponible. Vous pouvez nous transmettre votre message par e-mail ou sur WhatsApp.",
+  reseau: "La connexion a été interrompue. Vérifiez votre connexion et réessayez.",
+  serveur: "Nous n’avons pas pu enregistrer votre message. Réessayez dans quelques minutes ou contactez-nous directement.",
+  trop: "Vous avez effectué plusieurs envois. Patientez avant de réessayer.",
+  validation: "Vérifiez les champs signalés avant de renvoyer votre message.",
 };
 
 function verifier(v: Valeurs): Partial<Record<Champ, string>> {
@@ -156,7 +155,7 @@ export function FormulaireMessage() {
           Message envoyé
         </h3>
         <p className={f.confirmationTexte}>
-          Merci {v.nom.trim().split(" ")[0]}. Nous vous répondrons à l’adresse {v.courriel.trim()}.
+          {v.telephone.trim() ? "Notre équipe vous répondra par e-mail ou par téléphone." : `Notre équipe vous répondra à l’adresse ${v.courriel.trim()}.`}
         </p>
         <button
           type="button"
@@ -184,7 +183,7 @@ export function FormulaireMessage() {
       </p>
 
       <fieldset className={f.champ} aria-describedby={decrit("objet")} aria-invalid={invalide("objet")}>
-        <legend className={f.etiquette}>Vous nous écrivez pour</legend>
+        <legend className={f.etiquette}>Objet du message</legend>
         <div className={f.pilules}>
           {OBJETS.map((o, i) => (
             <label key={o.id} className={f.pilule}>

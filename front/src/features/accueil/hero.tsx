@@ -51,9 +51,6 @@ export function Hero() {
             </div>
 
             <div className={`${styles.entree} mt-10 border-t border-filet pt-5 lg:mt-auto`} style={d(5)}>
-              <p className="mb-3 flex items-baseline justify-between text-[0.8125rem] text-gris">
-                <span>De la conception à la réalisation</span>
-              </p>
               <GalerieVignettes />
             </div>
           </div>

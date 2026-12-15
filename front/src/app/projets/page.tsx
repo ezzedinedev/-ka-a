@@ -69,8 +69,7 @@ export default async function PageProjets() {
           </h1>
           <div className={styles.enteteDroite}>
             <p className={styles.chapeau}>
-              Une sélection de nos projets : des études en images de synthèse, de l’équipement public à l’intérieur d’un appartement, et des chantiers livrés,
-              montrés en photos, avant et après.
+              Découvrez une sélection de nos études en images de synthèse et de nos chantiers en photos, avant et après les travaux.
             </p>
             <dl className={styles.reperes}>
               {reperes.map((r, i) => (
@@ -121,11 +120,8 @@ export default async function PageProjets() {
           <div className={styles.tousTete}>
             <span className={styles.filetHaut} data-revele="trait" aria-hidden="true" />
             <h2 id="tous-titre" className={styles.sectionTitre} data-revele="monte">
-              D’autres projets choisis
+              Explorer les projets
             </h2>
-            <p className={styles.sectionChapeau} data-revele="monte">
-              Quelques-uns de nos projets, pas tous. Choisissez une famille pour affiner ; ceux qui ont une fiche s’ouvrent sur toutes leurs vues.
-            </p>
           </div>
           <Catalogue cartes={cartes} familles={FAMILLES} />
         </section>
@@ -137,11 +133,11 @@ export default async function PageProjets() {
             Un projet à nous confier ?
           </h2>
           <p className={styles.votreTexte} data-revele="monte">
-            Maison, équipement, aménagement, réhabilitation : décrivez-le, nous vous répondons avec l’accompagnement adapté.
+            Dites-nous où se situe votre projet et ce que vous envisagez de construire ou de rénover.
           </p>
           <div className={styles.votreAction} data-revele="monte">
             <Link href="/parlons-de-votre-projet" className={styles.action}>
-              Parlons de votre projet
+              Décrire mon projet
               <span className={styles.pastille}>
                 <Fleche />
               </span>

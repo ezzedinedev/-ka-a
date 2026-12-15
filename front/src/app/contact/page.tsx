@@ -43,7 +43,7 @@ export default function Contact() {
             <h1 id="contact-titre" className={styles.titre}>
               <Mots texte="Contact" delai={80} />
             </h1>
-            <p className={styles.chapeau}>Une question, un partenariat, une candidature : appelez-nous, écrivez-nous, ou laissez un message plus bas.</p>
+            <p className={styles.chapeau}>Pour poser une question, proposer un partenariat ou envoyer une candidature, contactez notre équipe.</p>
           </div>
 
           <ul className={styles.lignes}>
@@ -100,12 +100,12 @@ export default function Contact() {
             <h2 id="message-titre" className={styles.sectionTitre}>
               Laissez-nous un message
             </h2>
-            <p className={styles.sectionTexte}>Nous vous répondons par e-mail, ou par téléphone si vous nous laissez un numéro.</p>
+            <p className={styles.sectionTexte}>Nous vous répondrons par e-mail ou par téléphone si vous nous laissez un numéro.</p>
 
             <Link href="/parlons-de-votre-projet" className={styles.projet}>
               <span className={styles.projetTexte}>
-                <span className={styles.projetTitre}>Un projet à nous confier ?</span>
-                <span className={styles.projetSous}>Le formulaire de demande nous donne tout ce qu’il faut pour vous répondre juste.</span>
+                <span className={styles.projetTitre}>Un projet à nous confier ?</span>
+                <span className={styles.projetSous}>Précisez le lieu du projet et l’accompagnement que vous recherchez.</span>
               </span>
               <Batiment avance={100} className={styles.projetDessin} />
               <span className={styles.projetAction}>

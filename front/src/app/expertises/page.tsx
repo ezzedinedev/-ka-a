@@ -10,7 +10,7 @@ import styles from "./page.module.css";
 export const metadata: Metadata = {
   title: "Nos expertises · KAÏA",
   description:
-    "Architecture, génie civil, gestion de projets, urbanisme, patrimoine, recherche, solutions digitales, formation : les huit prestations de KAÏA.",
+    "Les huit métiers de KAÏA couvrent l’architecture, le génie civil, la gestion de projets, l’urbanisme, le patrimoine, la recherche, les solutions digitales et la formation.",
   alternates: { canonical: "/expertises" },
 };
 
@@ -38,7 +38,7 @@ export default function Expertises() {
           </h1>
           <div className={styles.intro}>
             <p className={styles.chapeau}>
-              Huit prestations pour accompagner particuliers, entreprises et institutions, de la première étude à la vie du bâtiment.
+              Étudier un terrain, concevoir un bâtiment, organiser les travaux : découvrez comment KAÏA peut vous accompagner.
             </p>
           </div>
         </header>
@@ -48,14 +48,14 @@ export default function Expertises() {
         <section aria-labelledby="hesitation-titre" className={styles.hesitation}>
           <span className={styles.hesitationFilet} data-revele="trait" aria-hidden="true" />
           <h2 id="hesitation-titre" className={styles.hesitationTitre} data-revele="monte">
-            Vous ne savez pas quelle prestation choisir ?
+            Quelle prestation choisir ?
           </h2>
           <p className={styles.hesitationTexte} data-revele="monte">
-            Décrivez votre projet : nous vous orientons vers le bon accompagnement.
+            Parlez-nous de votre projet. Nous vous aiderons à choisir la prestation adaptée.
           </p>
           <div className={styles.hesitationAction} data-revele="monte">
-            <Link href="/parlons-de-votre-projet" className={styles.action}>
-              Parlons de votre projet
+            <Link href="/contact#message-titre" className={styles.action}>
+              Demander conseil
               <span className={styles.pastille}>
                 <Fleche />
               </span>
