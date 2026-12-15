@@ -3,7 +3,7 @@
 /*
  * Le site public (Next.js) envoie ses formulaires depuis le navigateur : seule son adresse est
  * autorisée. En production, CORS_ALLOWED_ORIGINS liste les adresses du site, séparées par des
- * virgules (par exemple https://www.kaiadeveloppement.com,https://kaiadeveloppement.com).
+ * virgules (par exemple https://cabinetkaia.com,https://www.cabinetkaia.com).
  */
 
 return [

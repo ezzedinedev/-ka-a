@@ -1,5 +1,6 @@
-// Même domaine pour les adresses canoniques, les aperçus de partage et les données structurées.
-export const adresseAccueil = new URL("/", process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.kaiadeveloppement.com");
+// Même domaine pour les adresses canoniques, les aperçus de partage et les données structurées :
+// cabinetkaia.com, sans www (la forme en www y est redirigée, voir next.config.ts).
+export const adresseAccueil = new URL("/", process.env.NEXT_PUBLIC_SITE_URL ?? "https://cabinetkaia.com");
 
 export const identiteAgence = {
   "@type": "Organization",
