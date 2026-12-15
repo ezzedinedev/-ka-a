@@ -943,16 +943,10 @@
 
   .immersionTete {
     grid-template-columns: 1fr auto;
-    grid-template-areas:
-      "surtitre surtitre"
-      "titre chapeau";
+    grid-template-areas: "titre chapeau";
     align-items: end;
     column-gap: 3rem;
     margin-bottom: 3.5rem;
-  }
-
-  .immersionSurtitre {
-    grid-area: surtitre;
   }
 
   .immersionTitre {
