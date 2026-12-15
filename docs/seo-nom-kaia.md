@@ -11,7 +11,8 @@ Le nom à afficher sur le site est **KAÏA**. Une personne qui saisit le nom san
 | kaia génie civil | Puis-je confier une étude à cette agence ? | Fiche Génie civil |
 | kaia côte d’ivoire, kaïa burkina faso | L’agence intervient-elle dans le pays de mon projet ? | Agence, section sur sa présence dans les deux pays |
 | kaia bonego, léonce bonego kaïa, pdg kaia architecture | Qui dirige cette agence ? | Agence, présentation du président-directeur général |
-| kaiadeveloppement, kaiadeveloppement.com | Comment retrouver le site vu sur un document ? | Accueil du domaine officiel |
+| cabinetkaia, cabinet kaia, cabinetkaia.com | Comment retrouver le site vu sur un document ? | Accueil du domaine officiel |
+| kaiadeveloppement, kaiadeveloppement.com | L’ancienne adresse mène-t-elle au nouveau site ? | Accueil, par redirection depuis l’ancien domaine |
 
 Les expressions liées au domaine servent à mesurer les recherches de navigation. Les graphies supplémentaires ou les fautes seront ajoutées au suivi à partir des requêtes observées. Une seule page d’accueil dessert toutes les graphies.
 
@@ -42,7 +43,7 @@ Le 14 décembre 2026, une recherche Web sur « kaia » a notamment fait appara
 
 ### Préparation de la mise en ligne sur Hostinger
 
-Le domaine reste à acheter. La convention proposée est HTTPS sans `www` pour les adresses canoniques. Après l’achat, rattacher les deux noms au site dans Hostinger, configurer le DNS et le certificat pour chacun, puis diriger `www` vers la même adresse sans `www` en conservant chemin et paramètres. Définir `NEXT_PUBLIC_SITE_URL` avec l’origine HTTPS choisie **avant** de compiler Next.js. Vérifier cette origine dans le sitemap, les canoniques et les liens de récupération de mot de passe.
+Le domaine du site est **cabinetkaia.com** (communiqué le 15 décembre 2026). Les adresses canoniques sont en HTTPS sans `www`. Rattacher `cabinetkaia.com` et `www.cabinetkaia.com` au site dans Hostinger, configurer le DNS et le certificat pour chacun, puis diriger `www` vers la même adresse sans `www` en conservant chemin et paramètres. Définir `NEXT_PUBLIC_SITE_URL` avec l’origine HTTPS choisie **avant** de compiler Next.js. Vérifier cette origine dans le sitemap, les canoniques et les liens de récupération de mot de passe.
 
 Le site précédent présentait l’agence sous `/accueil/` et l’équipe sous `/home/`. Next.js redirige ces chemins vers `/agence`, qui présente les métiers, les implantations et le dirigeant. À la migration, compléter la liste à partir de l’export des anciennes URL et des pages d’entrée de Search Console. Si le nouveau domaine diffère de l’ancien, conserver l’accès à l’ancien hébergement et y configurer également les redirections : le nouveau serveur reçoit uniquement le trafic qui lui est adressé.
 
@@ -52,7 +53,7 @@ Avant de basculer le trafic, tester sur l’hébergement les formulaires et leur
 
 Le site génère `/sitemap.xml` depuis les huit pages publiques générales, le catalogue des expertises et les projets disposant d’une fiche. Le fichier `/robots.txt` indique l’adresse de ce plan. Sur la version de production locale, les 34 adresses du plan répondent en HTTP 200 et chacune déclare sa propre adresse canonique. Les pages d’administration, de connexion et de suivi client contrôlées portent la directive `noindex`.
 
-La version locale de l’accueil indique « KAÏA » comme nom du site et « KAIA » comme variante sans tréma. Son titre précise l’activité de l’agence et sa description mentionne les deux pays. L’accueil et la page Agence utilisent le même identifiant pour l’organisation. Ces données ont été vérifiées dans le HTML de production généré localement. L’adresse canonique utilise le domaine configuré par `NEXT_PUBLIC_SITE_URL`, à confirmer pour la migration.
+La version locale de l’accueil indique « KAÏA » comme nom du site et « KAIA » comme variante sans tréma. Son titre précise l’activité de l’agence et sa description mentionne les deux pays. L’accueil et la page Agence utilisent le même identifiant pour l’organisation. Ces données ont été vérifiées dans le HTML de production généré localement. L’adresse canonique utilise `NEXT_PUBLIC_SITE_URL`, à définir à `https://cabinetkaia.com` ; sans elle, le site retombe sur ce même domaine.
 
 1. Contrôler que le titre de l’accueil, son texte visible et la présentation de l’agence associent clairement KAÏA à l’architecture et au développement immobilier. Vérifier le domaine final et la destination des anciennes pages avant la migration.
 2. Dans le rapport Performances de Search Console, filtrer les requêtes par expression régulière. Pour le nom seul, utiliser `(?i)^ka[iï]a$`. Pour élargir aux mots qui entourent la marque et aux saisies du domaine, utiliser `(?i)ka[iï]a`, puis examiner les correspondances. Ce deuxième filtre peut aussi retenir des noms plus longs.
