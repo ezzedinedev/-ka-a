@@ -1,3 +1,4 @@
+import { resume } from "@/lib/resume";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -38,10 +39,10 @@ export async function generateMetadata({ params }: PageProps<"/projets/[slug]">)
   const p = (await projetsPublies()).find((projet) => projet.aUneFiche && projet.slug === slug);
   if (!p) return {};
   return {
-    title: `${p.titre} · Nos projets · KAÏA`,
-    description: p.description,
+    title: `${p.titre} · Nos projets · KAÏA`.length > 62 ? `${p.titre} · KAÏA` : `${p.titre} · Nos projets · KAÏA`,
+    description: resume(p.description),
     alternates: { canonical: `/projets/${p.slug}` },
-    openGraph: { title: `${p.titre} · KAÏA`, description: p.description, images: [{ url: p.vues[p.couverture].image.src }] },
+    openGraph: { title: `${p.titre} · KAÏA`, description: resume(p.description), images: [{ url: p.vues[p.couverture].image.src }] },
   };
 }
 

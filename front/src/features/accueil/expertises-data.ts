@@ -120,7 +120,7 @@ export const EXPERTISES: readonly Expertise[] = [
   {
     slug: "recherche-innovation-developpement",
     titre: "Recherche, innovation et développement",
-    titreRecherche: "Recherche appliquée aux matériaux et méthodes de construction",
+    titreRecherche: "Recherche sur les matériaux de construction",
     court: "Recherche et innovation",
     description:
       "Un matériau ou une méthode de construction mérite d’être étudié pour votre projet ? KAÏA mène des études exploratoires et expérimente des solutions adaptées à votre question.",
@@ -143,7 +143,7 @@ export const EXPERTISES: readonly Expertise[] = [
   {
     slug: "formation-expertise-conseil",
     titre: "Formation, expertise et conseil professionnel",
-    titreRecherche: "Formation et conseil technique pour les professionnels de la construction",
+    titreRecherche: "Formation et conseil en construction",
     court: "Formation et conseil",
     description:
       "Vous souhaitez former une équipe ou obtenir un avis technique sur un projet ? KAÏA propose des formations, des missions d’expertise et du conseil dans ses domaines d’intervention.",

@@ -1,3 +1,4 @@
+import { resume } from "@/lib/resume";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -38,9 +39,9 @@ export async function generateMetadata({ params }: PageProps<"/expertises/[slug]
   const titre = `${e.titreRecherche} · ${identiteAgence.name}`;
   return {
     title: titre,
-    description: e.description,
+    description: resume(e.description),
     alternates: { canonical: `/expertises/${e.slug}` },
-    openGraph: { title: titre, description: e.description, images: [{ url: e.image.src }] },
+    openGraph: { title: titre, description: resume(e.description), images: [{ url: e.image.src }] },
   };
 }
 
