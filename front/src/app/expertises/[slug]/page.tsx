@@ -95,17 +95,14 @@ export default async function PageExpertise({ params }: PageProps<"/expertises/[
         {/* ---------- Premier écran : la photo en plein cadre, le titre dans l'encoche ---------- */}
         <section aria-labelledby="expertise-titre" className={styles.hero}>
           <div className={styles.heroTete}>
-            <nav aria-label="Fil d’Ariane" className={styles.ariane}>
-              <ol>
-                <li>
-                  <Link href="/">Accueil</Link>
-                </li>
-                <li>
-                  <Link href="/expertises">Nos expertises</Link>
-                </li>
-                <li aria-current="page">{e.court}</li>
-              </ol>
-            </nav>
+            <Link href="/expertises" className={styles.retour}>
+              <span className={styles.retourRond} aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                  <path d="M11.5 7h-9M6.5 3 2.5 7l4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              Nos expertises
+            </Link>
             <p className={styles.rang}>
               Prestation <strong>{numero(rang)}</strong> sur {numero(EXPERTISES.length - 1)}
             </p>
@@ -113,7 +110,17 @@ export default async function PageExpertise({ params }: PageProps<"/expertises/[
 
           <div className={styles.scene}>
             <div className={styles.sceneImage}>
-              <Image src={e.image} alt={e.alt} fill priority fetchPriority="high" placeholder="blur" sizes="100vw" className={styles.photo} style={{ objectPosition: e.position }} />
+              <Image
+                src={e.image}
+                alt={e.alt}
+                fill
+                priority
+                fetchPriority="high"
+                placeholder="blur"
+                sizes="100vw"
+                className={styles.photo}
+                style={{ objectPosition: e.position }}
+              />
             </div>
             {e.synthese && <span className={styles.synthese}>Image de synthèse</span>}
             <div className={styles.cartel}>

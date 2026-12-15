@@ -128,33 +128,55 @@
 .heroTete {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 0.5rem 2rem;
   margin-bottom: 1.25rem;
 }
 
-.ariane ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.5rem;
-  font-size: 0.875rem;
-  color: var(--color-gris);
+/* Le retour vers la liste : un rond fléché, comme les autres actions du site. */
+.retour {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-encre);
+  transition: color 200ms ease;
 }
 
-.ariane li + li::before {
-  content: "/";
-  margin-right: 0.5rem;
-  color: #c6cdd8;
+.retourRond {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--color-filet);
+  border-radius: 50%;
+  color: var(--color-kaia-bleu);
+  transition:
+    background-color 240ms ease,
+    border-color 240ms ease,
+    color 240ms ease;
 }
 
-.ariane a:hover {
+.retour:hover {
   color: var(--color-kaia-bleu);
 }
 
-.ariane [aria-current] {
-  font-weight: 500;
-  color: var(--color-encre);
+.retour:hover .retourRond {
+  border-color: var(--color-kaia-bleu);
+  background: var(--color-kaia-bleu);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .retourRond svg {
+    transition: transform 320ms var(--ease-kaia);
+  }
+
+  .retour:hover .retourRond svg {
+    transform: translateX(-2px);
+  }
 }
 
 .rang {

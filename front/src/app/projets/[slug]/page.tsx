@@ -169,17 +169,14 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
         {/* ---------- Premier écran : la vue de couverture en plein cadre ---------- */}
         <section aria-labelledby="projet-titre" className={styles.hero}>
           <div className={styles.heroTete}>
-            <nav aria-label="Fil d’Ariane" className={styles.ariane}>
-              <ol>
-                <li>
-                  <Link href="/">Accueil</Link>
-                </li>
-                <li>
-                  <Link href="/projets">Nos projets</Link>
-                </li>
-                <li aria-current="page">{p.titre}</li>
-              </ol>
-            </nav>
+            <Link href="/projets" className={styles.retour}>
+              <span className={styles.retourRond} aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                  <path d="M11.5 7h-9M6.5 3 2.5 7l4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              Nos projets
+            </Link>
             <p className={styles.etat}>
               {p.etat && <span className={styles.etatPoint}>{p.etat}</span>}
               {p.pays && <span>{p.pays}</span>}
