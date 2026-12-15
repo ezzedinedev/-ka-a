@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // Hébergement Hostinger : un serveur Node autonome (KAIA_SORTIE=autonome), lancé par LiteSpeed via serveur.cjs.
+  output: process.env.KAIA_SORTIE === "autonome" ? "standalone" : undefined,
   // Développement seulement : laisse charger les scripts du serveur local à travers un tunnel ngrok.
   allowedDevOrigins: ["*.ngrok-free.dev", "*.ngrok-free.app", "*.ngrok.app"],
   partialPrefetching: true,
