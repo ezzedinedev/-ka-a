@@ -49,25 +49,6 @@
   gap: 1.75rem;
 }
 
-.etiquette {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-kaia-bleu);
-}
-
-.etiquette::before {
-  content: "";
-  width: 1.75rem;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--color-kaia-vert);
-}
-
 .phrase {
   font-size: clamp(2.375rem, 6vw, 6.25rem);
   font-weight: 700;
@@ -113,18 +94,42 @@
   }
 }
 
+.conviction[data-scene] .bloc {
+  min-height: 0;
+}
+
 .conviction[data-scene] .diptyque {
   aspect-ratio: auto;
-  min-height: 0;
+  height: 100%;
+}
+
+.calque {
+  position: absolute;
+  inset: 0;
 }
 
 .photo {
   object-fit: cover;
 }
 
+.synthese {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1;
+  padding: 0.3rem 0.625rem;
+  border-radius: 999px;
+  background: rgb(11 26 74 / 0.62);
+  backdrop-filter: blur(6px);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #fff;
+}
+
 .demain {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   clip-path: inset(0 0 0 var(--coupe));
 }
 
@@ -154,25 +159,91 @@
   transform: translate(-50%, -50%);
 }
 
+/*
+ * « Aujourd'hui » et « Demain », épinglés de part et d'autre de la jointure, à la hauteur de son
+ * repère. Ils la suivent ; aujourd'hui sort du cadre quand demain l'a gagné.
+ */
+.temps {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  padding: 0.5rem 0.875rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+.tempsAujourdhui {
+  right: calc(100% - var(--coupe) + 1.125rem);
+  background: #fff;
+  color: var(--color-marine);
+}
+
+.tempsDemain {
+  left: calc(var(--coupe) + 1.125rem);
+  background: var(--color-kaia-bleu);
+  color: #fff;
+}
+
+@media (min-width: 1024px) {
+  .temps {
+    padding: 0.625rem 1.125rem;
+    font-size: 1rem;
+  }
+}
+
+/* Les repères des encoches : l'état du projet, son lieu, et sa fiche au clic. */
 .repere {
   display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.5rem;
-  max-width: min(30rem, 62vw);
+  align-items: center;
+  gap: 0.5rem;
+  max-width: min(30rem, 66vw);
   padding: 0.25rem 0.375rem;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   line-height: 1.35;
   color: var(--color-gris);
+  transition: color 200ms ease;
+}
+
+@media (min-width: 768px) {
+  .repere {
+    font-size: 0.8125rem;
+  }
 }
 
 .repere strong {
+  flex: none;
   font-weight: 700;
   color: var(--color-marine);
 }
 
 .repereLieu {
+  overflow: hidden;
   font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.repereFleche {
+  flex: none;
+  color: var(--color-kaia-bleu);
+}
+
+a.repere:hover {
+  color: var(--color-kaia-bleu);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .repereFleche {
+    transition: transform 320ms var(--ease-kaia);
+  }
+
+  a.repere:hover .repereFleche {
+    transform: translate(2px, -2px);
+  }
 }
 
 /* ---------- Le pied ---------- */

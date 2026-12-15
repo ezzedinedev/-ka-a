@@ -76,7 +76,6 @@ export function Recit({ chapitres }: { chapitres: readonly Chapitre[] }) {
             <span className={styles.grandNumero} aria-hidden="true">
               {String(i + 1).padStart(2, "0")}
             </span>
-            <p className={styles.repere}>{c.repere}</p>
             <h3 className={styles.titre}>{c.titre}</h3>
             <p className={styles.texte}>{c.texte}</p>
           </li>

@@ -34,31 +34,6 @@
 
 /* ---------- Éléments communs ---------- */
 
-.etiquette,
-.etiquetteClaire {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-kaia-bleu);
-}
-
-.etiquette::before,
-.etiquetteClaire::before {
-  content: "";
-  width: 1.75rem;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--color-kaia-vert);
-}
-
-.etiquetteClaire {
-  color: rgb(255 255 255 / 0.72);
-}
-
 .entete {
   display: grid;
   justify-items: start;
@@ -70,11 +45,6 @@
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
     align-items: end;
     column-gap: 4rem;
-  }
-
-  .entete > .etiquette,
-  .entete > .etiquetteClaire {
-    grid-column: 1 / -1;
   }
 
   .entete > .chapeau {

@@ -26,17 +26,6 @@
   object-fit: cover;
 }
 
-.repere {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-kaia-bleu);
-}
-
 /* Le numéro du chapitre, géant et au trait ; il se remplit quand le chapitre est lu. */
 .grandNumero {
   display: block;

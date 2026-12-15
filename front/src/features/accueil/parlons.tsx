@@ -143,7 +143,7 @@ export function Parlons() {
 
   return (
     <section ref={section} aria-labelledby="parlons-titre" className={styles.section} data-vu={vu || undefined}>
-      <h2 id="parlons-titre" className={styles.titre}>
+      <h2 id="parlons-titre" className="sr-only">
         Parlons de votre projet
       </h2>
 

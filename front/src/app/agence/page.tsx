@@ -113,7 +113,9 @@ export default async function Agence() {
   const vueDe = (slug: string, nom?: string) => {
     const p = projets.find((projet) => projet.slug === slug);
     const vue = nom ? p?.vues.find((v) => v.nom === nom) : p?.vues[p.couverture];
-    return p && vue ? { titre: p.titre, lieu: p.lieu ?? p.pays ?? "", image: vue.image, alt: vue.alt } : undefined;
+    return p && vue
+      ? { slug: p.slug, titre: p.titre, etat: p.etat, lieu: p.lieu ?? p.pays ?? "", fiche: p.aUneFiche, image: vue.image, alt: vue.alt }
+      : undefined;
   };
   // Une vue « après les travaux » choisie par son nom : un plan large, qui tient dans le diptyque.
   const aujourdhui = vueDe("epp-abia-koumassi", "Un bloc de classes sur la cour");
@@ -208,7 +210,6 @@ export default async function Agence() {
         {/* ---------- 3. L'histoire ---------- */}
         <section aria-labelledby="histoire-titre" className={styles.histoire}>
           <div className={styles.entete}>
-            <p className={styles.etiquette}>Notre histoire</p>
             <h2 id="histoire-titre" className={styles.sectionTitre} data-titre="">
               <Titre texte="D’une idée à deux pays" />
             </h2>
@@ -219,7 +220,6 @@ export default async function Agence() {
         {/* ---------- 4. Les huit métiers ---------- */}
         <section aria-labelledby="metiers-titre" className={styles.metiers}>
           <div className={styles.entete}>
-            <p className={styles.etiquette}>Nos métiers</p>
             <h2 id="metiers-titre" className={styles.sectionTitre} data-titre="">
               <Titre texte="Huit métiers, un seul interlocuteur" />
             </h2>
@@ -233,7 +233,6 @@ export default async function Agence() {
           engagements={engagements}
           tete={
             <div className={styles.engagementsTete}>
-              <p className={styles.etiquetteClaire}>Nos engagements</p>
               <h2 id="engagements-titre" className={`${styles.sectionTitre} ${styles.engagementsTitre}`} data-titre="">
                 <Titre texte="Ce que vous pouvez attendre de nous" />
               </h2>
@@ -247,7 +246,6 @@ export default async function Agence() {
             projets={terrain}
             tete={
               <>
-                <p className={styles.etiquette}>Sur le terrain</p>
                 <h2 id="terrain-titre" className={styles.sectionTitre} data-titre="">
                   <Titre texte="Des chantiers, des deux côtés" />
                 </h2>
@@ -285,7 +283,7 @@ export default async function Agence() {
             </div>
 
             <div className={styles.motTexte}>
-              <h2 id="mot-titre" className={styles.etiquetteClaire}>
+              <h2 id="mot-titre" className="sr-only">
                 Le mot du PDG
               </h2>
               <blockquote className={styles.citation}>
@@ -341,7 +339,7 @@ export default async function Agence() {
 
         {/* ---------- 8. Les deux pays, la demande ---------- */}
         <section aria-labelledby="presence-titre" className={styles.presence}>
-          <h2 id="presence-titre" className={styles.etiquette}>
+          <h2 id="presence-titre" className="sr-only">
             Là où nous intervenons
           </h2>
           <ul className={styles.paysListe}>

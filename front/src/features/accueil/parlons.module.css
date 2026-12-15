@@ -30,9 +30,8 @@
     --bord: 3rem;
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    grid-template-rows: auto auto auto 1fr;
+    grid-template-rows: auto auto 1fr;
     grid-template-areas:
-      "titre planche"
       "phrase planche"
       "astuce planche"
       "bas planche";
@@ -55,32 +54,10 @@
   }
 }
 
-.titre {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  grid-area: titre;
-  align-self: start;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-kaia-bleu);
-}
-
-.titre::before {
-  content: "";
-  width: 1.75rem;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--color-kaia-vert);
-}
-
 /* ---------- La phrase ---------- */
 
 .phrase {
   grid-area: phrase;
-  margin-top: 1.75rem;
   font-size: clamp(1.875rem, 7vw, 3.5rem);
   font-weight: 600;
   line-height: 1.16;
@@ -90,7 +67,6 @@
 
 @media (min-width: 1024px) {
   .phrase {
-    margin-top: 2.25rem;
     font-size: clamp(2.75rem, 4vw, 4.75rem);
   }
 }
