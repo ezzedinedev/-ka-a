@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Compile le site Next.js dans un conteneur Linux (Node 22, glibc récente) et produit
+# deploiement/site.tar.gz, prêt à déposer dans ~/kaia/front sur Hostinger.
+# Pourquoi : le serveur mutualisé (base EL8, glibc 2.28) ne peut pas charger le compilateur
+# natif de Next (Turbopack, SWC) ni celui de Tailwind ; le résultat compilé, lui, y tourne.
+# Usage, depuis la racine du dépôt : bash deploiement/compiler-site.sh
+set -euo pipefail
+export MSYS_NO_PATHCONV=1
+
+racine="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$racine"
+
+# Copie propre du front, sans les dépendances ni les builds Windows.
+travail="$(mktemp -d)"
+trap 'rm -rf "$travail"' EXIT
+tar --exclude=node_modules --exclude=.next --exclude=tsconfig.tsbuildinfo -cf - -C front . | tar -xf - -C "$travail"
+
+# Sous Git Bash (Windows), Docker attend un chemin Windows.
+monte="$travail"
+command -v cygpath >/dev/null && monte="$(cygpath -m "$travail")"
+
+docker run --rm -v "$monte:/front" -w /front node:22-bookworm bash -c '
+  set -euo pipefail
+  npm ci --no-audit --no-fund
+  KAIA_SORTIE=autonome NEXT_PUBLIC_API_URL=/ NEXT_PUBLIC_SITE_URL=https://cabinetkaia.com \
+    KAIA_API_PROXY=https://cabinetkaia.com NEXT_TELEMETRY_DISABLED=1 npx next build
+  cp -r public .next/standalone/public
+  mkdir -p .next/standalone/.next
+  cp -r .next/static .next/standalone/.next/static
+  tar -czf /front/site.tar.gz -C .next/standalone .
+'
+mv "$travail/site.tar.gz" deploiement/site.tar.gz
+echo "Prêt : deploiement/site.tar.gz ($(du -h deploiement/site.tar.gz | cut -f1))"

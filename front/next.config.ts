@@ -45,7 +45,8 @@ const nextConfig: NextConfig = {
   },
   turbopack: {
     // Plusieurs package-lock dans E:\laragon\www : la racine du front est ce dossier.
-    root: path.resolve(__dirname),
+    // process.cwd() et non __dirname : la config peut être chargée comme module ES, où __dirname n'existe pas.
+    root: path.resolve(process.cwd()),
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

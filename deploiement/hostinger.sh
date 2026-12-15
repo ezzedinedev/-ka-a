@@ -1,6 +1,7 @@
 #!/bin/bash
 # Déploiement de KAÏA chez Hostinger (hébergement mutualisé, LiteSpeed, cabinetkaia.com).
-# À lancer sur le serveur, après un push sur main : bash ~/kaia/deploiement/hostinger.sh
+# 1. Sur le poste : bash deploiement/compiler-site.sh, puis envoyer deploiement/site.tar.gz dans ~/kaia/
+# 2. Sur le serveur, après le push sur main : bash ~/kaia/deploiement/hostinger.sh
 #
 # - API Laravel : ~/kaia/back, servie par public_html/api (api.cabinetkaia.com et cabinetkaia.com/api).
 # - Site Next.js : serveur autonome dans ~/kaia/front/.next/standalone, lancé par LiteSpeed via
@@ -21,17 +22,20 @@ $PHP artisan migrate --force --no-interaction
 $PHP artisan optimize
 
 echo "== Site"
+# Le site est compilé ailleurs (deploiement/compiler-site.sh) : la glibc du serveur est trop
+# ancienne pour Turbopack. L'archive déposée dans ~/kaia/site.tar.gz remplace le serveur autonome.
 cd "$RACINE/front"
-npm ci --no-audit --no-fund
-KAIA_SORTIE=autonome \
-  NEXT_PUBLIC_API_URL=/ \
-  NEXT_PUBLIC_SITE_URL=https://cabinetkaia.com \
-  KAIA_API_PROXY=https://cabinetkaia.com \
-  npx next build
-# Le serveur autonome ne contient ni public/ ni les fichiers statiques : on les lui ajoute.
-rm -rf .next/standalone/public .next/standalone/.next/static
-cp -r public .next/standalone/public
-cp -r .next/static .next/standalone/.next/static
+if [ -f "$RACINE/site.tar.gz" ]; then
+  rm -rf .next/standalone.neuf
+  mkdir -p .next/standalone.neuf
+  tar -xzf "$RACINE/site.tar.gz" -C .next/standalone.neuf
+  rm -rf .next/standalone.ancien
+  [ -d .next/standalone ] && mv .next/standalone .next/standalone.ancien
+  mv .next/standalone.neuf .next/standalone
+  rm -rf .next/standalone.ancien "$RACINE/site.tar.gz"
+else
+  echo "Pas de site.tar.gz : site inchangé."
+fi
 
 mkdir -p tmp && touch tmp/restart.txt
 echo "Déploiement terminé."

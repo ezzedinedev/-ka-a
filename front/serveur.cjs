@@ -1,7 +1,7 @@
 /*
  * Démarrage du site en production chez Hostinger : LiteSpeed lance ce fichier (voir le .htaccess
- * du domaine) et lui passe le port. Le serveur autonome de Next.js est construit par
- * `KAIA_SORTIE=autonome npm run build`, puis complété par public/ et .next/static (deployer.sh).
+ * du domaine) et lui passe le port. Le serveur autonome de Next.js est compilé dans un conteneur
+ * Linux par deploiement/compiler-site.sh, puis installé par deploiement/hostinger.sh.
  */
 const path = require("node:path");
 
