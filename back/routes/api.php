@@ -2,11 +2,13 @@
 
 use App\Http\Controllers\Api\ContenuController;
 use App\Http\Controllers\Api\DemandeController;
+use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\Api\MessageController;
 use App\Http\Middleware\PotDeMiel;
 use Illuminate\Support\Facades\Route;
 
 Route::get('v1/contenus', [ContenuController::class, 'publications']);
+Route::get('v1/medias/{fichier}', [MediaController::class, 'afficher'])->where('fichier', '[0-9a-f-]{36}\.jpg');
 
 /*
  * API du site public KAÏA. Préfixe /api ajouté par bootstrap/app.php.

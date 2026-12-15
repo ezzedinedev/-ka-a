@@ -70,6 +70,9 @@ class AppServiceProvider extends ServiceProvider
      */
     private function freinerLesFormulaires(): void
     {
+        // Dépôt d'images du tableau de bord : large pour un reportage photo, borné contre un script.
+        RateLimiter::for('medias', fn (Request $request) => Limit::perHour(300)->by('medias|'.($request->user()?->id ?? $request->ip())));
+
         RateLimiter::for('formulaires', function (Request $request) {
             $cle = ($request->route()?->getName() ?? 'formulaire').'|'.$request->ip();
             $trop = fn () => response()->json([

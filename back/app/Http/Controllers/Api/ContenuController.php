@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 
 /**
  * Les contenus du site public : l'administration et la direction rédigent un brouillon, seule la
@@ -44,6 +45,7 @@ class ContenuController
         $version = (int) $donnees['version'];
         unset($donnees['version']);
         $donnees = array_filter($donnees, fn ($valeur) => $valeur !== null && $valeur !== []);
+        $donnees = Registre::completerImages($rubrique['champs'], $donnees);
 
         $modifies = DB::transaction(function () use ($cle, $version, $donnees) {
             Contenu::query()->insertOrIgnore(['cle' => $cle]);
@@ -69,6 +71,36 @@ class ContenuController
         ]);
 
         return $this->resultat($modifies, $version);
+    }
+
+    /** Crée un projet vide à partir de son titre ; il n'apparaît sur le site qu'une fois publié. */
+    public function creerProjet(Request $request): JsonResponse
+    {
+        Gate::authorize('rediger', Contenu::class);
+        $titre = $request->validate(['titre' => ['required', 'string', 'min:3', 'max:180']], [
+            'required' => 'Donnez un titre au projet.',
+            'min' => 'Le titre doit compter au moins :min caractères.',
+            'max' => 'Le titre dépasse :max caractères.',
+        ])['titre'];
+
+        $base = Str::limit(Str::slug($titre), 50, '') ?: 'projet';
+        $slug = $base;
+        for ($n = 2; in_array($slug, Registre::PROJETS, true) || Contenu::whereKey(Registre::PREFIXE_AJOUT.$slug)->exists(); $n++) {
+            $slug = $base.'-'.$n;
+        }
+        $cle = Registre::PREFIXE_AJOUT.$slug;
+        Contenu::query()->insert(['cle' => $cle, 'version' => 1, 'brouillon' => json_encode(['titre' => trim($titre)], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)]);
+
+        return response()->json(['cle' => $cle, 'version' => 1], 201);
+    }
+
+    /** Retire un projet ajouté, en ligne ou non : réservé à la direction. */
+    public function supprimer(string $cle): JsonResponse
+    {
+        Gate::authorize('publier', Contenu::class);
+        abort_unless(Registre::estAjout($cle) && Contenu::whereKey($cle)->delete() > 0, 404);
+
+        return response()->json(null, 204);
     }
 
     private function resultat(int $modifies, int $version): JsonResponse
