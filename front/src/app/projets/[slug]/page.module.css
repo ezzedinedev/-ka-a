@@ -914,25 +914,6 @@
   margin-bottom: 2.5rem;
 }
 
-.immersionSurtitre {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgb(255 255 255 / 0.72);
-}
-
-.immersionSurtitre::before {
-  content: "";
-  width: 1.75rem;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--color-kaia-vert);
-}
-
 .immersionTitre {
   max-width: 15ch;
   font-size: clamp(2.25rem, 5.2vw, 4.75rem);

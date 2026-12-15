@@ -77,10 +77,6 @@ export function Manifeste() {
   return (
     <section ref={racine} aria-labelledby="manifeste-titre" className={styles.section}>
       <span className={styles.grille} aria-hidden="true" />
-      <p className={styles.repere}>
-        <span className={styles.point} aria-hidden="true" />
-        L’agence en une phrase
-      </p>
       <h2 id="manifeste-titre" className={styles.phrase} data-phrase>
         {mots}
       </h2>

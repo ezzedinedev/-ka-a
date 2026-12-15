@@ -284,9 +284,6 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
         {film && (
           <section aria-labelledby="immersion-titre" className={styles.immersion}>
             <div className={styles.immersionTete}>
-              <p className={styles.immersionSurtitre} data-revele="monte">
-                Le film du chantier
-              </p>
               <h2 id="immersion-titre" className={styles.immersionTitre} data-titre="">
                 <TitreMots texte="Immersion avec nous dans le chantier" />
               </h2>
