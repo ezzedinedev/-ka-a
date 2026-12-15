@@ -13,6 +13,8 @@ La visite commence sur la feuille de dessin et se poursuit dans une maquette man
 | Ouverture | L’animation retenait le défilement et ramenait en haut de page. | Le logo rejoint la navigation. Un geste interrompt l’ouverture dès le chargement. Les liens directs et le mode doux la passent. |
 | Navigation | À 1 024 px, le logo se comprimait. Sans JavaScript, le bouton du menu mobile restait inactif. | Logo préservé, menu natif, lien d’évitement, accès direct à la villa et au contact sur mobile. La barre défile avec la page. |
 | Accueil | La galerie avançait seule et des scènes situées plus bas initialisaient déjà le moteur graphique. | Pause explicite, initialisation à l’approche de chaque scène et version de lecture en mode doux pour les chapitres. |
+| Chiffres de l’accueil | Les chiffres n’indiquaient pas où poursuivre la visite. | Trois arches photographiques donnent accès aux huit expertises, aux cinq étapes et aux deux pays d’implantation. |
+| Choix d’une prestation | Le visiteur devait connaître le nom du métier ou contacter l’agence pour s’orienter. | Dans le guide « Quelle prestation choisir ? », le visiteur indique son besoin et découvre le métier à travers un dessin. Il peut ouvrir la fiche ou présenter son projet avec la prestation déjà sélectionnée. |
 | Villa | La première version perdait l’étape choisie après une rotation ou une pause. | Cadran à proximité de la maquette sur téléphone, reprise au même point, plans par niveau et accès à la demande d’architecture. |
 | Agence et expertises | Certains textes paraissaient trop pâles. Les visiteurs devaient parcourir les chapitres pour retrouver chaque métier. | Contraste renforcé, intitulés accessibles et accès direct à l’ensemble des expertises. |
 | Projets | Un comparateur débordait de 38 px sur tablette. La navigation au clavier se perdait à l’ajout de photos. | Libellés sur plusieurs lignes, accès direct au catalogue, filtre mobile, passage aux images suivantes avec maintien du focus. |
@@ -22,6 +24,8 @@ La visite commence sur la feuille de dessin et se poursuit dans une maquette man
 
 ## Contrôles effectués
 
+- Les trois liens de l’accueil ont été suivis à 390 et 1 440 px. Sur la page Expertises, les huit choix et leurs liens ont été vérifiés à 320, 390, 1 024 et 1 440 px. Le parcours « Piloter un chantier » a été suivi jusqu’au champ de prestation du formulaire. Sans JavaScript, les huit fiches restent accessibles dans une liste.
+
 - Chromium via Playwright à 390, 1 024 et 1 440 px, en mode doux. Les 34 adresses du plan du site, les trois pages d’accès et une adresse inconnue ont donné 37 réponses 200 et une 404 à chaque largeur. Aucun débordement horizontal du document sur ces 114 contrôles. Les captures ont été relues par type de page.
 - Vérifications ciblées avec mouvement, au clavier et en émulation tactile. Le cadran, la rotation, le zoom, le passage d’un niveau à l’autre, la pause, la reprise, le plein écran et la prestation présélectionnée ont été testés. L’ouverture peut être rejouée avec `/?splash=full`. Le lien `/#villa` ouvre directement la section.
 - Sans JavaScript, la maquette reste visible aux trois largeurs. Le menu mobile et les liens de contact restent utilisables. La connexion et les envois interactifs demandent JavaScript. Le repli sans WebGL a aussi été examiné.
@@ -30,17 +34,20 @@ La visite commence sur la feuille de dessin et se poursuit dans une maquette man
 
 ## Lighthouse mobile
 
-Les mesures suivantes proviennent des dernières vérifications ciblées en local. Le premier audit disponible couvre 37 adresses. Quatre ont été remesurées pendant cette passe. Les résultats varient selon la charge de la machine et le cache.
+Le premier audit disponible couvre 37 adresses. Le tableau reprend les vérifications ciblées en local. Pour les deux pages modifiées, les plages couvrent deux passages de Lighthouse mobile. Les résultats varient selon la charge de la machine et le cache.
 
 | Page | Performance | Accessibilité | Bonnes pratiques | SEO | Affichage du plus grand élément |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Accueil | 84 | 100 | 100 | 100 | 3,8 s |
+| Accueil | 86 à 98 | 100 | 100 | 100 | 1,6 à 4,0 s |
+| Expertises | 72 à 88 | 100 | 100 | 100 | 3,5 s |
 | Agence | 77 | 100 | 100 | 100 | 1,5 s |
 | Projets | 99 | 100 | 100 | 100 | 1,5 s |
 | Demande | 92 | 100 | 100 | 100 | 1,4 s |
 
-Le rapport initial de l’accueil indiquait 47 en performance et 5,2 s pour le plus grand élément. La priorité reste le temps d’affichage de la première image sur une connexion lente et le travail JavaScript sur la page Agence. Refaire les mesures sur le domaine final et sur des téléphones réels.
+Le rapport initial de l’accueil indiquait 47 en performance et 5,2 s pour le plus grand élément. Sur la page Expertises, le navigateur construit le dessin à l’approche du guide et anime les noms des métiers par mot. Le temps de blocage mesuré varie encore de 170 à 680 ms. Vérifier le chargement de la première image et la réactivité sur le domaine final et sur des téléphones réels.
 
 ## Limites de la démonstration
+
+Les huit dessins du guide représentent un bâtiment fictif sous plusieurs angles d’étude. Ils servent à expliquer les métiers de l’agence.
 
 La villa est une maquette originale construite en code. Son éclairage illustre le trajet du soleil et ne tient compte d’aucune parcelle réelle. Les plans servent à comprendre les volumes. Une étude d’ensoleillement ou la représentation d’une réalisation de KAÏA demanderait des données de projet validées.
