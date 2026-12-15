@@ -142,66 +142,65 @@ export default async function Agence() {
       <SiteNav current="/agence" surImage />
       <main id="contenu" tabIndex={-1} className="outline-none">
         {/* ---------- 1. L'ouverture ---------- */}
-        <section aria-labelledby="agence-titre" className={styles.ouverture}>
-          <Cadre
-            className={styles.scene}
-            fond="#fff"
-            rayon="2rem"
-            parallaxe
-            bas={
-              <Link href="/projets/epp-abia-koumassi" className={styles.legende}>
-                <span>
-                  <strong>École primaire publique d’Abia Koumassi</strong>
-                  <span className={styles.legendeDetail}>Réhabilitée par KAÏA en 2025, Abidjan</span>
-                </span>
-                <span className={styles.legendeRond} aria-hidden="true">
-                  <Fleche />
-                </span>
-              </Link>
-            }
-          >
-            <Image
-              src={ouverture?.image ?? photoOuverture}
-              alt={
-                ouverture
-                  ? `Photo : ${ouverture.alt}`
-                  : "Photo : le mur à claustras d’un bloc de l’école primaire publique d’Abia Koumassi, après sa réhabilitation, Abidjan au loin."
-              }
-              fill
-              priority
-              fetchPriority="high"
-              placeholder="blur"
-              sizes="100vw"
-              className={styles.ouverturePhoto}
-            />
-            <span className={styles.voile} aria-hidden="true" />
-            <div className={styles.sceneContenu}>
-              <h1 id="agence-titre" className={styles.titre}>
-                {TITRE.map(([mot, accent], i) => (
-                  <Fragment key={i}>
-                    <span className="mots-mot">
-                      <span className={accent ? styles.accent : undefined} style={{ "--i": i, "--d": "280ms" } as CSSProperties}>
-                        {mot}
-                      </span>
-                    </span>
-                    {i < TITRE.length - 1 && " "}
-                  </Fragment>
-                ))}
-              </h1>
-              <p className={styles.devise}>{coord.slogan}</p>
-              <div className={styles.ouvertureActions}>
-                <Link href="/parlons-de-votre-projet" className={styles.actionBlanche}>
-                  Parlons de votre projet
-                  <span className={styles.actionBlancheRond} aria-hidden="true">
+        <section aria-labelledby="agence-titre" className={styles.ouverture} data-ouverture="">
+          <div className={styles.planche} data-ouverture-planche="">
+            <Cadre
+              className={styles.scene}
+              fond="#fff"
+              rayon="2rem"
+              parallaxe
+              bas={
+                <Link href="/projets/epp-abia-koumassi" className={styles.legende}>
+                  <span>
+                    <strong>École primaire publique d’Abia Koumassi</strong>
+                    <span className={styles.legendeDetail}>Réhabilitée par KAÏA en 2025, Abidjan</span>
+                  </span>
+                  <span className={styles.legendeRond} aria-hidden="true">
                     <Fleche />
                   </span>
                 </Link>
-                <a href="#mot-du-directeur" className={styles.actionVerre}>
-                  Le mot du PDG
-                </a>
+              }
+            >
+              <Image
+                src={ouverture?.image ?? photoOuverture}
+                alt={
+                  ouverture
+                    ? `Photo : ${ouverture.alt}`
+                    : "Photo : le mur à claustras d’un bloc de l’école primaire publique d’Abia Koumassi, après sa réhabilitation, Abidjan au loin."
+                }
+                fill
+                priority
+                fetchPriority="high"
+                placeholder="blur"
+                sizes="100vw"
+                className={styles.ouverturePhoto}
+              />
+              <span className={styles.voile} aria-hidden="true" />
+              <div className={styles.sceneContenu} data-ouverture-texte="">
+                <h1 id="agence-titre" className={styles.titre}>
+                  {TITRE.map(([mot, accent], i) => (
+                    <Fragment key={i}>
+                      <span className="mots-mot">
+                        <span className={accent ? styles.accent : undefined} style={{ "--i": i, "--d": "280ms" } as CSSProperties}>
+                          {mot}
+                        </span>
+                      </span>
+                      {i < TITRE.length - 1 && " "}
+                    </Fragment>
+                  ))}
+                </h1>
+                <p className={styles.devise}>{coord.slogan}</p>
+                <div className={styles.ouvertureActions}>
+                  <Link href="/parlons-de-votre-projet" className={styles.actionBlanche}>
+                    Parlons de votre projet
+                    <span className={styles.actionBlancheRond} aria-hidden="true">
+                      <Fleche />
+                    </span>
+                  </Link>
+                </div>
               </div>
-            </div>
-          </Cadre>
+            </Cadre>
+          </div>
         </section>
 
         {/* ---------- 2. La conviction ---------- */}
