@@ -10,7 +10,7 @@ import { AgenceMotion } from "@/features/agence/agence-motion";
 import { Engagements } from "@/features/agence/engagements";
 import { PRESENCE } from "@/features/agence/agence-data";
 import { Conviction } from "@/features/agence/conviction";
-import { IMAGES_HISTOIRE, PHOTO_OUVERTURE as equipe, PORTRAIT as portrait } from "@/features/agence/images-agence";
+import { IMAGES_HISTOIRE, PHOTO_OUVERTURE as photoOuverture, PORTRAIT as portrait } from "@/features/agence/images-agence";
 import { Metiers } from "@/features/agence/metiers";
 import { identiteAgence } from "@/features/agence/identite-site";
 import { Recit } from "@/features/agence/recit";
@@ -72,21 +72,21 @@ function motsDuTitre(titre: string): [string, boolean][] {
   return titre
     .replace(/Côte d’Ivoire/g, "Côte\u00a0d’Ivoire")
     .replace(/Burkina Faso/g, "Burkina\u00a0Faso")
-    .split(/\s+/)
+    .split(/[ \t\n]+/) // \s couperait aussi l’espace insécable qui soude les noms de pays
     .filter(Boolean)
     .map((mot) => [mot, /^(Côte|Burkina)\u00a0/.test(mot)]);
 }
 
 /**
  * « L'agence » (cahier des charges §3.2) :
- * 1. l'ouverture : l'équipe se découvre derrière un brise-soleil dont les lames s'ouvrent ;
+ * 1. l'ouverture : un chantier livré en plein cadre, la barre posée dedans, le titre et deux actions ;
  * 2. la conviction sur un diptyque : un chantier livré, puis un projet à l'étude qui gagne le cadre ;
  * 3. l'histoire, trois chapitres : l'image reste à l'écran et change à chaque chapitre ;
  * 4. les huit métiers en planche de photos : celle qu'on survole s'ouvre comme une lame ;
  * 5. les engagements, en séquence sur bleu : un seul à la fois occupe la scène ;
  * 6. sur le terrain : des projets réels défilent à l'horizontale pendant qu'on descend ;
  * 7. le mot du PDG, sur marine ;
- * 8. les deux pays qui glissent en sens contraires, et la demande, qui s'ouvre en brise-soleil.
+ * 8. les deux pays qui glissent en sens contraires, et la demande, qui s'ouvre comme un brise-soleil.
  * Textes : features/agence/agence-data.ts (à faire valider par KAÏA). Le parcours de M. Bonego
  * viendra dans la section 5 quand il l'aura transmis : rien n'y est écrit d'ici là.
  * Mode doux : tout est lisible et fixe, aucun état de départ n'est écrit côté serveur.
@@ -139,66 +139,69 @@ export default async function Agence() {
 
   return (
     <>
-      <SiteNav current="/agence" />
+      <SiteNav current="/agence" surImage />
       <main id="contenu" tabIndex={-1} className="outline-none">
         {/* ---------- 1. L'ouverture ---------- */}
         <section aria-labelledby="agence-titre" className={styles.ouverture}>
-          <div className={styles.ouvertureTete}>
-            <h1 id="agence-titre" className={styles.titre}>
-              {TITRE.map(([mot, accent], i) => (
-                <Fragment key={i}>
-                  <span className="mots-mot">
-                    <span className={accent ? styles.accent : undefined} style={{ "--i": i, "--d": "150ms" } as CSSProperties}>
-                      {mot}
-                    </span>
-                  </span>
-                  {i < TITRE.length - 1 && " "}
-                </Fragment>
-              ))}
-            </h1>
-            <div className={styles.ouvertureCote}>
-              <p className={styles.devise}>{coord.slogan}</p>
-            </div>
-          </div>
-
-          <div className={styles.ouvertureImage}>
-            <Cadre
-              className={styles.ouvertureCadre}
-              fond="#fff"
-              rayon="2rem"
-              haut={<span className={styles.repere}>Sur nos chantiers</span>}
-              bas={
-                <a href="#mot-du-directeur" className={styles.versMot}>
-                  Le mot du PDG
-                  <span className={styles.versMotRond} aria-hidden="true">
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                      <path d="M7 2.5v9M3 7.5l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </span>
-                </a>
+          <Cadre
+            className={styles.scene}
+            fond="#fff"
+            rayon="2rem"
+            parallaxe
+            bas={
+              <Link href="/projets/epp-abia-koumassi" className={styles.legende}>
+                <span>
+                  <strong>École primaire publique d’Abia Koumassi</strong>
+                  <span className={styles.legendeDetail}>Réhabilitée par KAÏA en 2025, Abidjan</span>
+                </span>
+                <span className={styles.legendeRond} aria-hidden="true">
+                  <Fleche />
+                </span>
+              </Link>
+            }
+          >
+            <Image
+              src={ouverture?.image ?? photoOuverture}
+              alt={
+                ouverture
+                  ? `Photo : ${ouverture.alt}`
+                  : "Photo : le mur à claustras d’un bloc de l’école primaire publique d’Abia Koumassi, après sa réhabilitation, Abidjan au loin."
               }
-            >
-              <Image
-                src={ouverture?.image ?? equipe}
-                alt={ouverture ? `Photo : ${ouverture.alt}` : "Photo : l’équipe KAÏA en casques et gilets aux couleurs de l’agence, sur un chantier en cours."}
-                fill
-                priority
-                fetchPriority="high"
-                placeholder="blur"
-                sizes="(min-width: 1440px) 1280px, 100vw"
-                className={styles.ouverturePhoto}
-              />
-              {/*
-               * Le brise-soleil : des lames qui pivotent sur leur axe et s'ouvrent une à une au chargement,
-               * pour laisser voir l'équipe (agence-motion.tsx, data-brise-soleil).
-               */}
-              <span className={styles.lames} data-brise-soleil="" aria-hidden="true">
-                {Array.from({ length: 14 }, (_, i) => (
-                  <span key={i} className={styles.lame} />
+              fill
+              priority
+              fetchPriority="high"
+              placeholder="blur"
+              sizes="100vw"
+              className={styles.ouverturePhoto}
+            />
+            <span className={styles.voile} aria-hidden="true" />
+            <div className={styles.sceneContenu}>
+              <h1 id="agence-titre" className={styles.titre}>
+                {TITRE.map(([mot, accent], i) => (
+                  <Fragment key={i}>
+                    <span className="mots-mot">
+                      <span className={accent ? styles.accent : undefined} style={{ "--i": i, "--d": "280ms" } as CSSProperties}>
+                        {mot}
+                      </span>
+                    </span>
+                    {i < TITRE.length - 1 && " "}
+                  </Fragment>
                 ))}
-              </span>
-            </Cadre>
-          </div>
+              </h1>
+              <p className={styles.devise}>{coord.slogan}</p>
+              <div className={styles.ouvertureActions}>
+                <Link href="/parlons-de-votre-projet" className={styles.actionBlanche}>
+                  Parlons de votre projet
+                  <span className={styles.actionBlancheRond} aria-hidden="true">
+                    <Fleche />
+                  </span>
+                </Link>
+                <a href="#mot-du-directeur" className={styles.actionVerre}>
+                  Le mot du PDG
+                </a>
+              </div>
+            </div>
+          </Cadre>
         </section>
 
         {/* ---------- 2. La conviction ---------- */}

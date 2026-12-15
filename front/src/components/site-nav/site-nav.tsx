@@ -29,7 +29,8 @@ function Fleche() {
  * Navigation principale. La goutte bleue suit le survol : elle s'étire d'abord jusqu'au lien visé,
  * puis se rétracte sur lui avec un léger rebond. Elle revient sur la page en cours quand le pointeur s'en va.
  */
-export function SiteNav({ current }: { current: string }) {
+/** `surImage` : la barre est posée sur une photo (ouverture de « L'agence ») ; logo et liens discrets se détachent. */
+export function SiteNav({ current, surImage = false }: { current: string; surImage?: boolean }) {
   const listRef = useRef<HTMLUListElement>(null);
   const dropRef = useRef<HTMLLIElement>(null);
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
@@ -97,7 +98,7 @@ export function SiteNav({ current }: { current: string }) {
   }, [open]);
 
   return (
-    <header className={styles.barre} style={{ viewTransitionName: "kaia-barre" }}>
+    <header className={styles.barre} style={{ viewTransitionName: "kaia-barre" }} data-sur-image={surImage || undefined}>
       <Link href="/" className={styles.logo} aria-label="KAÏA, accueil">
         {/* eslint-disable-next-line @next/next/no-img-element -- logo vectoriel, aucune optimisation utile */}
         <img src="/marque/kaia-logo.svg" alt="" width={1293} height={1102} />

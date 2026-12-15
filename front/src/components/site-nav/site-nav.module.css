@@ -55,6 +55,33 @@
   }
 }
 
+/* Sur une photo : le logo sur une pastille blanche, comme une encoche, et le lien discret en blanc. */
+.barre[data-sur-image] {
+  inset: 0.75rem 0.75rem auto;
+}
+
+.barre[data-sur-image] .logo {
+  display: grid;
+  place-items: center;
+  padding: 0.4rem 0.65rem;
+  border-radius: 1.1rem;
+  background: #fff;
+}
+
+.barre[data-sur-image] .logo img {
+  height: 2.25rem;
+}
+
+@media (min-width: 768px) {
+  .barre[data-sur-image] .logo img {
+    height: 2.6rem;
+  }
+}
+
+.barre[data-sur-image] .discret {
+  color: #fff;
+}
+
 /* ---------- Les onglets ---------- */
 
 .onglets {

@@ -29,3 +29,11 @@ Photos d'illustration Pexels (licence : https://www.pexels.com/license/), sauf l
 | recherche.jpg | Architecte sur une maquette d'aménagement | https://www.pexels.com/photo/architect-working-on-model-9618131/ |
 | digital.jpg | Développeur au travail (Nairobi) | https://www.pexels.com/photo/man-working-on-computer-in-an-office-19805876/ |
 | formation.jpg | Réunion d'équipe autour d'une présentation | https://www.pexels.com/photo/office-team-having-a-meeting-3869649/ |
+
+## Page « L'agence » (front/public/images/agence)
+
+| Fichier | Sujet | Source |
+|---|---|---|
+| ouverture-ecole-abia-koumassi.jpg | Le mur à claustras d'un bloc de l'école primaire publique d'Abia Koumassi, après sa réhabilitation (maîtrise d'œuvre KAÏA, 2025), Abidjan au loin. Recadrée en 16:10, 2 880 px. Quelques passants au loin, non identifiables. | KAÏA, dossier « EPK - KOUMASSI/Inauguration », IMG_6015 |
+
+Les photos de l'équipe en gilets orange (IMG_6021 à IMG_6023) ne sont pas utilisées : leurs gilets portent un autre logo que celui de KAÏA. À confirmer avec KAÏA avant toute publication.

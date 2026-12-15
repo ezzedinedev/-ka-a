@@ -1,5 +1,5 @@
 import { VUES as VUES_FADA } from "@/features/accueil/projets-data";
-import equipe from "../../../public/images/accueil/equipe-chantier.jpg";
+import ecole from "../../../public/images/agence/ouverture-ecole-abia-koumassi.jpg";
 import esquisse from "../../../public/images/accueil/esquisse.jpg";
 import releves from "../../../public/images/accueil/suivi-releves.jpg";
 import portrait from "../../../public/images/agence/directeur.jpg";
@@ -8,7 +8,8 @@ import portrait from "../../../public/images/agence/directeur.jpg";
  * Les images de la page « L'agence » écrites dans le code (sources : docs/sources-photos.md).
  * Chacune peut être remplacée depuis le tableau de bord (rubriques page-agence, histoire-n, directeur).
  */
-export const PHOTO_OUVERTURE = equipe;
+/** L'ouverture : les claustras de l'école d'Abia Koumassi après sa réhabilitation (KAÏA, 2025), Abidjan au loin. */
+export const PHOTO_OUVERTURE = ecole;
 export const PORTRAIT = portrait;
 
 /** Une image par chapitre de l'histoire. */
