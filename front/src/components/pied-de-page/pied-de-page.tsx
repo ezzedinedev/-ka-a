@@ -38,7 +38,7 @@ export async function PiedDePage() {
           {/* eslint-disable-next-line @next/next/no-img-element -- logo vectoriel fourni par KAÏA */}
           <img src="/marque/kaia-logo.svg" alt="" width={1293} height={1102} className={styles.logo} />
         </Link>
-        <a href="#contenu" className={styles.haut}>
+        <a href="#contenu" className={styles.haut} aria-label="Haut de page">
           <span className={styles.hautTexte}>Haut de page</span>
           <span className={styles.rond}>
             <svg width="16" height="16" viewBox="0 0 14 14" fill="none" aria-hidden="true">
