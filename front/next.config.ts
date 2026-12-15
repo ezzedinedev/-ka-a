@@ -6,6 +6,25 @@ const nextConfig: NextConfig = {
   // Développement seulement : laisse charger les scripts du serveur local à travers un tunnel ngrok.
   allowedDevOrigins: ["*.ngrok-free.dev", "*.ngrok-free.app", "*.ngrok.app"],
   partialPrefetching: true,
+  async redirects() {
+    const origine = process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL) : undefined;
+    const regles = [];
+    if (origine?.protocol === "https:") {
+      const alias = origine.hostname.startsWith("www.") ? origine.hostname.slice(4) : `www.${origine.hostname}`;
+      regles.push({
+        source: "/:chemin*",
+        has: [{ type: "host" as const, value: alias.replaceAll(".", "\\.") }],
+        destination: `${origine.origin}/:chemin*`,
+        permanent: true,
+      });
+    }
+    // Les deux anciennes pages présentent l’agence et son équipe.
+    return [
+      ...regles,
+      { source: "/accueil", destination: "/agence", permanent: true },
+      { source: "/home", destination: "/agence", permanent: true },
+    ];
+  },
   images: {
     // AVIF d’abord (bien plus léger que WebP sur les photos et les rendus), WebP en repli.
     formats: ["image/avif", "image/webp"],

@@ -40,6 +40,16 @@ Le 14 décembre 2026, une recherche Web sur « kaia » a notamment fait appara
 
 ## Vérification au lancement
 
+### Préparation de la mise en ligne sur Hostinger
+
+Le domaine reste à acheter. La convention proposée est HTTPS sans `www` pour les adresses canoniques. Après l’achat, rattacher les deux noms au site dans Hostinger, configurer le DNS et le certificat pour chacun, puis diriger `www` vers la même adresse sans `www` en conservant chemin et paramètres. Définir `NEXT_PUBLIC_SITE_URL` avec l’origine HTTPS choisie **avant** de compiler Next.js. Vérifier cette origine dans le sitemap, les canoniques et les liens de récupération de mot de passe.
+
+Le site précédent présentait l’agence sous `/accueil/` et l’équipe sous `/home/`. Next.js redirige ces chemins vers `/agence`, qui présente les métiers, les implantations et le dirigeant. À la migration, compléter la liste à partir de l’export des anciennes URL et des pages d’entrée de Search Console. Si le nouveau domaine diffère de l’ancien, conserver l’accès à l’ancien hébergement et y configurer également les redirections : le nouveau serveur reçoit uniquement le trafic qui lui est adressé.
+
+Avant de basculer le trafic, tester sur l’hébergement les formulaires et leurs pièces jointes privées, les sessions des quatre rôles et la réinitialisation par e-mail, avec MySQL et SMTP configurés. Vérifier dans un navigateur les deux formes d’adresse, les anciennes URL et une vraie 404. Soumettre le sitemap sur le domaine définitif après ces contrôles.
+
+### Contrôles d’indexation
+
 Le site génère `/sitemap.xml` depuis les huit pages publiques générales, le catalogue des expertises et les projets disposant d’une fiche. Le fichier `/robots.txt` indique l’adresse de ce plan. Sur la version de production locale, les 34 adresses du plan répondent en HTTP 200 et chacune déclare sa propre adresse canonique. Les pages d’administration, de connexion et de suivi client contrôlées portent la directive `noindex`.
 
 La version locale de l’accueil indique « KAÏA » comme nom du site et « KAIA » comme variante sans tréma. Son titre précise l’activité de l’agence et sa description mentionne les deux pays. L’accueil et la page Agence utilisent le même identifiant pour l’organisation. Ces données ont été vérifiées dans le HTML de production généré localement. L’adresse canonique utilise le domaine configuré par `NEXT_PUBLIC_SITE_URL`, à confirmer pour la migration.
