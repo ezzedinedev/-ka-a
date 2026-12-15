@@ -135,7 +135,7 @@
   color: #fff;
 }
 
-/* Le roulement des lettres : la lettre visible monte, sa copie prend sa place. */
+/* Au survol, le mot visible monte et sa copie prend sa place. */
 .lu {
   position: absolute;
   width: 1px;
@@ -146,24 +146,20 @@
 }
 
 .mot {
-  display: inline-block;
   white-space: nowrap;
-}
-
-.lettre {
   display: inline-grid;
   overflow: clip;
   overflow-clip-margin: 0.08em;
   vertical-align: top;
 }
 
-.lettre > span {
+.mot > span {
   grid-area: 1 / 1;
-  transition: translate 520ms var(--ease-kaia);
-  transition-delay: calc(var(--l) * 16ms);
+  transition: translate 420ms var(--ease-kaia);
+  transition-delay: calc(var(--rang) * 48ms);
 }
 
-.lettre > span + span {
+.mot > span + span {
   translate: 0 105%;
   color: var(--color-kaia-bleu);
 }
@@ -227,7 +223,7 @@
 
   /* Les autres lignes s'effacent un peu pendant qu'on parcourt la liste. */
   .liste:hover .ligne:not([data-actif]) .nom {
-    color: rgb(11 26 74 / 0.3);
+    color: var(--color-gris);
   }
 
   .ligne:focus-visible {
@@ -237,17 +233,17 @@
 }
 
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  .ligne[data-actif] .lettre > span {
+  .ligne[data-actif] .mot > span {
     translate: 0 -105%;
   }
 
-  .ligne[data-actif] .lettre > span + span {
+  .ligne[data-actif] .mot > span + span {
     translate: 0 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lettre > span + span {
+  .mot > span + span {
     display: none;
   }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useExpertises } from "@/features/contenus/contexte";
 import { Cadre } from "@/components/cadre/cadre";
 import { DessinOuvrage } from "./dessin-ouvrage";
@@ -40,6 +40,22 @@ function Fleche({ direction = 0 }: { direction?: number }) {
 export function Orientation({ titre, texte }: { titre: string; texte: string }) {
   const metiers = useExpertises();
   const [indice, choisir] = useState(0);
+  const planche = useRef<HTMLDivElement>(null);
+  const [visible, montrer] = useState(false);
+  useEffect(() => {
+    const element = planche.current;
+    if (!element) return;
+    const approche = new IntersectionObserver(
+      ([entree]) => {
+        if (!entree.isIntersecting) return;
+        montrer(true);
+        approche.disconnect();
+      },
+      { rootMargin: "400px" },
+    );
+    approche.observe(element);
+    return () => approche.disconnect();
+  }, []);
   const metier = metiers[indice];
   function avancer(pas: number) {
     choisir((i) => (i + pas + metiers.length) % metiers.length);
@@ -67,7 +83,7 @@ export function Orientation({ titre, texte }: { titre: string; texte: string }) 
           ))}
         </ul>
       </noscript>
-      <div className={styles.planche}>
+      <div className={styles.planche} ref={planche}>
         <div className={styles.choix}>
           <label htmlFor="besoin-metier">Je souhaite</label>
           <div className={styles.saisie}>
@@ -101,8 +117,12 @@ export function Orientation({ titre, texte }: { titre: string; texte: string }) 
             </div>
           }
         >
-          <DessinOuvrage slug={metier.slug} />
-          <span className={styles.mention}>Image de synthèse</span>
+          {visible && (
+            <>
+              <DessinOuvrage slug={metier.slug} />
+              <span className={styles.mention}>Image de synthèse</span>
+            </>
+          )}
         </Cadre>
         <div className={styles.reponse}>
           <p>{metier.description}</p>

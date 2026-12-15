@@ -19,22 +19,17 @@ function Fleche() {
   );
 }
 
-/** Le nom court, lettre à lettre : au survol, chaque lettre roule vers sa copie, en vague. */
+/** Le roulement par mot préserve le crénage et limite le nombre de calques animés. */
 function Roulette({ texte }: { texte: string }) {
-  let l = 0;
   return (
     <>
       <span className={styles.lu}>{texte}</span>
       <span className={styles.roulette} aria-hidden="true">
         {texte.split(" ").map((mot, m, mots) => (
           <span key={m}>
-            <span className={styles.mot}>
-              {[...mot].map((c, k) => (
-                <span key={k} className={styles.lettre} style={{ "--l": l++ } as CSSProperties}>
-                  <span>{c}</span>
-                  <span>{c}</span>
-                </span>
-              ))}
+            <span className={styles.mot} style={{ "--rang": m } as CSSProperties}>
+              <span>{mot}</span>
+              <span>{mot}</span>
             </span>
             {m < mots.length - 1 && " "}
           </span>
