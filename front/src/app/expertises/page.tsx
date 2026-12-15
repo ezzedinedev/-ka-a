@@ -4,6 +4,7 @@ import { PiedDePage } from "@/components/pied-de-page/pied-de-page";
 import { Mots } from "@/components/revelation/mots";
 import { Revelation } from "@/components/revelation/revelation";
 import { SiteNav } from "@/components/site-nav/site-nav";
+import { Orientation } from "@/features/expertises/orientation";
 import { IndexExpertises } from "@/features/expertises/index-expertises";
 import styles from "./page.module.css";
 import { lirePublications } from "@/features/contenus/publications";
@@ -15,14 +16,6 @@ export const metadata: Metadata = {
     "Les huit métiers de KAÏA couvrent l’architecture, le génie civil, la gestion de projets, l’urbanisme, le patrimoine, la recherche, les solutions digitales et la formation.",
   alternates: { canonical: "/expertises" },
 };
-
-function Fleche() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-      <path d="M3.5 10.5 10.5 3.5M5 3.5h5.5V9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 /**
  * Les huit prestations officielles (cahier des charges §4), dans l'ordre du catalogue, en index
@@ -41,28 +34,28 @@ export default async function Expertises() {
           </h1>
           <div className={styles.intro}>
             <p className={styles.chapeau}>{textes.chapeau}</p>
+            <Link href="#orientation" className={styles.guide}>
+              Aidez-moi à choisir
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M8 1v13m-5-5 5 5 5-5" />
+              </svg>
+            </Link>
           </div>
         </header>
 
         <IndexExpertises />
 
-        <section aria-labelledby="hesitation-titre" className={styles.hesitation}>
-          <span className={styles.hesitationFilet} data-revele="trait" aria-hidden="true" />
-          <h2 id="hesitation-titre" className={styles.hesitationTitre} data-revele="monte">
-            {textes.hesitationTitre}
-          </h2>
-          <p className={styles.hesitationTexte} data-revele="monte">
-            {textes.hesitationTexte}
-          </p>
-          <div className={styles.hesitationAction} data-revele="monte">
-            <Link href="/contact#message-titre" className={styles.action}>
-              Demander conseil
-              <span className={styles.pastille}>
-                <Fleche />
-              </span>
-            </Link>
-          </div>
-        </section>
+        <Orientation titre={textes.hesitationTitre} texte={textes.hesitationTexte} />
       </main>
       <PiedDePage />
       <Revelation key="/expertises" />

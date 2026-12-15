@@ -1,0 +1,298 @@
+.section {
+  margin-block: clamp(4rem, 8vw, 9rem);
+  padding-top: clamp(2rem, 4vw, 4rem);
+  border-top: 1px solid var(--color-filet);
+  color: var(--color-marine);
+}
+.entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: clamp(1.5rem, 3.25vw, 3.5rem);
+}
+.entete h2 {
+  font-size: clamp(2.5rem, 5.1vw, 5rem);
+  line-height: 1;
+  max-width: 15ch;
+  text-wrap: balance;
+  font-weight: 700;
+  letter-spacing: -0.055em;
+}
+.entete p {
+  max-width: 38ch;
+  font-size: 1.0625rem;
+  color: var(--color-gris);
+  line-height: 1.6;
+}
+.conseil,
+.fiche {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-kaia-bleu);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.34rem;
+}
+.conseil:hover,
+.fiche:hover {
+  text-decoration-thickness: 2px;
+}
+.planche {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.13fr);
+  grid-template-areas: "choix feuille" "metier feuille" "reponse feuille";
+  grid-template-rows: auto auto auto;
+  column-gap: clamp(1.75rem, 4vw, 4.5rem);
+  padding: clamp(1rem, 1.45vw, 1.7rem);
+  padding-left: clamp(2rem, 4.5vw, 5rem);
+  border-radius: 2.5rem;
+  background: var(--color-kaia-bleu-nuit);
+  color: white;
+}
+.choix {
+  grid-area: choix;
+  align-self: end;
+  padding-top: 1.75rem;
+}
+.saisie {
+  position: relative;
+  margin-top: 0.25rem;
+}
+.saisie select {
+  appearance: none;
+  border-radius: 0;
+  font-weight: 600;
+  font-size: clamp(1.25rem, 2.1vw, 2.5rem);
+  letter-spacing: -0.04em;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.375rem 2rem 0.6rem 0;
+  cursor: pointer;
+  border-bottom: 1px solid rgb(255 255 255 / 0.6);
+  background: transparent;
+  color: inherit;
+}
+.saisie select:hover {
+  border-color: white;
+}
+.saisie option {
+  color: var(--color-encre);
+  background: white;
+  font-size: 1rem;
+}
+.saisie svg {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+.feuille {
+  grid-area: feuille;
+  align-self: stretch;
+  min-height: clamp(25rem, 36vw, 44rem);
+}
+.dessin {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  background: var(--color-kaia-bleu);
+  color: white;
+}
+.fond {
+  fill: var(--color-kaia-bleu);
+}
+.navigation {
+  display: flex;
+  gap: 0.65rem;
+  padding: 0.75rem 0 0 0.75rem;
+  align-items: center;
+}
+.navigation button,
+.projet span {
+  border-radius: 50%;
+  width: 3.125rem;
+  height: 3.125rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border: 1px solid rgb(255 255 255 / 0.65);
+}
+.navigation button:hover {
+  background: white;
+  color: var(--color-kaia-bleu);
+}
+.mention {
+  position: absolute;
+  bottom: 1rem;
+  left: 1.25rem;
+  color: #fff;
+  font-size: 0.75rem;
+}
+.reponse {
+  grid-area: reponse;
+  padding-bottom: 1.75rem;
+  align-self: start;
+}
+.metier {
+  grid-area: metier;
+  margin-top: clamp(2rem, 3vw, 3.5rem);
+  align-self: end;
+  font-size: clamp(2rem, 3.6vw, 4rem);
+  line-height: 1.03;
+  text-wrap: balance;
+  letter-spacing: -0.05em;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.reponse p {
+  max-width: 47ch;
+  font-size: clamp(1rem, 1.12vw, 1.125rem);
+  line-height: 1.65;
+  margin-top: 1rem;
+  text-wrap: pretty;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.65rem;
+  margin-top: 2rem;
+}
+.fiche {
+  color: white;
+}
+.projet {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  background: white;
+  color: var(--color-kaia-bleu);
+  font-weight: 600;
+  border-radius: 3rem;
+  padding: 0.375rem 0.375rem 0.375rem 1.25rem;
+}
+.projet span {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  background: var(--color-kaia-bleu);
+  color: white;
+}
+.planche :focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .calque {
+    animation: tirage 480ms var(--ease-kaia) both;
+  }
+  @keyframes tirage {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  .navigation button,
+  .projet span {
+    transition:
+      color 0.2s,
+      background-color 0.2s,
+      rotate 0.32s var(--ease-kaia);
+  }
+  .projet:hover span {
+    rotate: 45deg;
+  }
+}
+@media (max-width: 920px) {
+  .entete {
+    align-items: start;
+    flex-direction: column;
+  }
+  .planche {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "choix" "metier" "feuille" "reponse";
+    grid-template-rows: auto;
+    gap: 1.125rem;
+    padding: clamp(1rem, 4vw, 2.25rem);
+    border-radius: 1.75rem;
+  }
+  .choix {
+    padding-top: 0.4rem;
+  }
+  .metier,
+  .reponse p {
+    margin: 0;
+  }
+  .saisie select {
+    font-size: clamp(1.125rem, 5.2vw, 1.8rem);
+  }
+  .feuille {
+    min-height: 0;
+    aspect-ratio: 1.32;
+    width: 100%;
+    max-height: 23rem;
+  }
+  .dessin {
+    padding-bottom: 1.4rem;
+  }
+  .mention {
+    font-size: 0.7rem;
+    bottom: 0.65rem;
+    left: 0.9rem;
+  }
+  .navigation {
+    gap: 0.5rem;
+    padding: 0.5rem 0 0 0.5rem;
+  }
+  .navigation button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .reponse {
+    padding-bottom: 0.5rem;
+  }
+  .actions {
+    margin-top: 1.25rem;
+  }
+}
+@media (max-width: 520px) {
+  .planche {
+    margin-inline: -0.5rem;
+  }
+  .feuille {
+    aspect-ratio: 1.16;
+  }
+  .reponse p {
+    line-height: 1.5;
+  }
+}
+@media (scripting: none) {
+  .planche {
+    display: none;
+  }
+}
+.sommaire a {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 1rem;
+  border-top: 1px solid var(--color-filet);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.sommaire span {
+  font-size: 1rem;
+  color: var(--color-kaia-bleu);
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+}
