@@ -284,25 +284,44 @@
   }
 }
 
-/* ---------- Contacts et pages ---------- */
+/* ---------- Quatre colonnes : nous joindre, le site, les métiers, votre projet ---------- */
 
 .infos {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 1.25rem 3rem;
-  margin-top: 2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  margin-top: 2.5rem;
 }
 
-.contacts,
-.site {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.75rem;
+@media (min-width: 640px) {
+  .infos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .infos {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 3rem;
+    margin-top: 3.5rem;
+  }
+}
+
+.colonne {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
+.colonneTitre {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--pale);
 }
 
 .contacts {
-  gap: 0.75rem 2rem;
+  display: grid;
+  gap: 0.75rem;
   font-size: 1.0625rem;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -352,13 +371,38 @@
   background-size: 100% 1px;
 }
 
-.site {
+.pays {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.paysPoint {
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-kaia-vert);
+}
+
+.paysPoint:first-child {
+  margin-left: 0;
+}
+
+.liste {
+  display: grid;
+  gap: 0.625rem;
   font-size: 0.9375rem;
   font-weight: 500;
-  color: rgb(255 255 255 / 0.85);
+  color: rgb(255 255 255 / 0.88);
 }
 
 .lien {
+  justify-self: start;
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
   transition:
     color 200ms ease,
@@ -368,6 +412,61 @@
 .lien:hover {
   color: #fff;
   background-size: 100% 1px;
+}
+
+.texte {
+  max-width: 34ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: rgb(255 255 255 / 0.82);
+}
+
+.colonne .lien {
+  font-size: 0.9375rem;
+  color: rgb(255 255 255 / 0.88);
+}
+
+/* La demande : la pilule blanche, seule action pleine du pied de page. */
+.demande {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 3.25rem;
+  padding: 0.25rem 0.25rem 0.25rem 1.375rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-kaia-bleu);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: background-color 250ms ease;
+}
+
+.demande:hover {
+  background: var(--color-papier);
+}
+
+.demandeRond {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--color-kaia-bleu);
+  color: #fff;
+  transition: rotate 450ms var(--ease-kaia);
+}
+
+.demande:hover .demandeRond {
+  rotate: 45deg;
+}
+
+.demande:focus-visible,
+.lien:focus-visible,
+.contact:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  border-radius: 0.5rem;
 }
 
 /* ---------- Ligne légale ---------- */
@@ -392,6 +491,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .rond,
+  .demandeRond,
   .icone,
   .lien,
   .contactTexte {
@@ -451,5 +551,13 @@
   .batiment[data-pilote] * {
     transition-duration: 1ms !important;
     transition-delay: 0ms !important;
+  }
+}
+
+/* Sur téléphone, les listes de liens tiennent sur deux colonnes. */
+@media (max-width: 639px) {
+  .liste {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
   }
 }

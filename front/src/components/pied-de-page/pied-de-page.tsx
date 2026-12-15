@@ -1,19 +1,18 @@
 import Link from "next/link";
 import { Fragment, type CSSProperties } from "react";
-import { coordonnees } from "@/features/contenus/fusion";
+import { coordonnees, expertises } from "@/features/contenus/fusion";
 import { lirePublications } from "@/features/contenus/publications";
 import { IconeCourriel, IconeTelephone, IconeWhatsApp } from "@/components/icones/icones";
 import { Batiment } from "./batiment";
 import styles from "./pied-de-page.module.css";
 
-/* Mêmes pages que la navigation principale. Hors accueil, elles restent à construire. */
+/* Les pages du site, dans l'ordre de la barre de navigation. */
 const SITE = [
+  { href: "/", label: "Accueil" },
   { href: "/agence", label: "L’agence" },
   { href: "/expertises", label: "Nos expertises" },
   { href: "/projets", label: "Nos projets" },
   { href: "/contact", label: "Contact" },
-  { href: "/parlons-de-votre-projet", label: "Parlons de votre projet" },
-  { href: "/espace-client", label: "Espace client" },
 ] as const;
 
 /** L'année du copyright, calculée au prérendu et gardée en cache (Next.js refuse une date nue). */
@@ -29,7 +28,9 @@ async function annee() {
  * Les réseaux sociaux n'y figurent pas encore : leurs adresses ne sont pas connues (coordonnees.ts).
  */
 export async function PiedDePage() {
-  const coord = coordonnees(await lirePublications());
+  const publications = await lirePublications();
+  const coord = coordonnees(publications);
+  const metiers = expertises(publications);
   const MOTS = coord.slogan.split(" ");
   return (
     <footer className={styles.pied}>
@@ -64,35 +65,52 @@ export async function PiedDePage() {
       </div>
       <div className={styles.sol} aria-hidden="true" />
 
+      {/* Quatre colonnes : nous joindre, le site, les huit métiers, votre projet. */}
       <div className={styles.infos}>
-        <ul className={styles.contacts} aria-label="Nous joindre">
-          <li>
-            <a href={coord.telephone.lien} className={styles.contact}>
-              <span className={styles.icone}>
-                <IconeTelephone />
-              </span>
-              <span className={styles.contactTexte}>{coord.telephone.affiche}</span>
-            </a>
-          </li>
-          <li>
-            <a href={`mailto:${coord.courriel}`} className={styles.contact}>
-              <span className={styles.icone}>
-                <IconeCourriel />
-              </span>
-              <span className={styles.contactTexte}>{coord.courriel}</span>
-            </a>
-          </li>
-          <li>
-            <a href={coord.whatsapp} target="_blank" rel="noopener noreferrer" className={styles.contact}>
-              <span className={`${styles.icone} ${styles.iconeMarque}`}>
-                <IconeWhatsApp />
-              </span>
-              <span className={styles.contactTexte}>WhatsApp</span>
-            </a>
-          </li>
-        </ul>
-        <nav aria-label="Pages du site">
-          <ul className={styles.site}>
+        <section aria-labelledby="pied-joindre" className={styles.colonne}>
+          <h2 id="pied-joindre" className={styles.colonneTitre}>
+            Nous joindre
+          </h2>
+          <ul className={styles.contacts}>
+            <li>
+              <a href={coord.telephone.lien} className={styles.contact}>
+                <span className={styles.icone}>
+                  <IconeTelephone />
+                </span>
+                <span className={styles.contactTexte}>{coord.telephone.affiche}</span>
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${coord.courriel}`} className={styles.contact}>
+                <span className={styles.icone}>
+                  <IconeCourriel />
+                </span>
+                <span className={styles.contactTexte}>{coord.courriel}</span>
+              </a>
+            </li>
+            <li>
+              <a href={coord.whatsapp} target="_blank" rel="noopener noreferrer" className={styles.contact}>
+                <span className={`${styles.icone} ${styles.iconeMarque}`}>
+                  <IconeWhatsApp />
+                </span>
+                <span className={styles.contactTexte}>WhatsApp</span>
+                <span className="sr-only"> (nouvel onglet)</span>
+              </a>
+            </li>
+          </ul>
+          <p className={styles.pays}>
+            <span className={styles.paysPoint} aria-hidden="true" />
+            Côte d’Ivoire
+            <span className={styles.paysPoint} aria-hidden="true" />
+            Burkina Faso
+          </p>
+        </section>
+
+        <nav aria-labelledby="pied-site" className={styles.colonne}>
+          <h2 id="pied-site" className={styles.colonneTitre}>
+            Le site
+          </h2>
+          <ul className={styles.liste}>
             {SITE.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className={styles.lien}>
@@ -102,6 +120,39 @@ export async function PiedDePage() {
             ))}
           </ul>
         </nav>
+
+        <nav aria-labelledby="pied-metiers" className={styles.colonne}>
+          <h2 id="pied-metiers" className={styles.colonneTitre}>
+            Nos huit métiers
+          </h2>
+          <ul className={styles.liste}>
+            {metiers.map((m) => (
+              <li key={m.slug}>
+                <Link href={`/expertises/${m.slug}`} className={styles.lien}>
+                  {m.court}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <section aria-labelledby="pied-projet" className={styles.colonne}>
+          <h2 id="pied-projet" className={styles.colonneTitre}>
+            Votre projet
+          </h2>
+          <p className={styles.texte}>Décrivez-le en quelques étapes : l’équipe vous recontacte par le moyen que vous préférez.</p>
+          <Link href="/parlons-de-votre-projet" className={styles.demande}>
+            Décrire mon projet
+            <span className={styles.demandeRond} aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 14 14" fill="none">
+                <path d="M3.5 10.5 10.5 3.5M5 3.5h5.5V9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+          </Link>
+          <Link href="/espace-client" className={styles.lien}>
+            Espace client : suivre mon chantier
+          </Link>
+        </section>
       </div>
 
       <div className={styles.bas}>
