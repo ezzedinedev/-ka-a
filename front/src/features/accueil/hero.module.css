@@ -292,10 +292,10 @@
   }
 }
 
+/* Le cadre s'ouvre sans partir de l'invisible : l'image principale compte dès sa première peinture. */
 @keyframes h-cadre {
   from {
     clip-path: inset(6% 4% 6% 4% round var(--r));
-    opacity: 0;
   }
   to {
     clip-path: inset(0 round var(--r));

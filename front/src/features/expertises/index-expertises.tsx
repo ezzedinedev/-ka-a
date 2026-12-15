@@ -150,7 +150,7 @@ export function IndexExpertises() {
           <p className={styles.legendeTitre}>{actif.titre}</p>
           <p className={styles.legendeTexte}>{actif.description}</p>
           <ul className={styles.domaines}>
-            {actif.domaines.slice(0, 4).map((d, k) => (
+            {actif.domaines.slice(0, 3).map((d, k) => (
               <li key={d} style={{ "--k": k } as CSSProperties}>
                 {d}
               </li>

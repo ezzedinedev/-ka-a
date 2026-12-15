@@ -49,7 +49,8 @@ export function Planche({
 
   return (
     <div className={styles.planche}>
-      <div className={styles.scene} data-revele="cadre">
+      {/* En tête de page : l'image paraît d'emblée, sans attendre le révélateur (affichage principal). */}
+      <div className={styles.scene}>
         <div className={styles.image}>
           {vues.map((v, i) =>
             chargees.has(i) ? (

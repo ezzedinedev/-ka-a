@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
-import { Aimant } from "@/components/aimant/aimant";
-import { Curseur } from "@/components/curseur/curseur";
-import { Defilement } from "@/components/defilement/defilement";
+import { EffetsDifferes } from "@/components/differes/differes";
 import { GlassFilter } from "@/components/glass";
 import { adresseAccueil } from "@/features/agence/identite-site";
 import { FournisseurContenus } from "@/features/contenus/contexte";
@@ -48,9 +46,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="bg-white">
         <GlassFilter />
         <div className="avancee-page" aria-hidden="true" />
-        <Aimant />
-        <Curseur />
-        <Defilement />
+        <EffetsDifferes />
         <FournisseurContenus publications={publications}>{children}</FournisseurContenus>
       </body>
     </html>

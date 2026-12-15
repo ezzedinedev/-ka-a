@@ -264,9 +264,10 @@
 }
 
 @media (min-width: 1024px) {
+  /* L'aperçu tient tout entier dans la fenêtre : il reste visible jusqu'au dernier métier. */
   .apercu {
     position: sticky;
-    top: 7.5rem;
+    top: 6rem;
     display: grid;
     gap: 1.5rem;
     align-self: start;
@@ -280,6 +281,16 @@
 
 .ecran {
   aspect-ratio: 4 / 5;
+}
+
+@media (min-width: 1024px) {
+  .ecran {
+    aspect-ratio: auto;
+    height: clamp(16rem, 46svh, 34rem);
+  }
+}
+
+.ecran {
   box-shadow: 0 2.5rem 4rem -2.5rem rgb(11 26 74 / 0.35);
   border-radius: 1.75rem;
 }
