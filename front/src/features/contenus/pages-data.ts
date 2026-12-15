@@ -6,7 +6,7 @@
 export const PAGES = {
   "page-accueil": {
     manifeste: "Construire son patrimoine, c’est d’abord avoir *une *vision, faire *un *choix et agir *avec *confiance.",
-    expertisesChapeau: "De la première étude à la gestion du patrimoine, KAÏA intervient sur toute la vie d’un ouvrage.",
+    expertisesChapeau: "KAÏA dessine les plans de votre bâtiment, étudie sa structure et suit les travaux jusqu’à la réception.",
     demarcheChapeau: "De la première étude à la vie du bâtiment, une même équipe vous accompagne à chaque étape.",
   },
   "page-agence": {
