@@ -17,7 +17,7 @@ export const PAGES = {
     engagementsTitre: "Ce que vous pouvez attendre de nous",
     terrainTitre: "Des chantiers, des deux côtés",
     terrainChapeau: "Une sélection : des chantiers livrés, d’autres en cours, d’autres encore à l’étude.",
-    appel: "Un projet à nous confier ?",
+    appel: "Votre terrain, votre programme, votre budget : parlons-en.",
   },
   "page-expertises": {
     chapeau: "Étudier un terrain, concevoir un bâtiment, organiser les travaux : découvrez comment KAÏA peut vous accompagner.",
@@ -27,13 +27,13 @@ export const PAGES = {
   "page-projets": {
     chapeau: "Découvrez une sélection de nos études en images de synthèse et de nos chantiers en photos, avant et après les travaux.",
     tousTitre: "Explorer les projets",
-    votreTitre: "Un projet à nous confier ?",
+    votreTitre: "Le prochain projet de cette page sera peut-être le vôtre.",
     votreTexte: "Dites-nous où se situe votre projet et ce que vous envisagez de construire ou de rénover.",
   },
   "page-contact": {
     chapeau: "Pour poser une question, proposer un partenariat ou envoyer une candidature, contactez notre équipe.",
     messageTexte: "Nous vous répondrons par e-mail ou par téléphone si vous nous laissez un numéro.",
-    projetTitre: "Un projet à nous confier ?",
+    projetTitre: "Un projet de construction ?",
     projetTexte: "Précisez le lieu du projet et l’accompagnement que vous recherchez.",
   },
 } as const;

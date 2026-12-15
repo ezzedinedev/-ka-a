@@ -316,7 +316,7 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
         <section aria-labelledby="votre-titre" className={styles.votre}>
           <div className={styles.votreCarte} data-pose="">
             <h2 id="votre-titre" className={styles.votreTitre} data-titre="">
-              <TitreMots texte="Un projet à nous confier ?" />
+              <TitreMots texte="Un projet dans le même esprit ?" />
             </h2>
             <Link href={demande} className={styles.actionClaire}>
               Décrire mon projet
