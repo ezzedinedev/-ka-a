@@ -41,13 +41,12 @@
   object-fit: cover;
 }
 
-/* Un voile du bas pour lire la légende, un cœur plus sombre derrière le bouton. */
+/* Un voile du bas pour lire la légende. */
 .voile {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 42% 46% at 50% 50%, rgb(11 26 74 / 0.38), transparent 72%), linear-gradient(to top, rgb(11 26 74 / 0.72), transparent 38%);
+  background: linear-gradient(to top, rgb(11 26 74 / 0.82), rgb(11 26 74 / 0.35) 30%, transparent 50%);
 }
 
 /* Sur mobile, la légende passe en haut : le bas du cadre porte l’encoche de la durée. */
@@ -92,18 +91,6 @@
   height: 0.5rem;
   border-radius: 50%;
   background: var(--color-kaia-vert);
-  box-shadow: 0 0 0 0 rgb(90 174 62 / 0.6);
-  animation: point-bat 2.4s var(--ease-kaia) infinite;
-}
-
-@keyframes point-bat {
-  0% {
-    box-shadow: 0 0 0 0 rgb(90 174 62 / 0.55);
-  }
-  70%,
-  100% {
-    box-shadow: 0 0 0 0.6rem rgb(90 174 62 / 0);
-  }
 }
 
 /* Le bouton de lecture, au centre du cadre. */
@@ -144,7 +131,7 @@
   translate: 2px 0;
 }
 
-/* Deux ondes qui partent du bouton, en décalé. */
+/* Une onde part du bouton quand on le survole ou qu’on y arrive au clavier, une seule fois. */
 .lireRond::before,
 .lireRond::after {
   content: "";
@@ -152,11 +139,16 @@
   inset: 0;
   border: 1.5px solid rgb(255 255 255 / 0.7);
   border-radius: 50%;
-  animation: onde 2.8s var(--ease-kaia) infinite;
+  opacity: 0;
+  pointer-events: none;
 }
 
-.lireRond::after {
-  animation-delay: 1.4s;
+.lire:is(:hover, :focus-visible) .lireRond::before {
+  animation: onde 0.9s var(--ease-kaia);
+}
+
+.lire:is(:hover, :focus-visible) .lireRond::after {
+  animation: onde 0.9s var(--ease-kaia) 0.18s;
 }
 
 @keyframes onde {
@@ -292,9 +284,8 @@
   outline-offset: 3px;
 }
 
-/* Mode doux : rien ne bat, rien n'ondule, la visionneuse apparaît sans mouvement. */
+/* Mode doux : rien n'ondule, la visionneuse apparaît sans mouvement. */
 @media (prefers-reduced-motion: reduce) {
-  .point,
   .lireRond::before,
   .lireRond::after,
   .visionneuse[open],
@@ -320,7 +311,6 @@
 
 @media (max-width: 767px) {
   .voile {
-    background:
-      radial-gradient(ellipse 42% 46% at 50% 50%, rgb(11 26 74 / 0.38), transparent 72%), linear-gradient(to bottom, rgb(11 26 74 / 0.7), transparent 30%);
+    background: linear-gradient(to bottom, rgb(11 26 74 / 0.8), rgb(11 26 74 / 0.3) 25%, transparent 42%);
   }
 }

@@ -145,7 +145,7 @@
     flex-direction: column;
     justify-content: center;
     min-height: 78svh;
-    opacity: 0.8;
+    opacity: 0.9;
     transition: opacity 700ms var(--ease-kaia);
   }
 

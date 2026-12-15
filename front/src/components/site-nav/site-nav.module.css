@@ -105,8 +105,12 @@
   }
 }
 
+/* Sur la photo, le lien discret prend un fond sombre translucide pour rester lisible. */
 .barre[data-sur-image]:not([data-defile]) .discret {
   color: #fff;
+  border-radius: 999px;
+  background: rgb(11 26 74 / 0.45);
+  backdrop-filter: blur(8px);
 }
 
 /* ---------- Les onglets ---------- */

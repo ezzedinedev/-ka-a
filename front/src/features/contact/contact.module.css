@@ -223,7 +223,7 @@
 .ligneNom {
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--color-kaia-vert);
+  color: var(--color-kaia-vert-texte);
 }
 
 .ligneValeur {

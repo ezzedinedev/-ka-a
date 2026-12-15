@@ -8,6 +8,8 @@
   --color-kaia-bleu: #0f33a5;
   --color-kaia-bleu-nuit: #0a2378;
   --color-kaia-vert: #5aae3e;
+  /* Le même vert, assez foncé pour un petit texte sur fond clair (5:1 sur blanc). */
+  --color-kaia-vert-texte: #3b7d26;
   --color-papier: #f4f6f8;
   --color-encre: #0e1525;
   --color-marine: #0b1a4a;

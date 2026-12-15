@@ -106,10 +106,12 @@
 }
 
 .numero {
-  font-size: 0.875rem;
+  padding: 0.4375rem 0.8125rem;
+  border-radius: 999px;
+  background: rgb(11 26 74 / 0.62);
+  font-size: 0.75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 1px 8px rgb(11 26 74 / 0.6);
 }
 
 .synthese {
