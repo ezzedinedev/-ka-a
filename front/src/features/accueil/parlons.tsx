@@ -48,16 +48,31 @@ function Blanc({ etiquette, valeur, options, choisir }: { etiquette: string; val
   );
 }
 
-/** Une case du cartouche : la valeur remonte à chaque nouveau choix. */
+/** Une case du cartouche : à chaque nouveau choix, la valeur remonte et la case s'éclaire. */
 function Champ({ terme, valeur, large = false }: { terme: string; valeur: string; large?: boolean }) {
   return (
     <div className={`${styles.champ} ${large ? styles.champLarge : ""}`}>
       <dt className={styles.terme}>{terme}</dt>
       <dd className={styles.valeur}>
-        <span key={valeur} className={styles.valeurTexte}>
-          {valeur}
-        </span>
+        <span className={styles.valeurTexte}>{valeur}</span>
       </dd>
+    </div>
+  );
+}
+
+/** Le cartouche de la demande, le bloc-titre d'un plan : qui, où, quelle mission. */
+function Cartouche({ className, profil, pays, mission }: { className: string; profil: string; pays: string; mission: string }) {
+  return (
+    <div className={`${styles.cartouche} ${className}`}>
+      <p className={styles.cartoucheTete}>
+        <span>Votre demande</span>
+        <span className={styles.cartoucheMarque}>KAÏA</span>
+      </p>
+      <dl className={styles.champs}>
+        <Champ key={`p-${profil}`} terme="Maître d’ouvrage" valeur={profil} />
+        <Champ key={`l-${pays}`} terme="Lieu" valeur={pays} />
+        <Champ key={`m-${mission}`} terme="Mission" valeur={mission} large />
+      </dl>
     </div>
   );
 }
@@ -65,14 +80,16 @@ function Champ({ terme, valeur, large = false }: { terme: string; valeur: string
 /**
  * Fin de l'accueil : « Parlons de votre projet ». Plutôt qu'un formulaire, une phrase à compléter
  * (qui vous êtes, ce que vous cherchez, où), qui ouvre la demande de prestation déjà remplie.
- * À côté, la planche : la photo du métier choisi et un cartouche, le bloc-titre d'un plan, qui se
- * remplit à mesure. Le profil est celui choisi au premier écran, s'il l'a été.
+ * À côté, la planche : la photo du métier choisi, sur toute la hauteur, dans un cadre à encoches ;
+ * à chaque choix une ligne de balayage la remonte, et le cartouche logé dans l'encoche du bas se
+ * remplit. Le profil est celui choisi au premier écran, s'il l'a été.
  */
 export function Parlons() {
   const [profil, setProfil] = useState<string>(PROFILS[0].id);
   const [prestation, setPrestation] = useState<string>(PRESTATIONS[0].id);
   const [pays, setPays] = useState<string>(PAYS[0].id);
   const [vu, setVu] = useState(false);
+  const [balayages, setBalayages] = useState(0); // un passage de la ligne par métier choisi
   const section = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -107,6 +124,11 @@ export function Parlons() {
     }
   };
 
+  const choisirPrestation = (v: string) => {
+    setPrestation(v);
+    setBalayages((n) => n + 1);
+  };
+
   const nous = profil !== "particulier";
   const lien = `/parlons-de-votre-projet?${new URLSearchParams({ profil, prestation, pays })}`;
 
@@ -132,18 +154,20 @@ export function Parlons() {
         </span>{" "}
         <span className={styles.ligne}>
           {nous ? "et nous cherchons" : "et je cherche"} un accompagnement en{" "}
-          <Blanc etiquette="Prestation souhaitée" valeur={prestation} options={PRESTATIONS} choisir={setPrestation} />
+          <Blanc etiquette="Prestation souhaitée" valeur={prestation} options={PRESTATIONS} choisir={choisirPrestation} />
         </span>{" "}
         <span className={styles.ligne}>
           pour un projet <Blanc etiquette="Lieu du projet" valeur={pays} options={PAYS} choisir={setPays} />.
         </span>
       </p>
 
+      <p className={styles.astuce}>Changez les mots en bleu : la demande se remplit.</p>
+
       <div className={styles.planche}>
         <Cadre
           className={styles.vue}
           fond="#fff"
-          rayon="1.5rem"
+          rayon="1.75rem"
           haut={
             <span className={styles.repere} aria-hidden="true">
               Métier{" "}
@@ -153,6 +177,7 @@ export function Parlons() {
               <span className={styles.repereTotal}>/{String(EXPERTISES.length).padStart(2, "0")}</span>
             </span>
           }
+          bas={<Cartouche className={styles.cartoucheEncoche} profil={leProfil.libelle} pays={lePays.libelle} mission={laPrestation.libelle} />}
         >
           {EXPERTISES.map((e) => (
             <Image
@@ -160,27 +185,18 @@ export function Parlons() {
               src={e.image}
               alt=""
               fill
-              sizes="(min-width: 1024px) 38vw, 100vw"
+              sizes="(min-width: 1024px) 44vw, 100vw"
               placeholder="blur"
               className={styles.photo}
               style={{ objectPosition: e.position }}
               data-actif={e.slug === metier.slug || undefined}
             />
           ))}
+          {balayages > 0 && <span key={balayages} className={styles.balayage} aria-hidden="true" />}
           {metier.synthese && <span className={styles.synthese}>Image de synthèse</span>}
         </Cadre>
 
-        <div className={styles.cartouche}>
-          <p className={styles.cartoucheTete}>
-            <span>Votre demande</span>
-            <span className={styles.cartoucheMarque}>KAÏA</span>
-          </p>
-          <dl className={styles.champs}>
-            <Champ terme="Maître d’ouvrage" valeur={leProfil.libelle} />
-            <Champ terme="Lieu" valeur={lePays.libelle} />
-            <Champ terme="Mission" valeur={laPrestation.libelle} large />
-          </dl>
-        </div>
+        <Cartouche className={styles.cartoucheDessous} profil={leProfil.libelle} pays={lePays.libelle} mission={laPrestation.libelle} />
       </div>
 
       <div className={styles.bas}>

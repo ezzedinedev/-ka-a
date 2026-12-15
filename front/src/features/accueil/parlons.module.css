@@ -1,9 +1,10 @@
 /*
  * « Parlons de votre projet » : la fin de l'accueil (voir parlons.tsx).
- * Après la nuit de « Notre démarche », un fond blanc : à gauche une phrase très grande dont trois
- * mots se choisissent (encre pour les mots fixes, bleu souligné pour les mots à choisir) ; à
- * droite la planche, posée sur une grille de plan : la photo du métier choisi, qui se découvre de
- * bas en haut à chaque choix, et le cartouche de la demande, qui se remplit à mesure.
+ * Après la nuit de « Notre démarche », un fond blanc. À gauche, une phrase très grande dont trois
+ * mots se choisissent (encre pour les mots fixes, bleu souligné pour les mots à choisir). À
+ * droite, sur toute la hauteur, la planche : la photo du métier choisi dans un cadre à encoches,
+ * remontée par une ligne de balayage à chaque choix, et le cartouche de la demande logé dans
+ * l'encoche du bas, comme le bloc-titre d'un plan. Sur téléphone, le cartouche passe sous la photo.
  */
 
 .section {
@@ -28,18 +29,19 @@
   .section {
     --bord: 3rem;
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
     grid-template-areas:
       "titre planche"
       "phrase planche"
+      "astuce planche"
       "bas planche";
     align-content: center;
-    column-gap: clamp(3rem, 6vw, 7rem);
-    padding-block: 7rem 6rem;
+    column-gap: clamp(3rem, 5.5vw, 6.5rem);
+    padding-block: 6.5rem 5rem;
   }
 
-  /* La grille de plan, sous la planche seulement, qui s'efface vers la phrase. */
+  /* La grille de plan, derrière la planche, qui s'efface vers la phrase. */
   .section::before {
     content: "";
     position: absolute;
@@ -48,7 +50,7 @@
     background-image: linear-gradient(rgb(15 51 165 / 0.06) 1px, transparent 1px), linear-gradient(90deg, rgb(15 51 165 / 0.06) 1px, transparent 1px);
     background-size: 3rem 3rem;
     background-position: calc(100% - var(--bord)) 0;
-    mask-image: radial-gradient(ellipse 48% 70% at 78% 50%, #000 30%, transparent 75%);
+    mask-image: radial-gradient(ellipse 52% 80% at 76% 50%, #000 25%, transparent 72%);
     pointer-events: none;
   }
 }
@@ -58,6 +60,7 @@
   align-items: center;
   gap: 0.75rem;
   grid-area: titre;
+  align-self: start;
   font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.16em;
@@ -77,18 +80,18 @@
 
 .phrase {
   grid-area: phrase;
-  max-width: 21em;
   margin-top: 1.75rem;
-  font-size: clamp(1.875rem, 6.6vw, 3.5rem);
+  font-size: clamp(1.875rem, 7vw, 3.5rem);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.16;
   letter-spacing: -0.045em;
   color: var(--color-encre);
 }
 
 @media (min-width: 1024px) {
   .phrase {
-    font-size: clamp(2.5rem, 3.5vw, 4rem);
+    margin-top: 2.25rem;
+    font-size: clamp(2.75rem, 4vw, 4.75rem);
   }
 }
 
@@ -97,9 +100,31 @@
   display: block;
 }
 
+.astuce {
+  display: inline-flex;
+  align-items: flex-start;
+  line-height: 1.5;
+  gap: 0.625rem;
+  grid-area: astuce;
+  margin-top: 1.5rem;
+  font-size: 0.9375rem;
+  color: var(--color-gris);
+}
+
+.astuce::before {
+  content: "";
+  flex: none;
+  margin-top: 0.5em;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-kaia-vert);
+}
+
 /* Sans JavaScript, rien n'est caché. */
 @media (scripting: enabled) {
-  .section:not([data-vu]) .ligne {
+  .section:not([data-vu]) .ligne,
+  .section:not([data-vu]) .astuce {
     opacity: 0;
     transform: translateY(0.4em);
   }
@@ -114,7 +139,8 @@
   }
 }
 
-.section[data-vu] .ligne {
+.section[data-vu] .ligne,
+.section[data-vu] .astuce {
   transition:
     opacity 700ms ease,
     transform 1000ms var(--ease-kaia);
@@ -126,6 +152,10 @@
 
 .section[data-vu] .ligne:nth-child(3) {
   transition-delay: 240ms;
+}
+
+.section[data-vu] .astuce {
+  transition-delay: 420ms;
 }
 
 /* ---------- Les mots à choisir ---------- */
@@ -206,34 +236,43 @@
   appearance: none;
 }
 
-/* ---------- La planche : la photo du métier et le cartouche ---------- */
+/* ---------- La planche ---------- */
 
 .planche {
   grid-area: planche;
-  align-self: center;
   width: 100%;
-  margin-top: 2.75rem;
+  margin-top: 2.5rem;
 }
 
 @media (min-width: 1024px) {
   .planche {
+    align-self: center;
+    height: clamp(36rem, calc(100svh - 11.5rem), 52rem);
     margin-top: 0;
   }
 }
 
 .section[data-vu] .planche {
   transition:
-    opacity 900ms ease 260ms,
-    transform 1200ms var(--ease-kaia) 260ms;
+    opacity 900ms ease 220ms,
+    transform 1200ms var(--ease-kaia) 220ms;
 }
 
 .vue {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 4 / 5;
 }
 
 @media (min-width: 1024px) {
   .vue {
-    aspect-ratio: 5 / 4;
+    aspect-ratio: auto;
+    height: 100%;
+  }
+}
+
+/* Sur téléphone, l'encoche du bas (le dernier enfant du cadre) se retire : le cartouche passe dessous. */
+@media (max-width: 1023.98px) {
+  .vue > div:last-child {
+    display: none;
   }
 }
 
@@ -246,8 +285,8 @@
   clip-path: inset(100% 0 0 0);
   transform: scale(1.08);
   transition:
-    clip-path 0s 900ms,
-    transform 0s 900ms;
+    clip-path 0s 950ms,
+    transform 0s 950ms;
 }
 
 .photo[data-actif] {
@@ -255,8 +294,32 @@
   clip-path: inset(0);
   transform: none;
   transition:
-    clip-path 900ms var(--ease-kaia),
-    transform 1400ms var(--ease-kaia);
+    clip-path 950ms var(--ease-kaia),
+    transform 1500ms var(--ease-kaia);
+}
+
+/* La ligne de balayage suit le bord de la photo qui monte, puis s'éteint. */
+.balayage {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  z-index: 2;
+  height: 2px;
+  background: #fff;
+  box-shadow: 0 0 22px 5px rgb(255 255 255 / 0.55);
+  pointer-events: none;
+  animation: p-balaye 950ms var(--ease-kaia) forwards;
+}
+
+@keyframes p-balaye {
+  80% {
+    top: 0;
+    opacity: 1;
+  }
+  to {
+    top: 0;
+    opacity: 0;
+  }
 }
 
 .repere {
@@ -284,8 +347,8 @@
 
 .synthese {
   position: absolute;
+  top: 1rem;
   right: 1rem;
-  bottom: 1rem;
   z-index: 2;
   padding: 0.3rem 0.625rem;
   border-radius: 999px;
@@ -296,13 +359,32 @@
   color: #fff;
 }
 
-/* Le cartouche : le bloc-titre d'un plan, cases séparées d'un filet. */
+/* ---------- Le cartouche : le bloc-titre d'un plan, cases séparées d'un filet ---------- */
+
 .cartouche {
-  margin-top: 0.75rem;
   overflow: hidden;
   border: 1px solid var(--color-filet);
   border-radius: 1.25rem;
   background: #fff;
+}
+
+.cartoucheEncoche {
+  display: none;
+}
+
+.cartoucheDessous {
+  margin-top: 0.75rem;
+}
+
+@media (min-width: 1024px) {
+  .cartoucheEncoche {
+    display: block;
+    width: min(27rem, 34vw);
+  }
+
+  .cartoucheDessous {
+    display: none;
+  }
 }
 
 .cartoucheTete {
@@ -331,10 +413,18 @@
   background: var(--color-filet);
 }
 
+/* La case qui vient de changer s'éclaire de vert, puis revient au blanc. */
 .champ {
   min-width: 0;
   padding: 0.875rem 1.125rem 1rem;
   background: #fff;
+  animation: p-eclat 1100ms ease both;
+}
+
+@keyframes p-eclat {
+  from {
+    background: rgb(90 174 62 / 0.16);
+  }
 }
 
 .champLarge {
@@ -383,7 +473,8 @@
 
 @media (min-width: 1024px) {
   .bas {
-    margin-top: 3.5rem;
+    align-self: end;
+    margin-top: 3rem;
   }
 }
 
@@ -482,16 +573,18 @@
   background: #fff;
 }
 
-/* ---------- Mode doux : des fondus, rien ne glisse ni ne grandit ---------- */
+/* ---------- Mode doux : des fondus, rien ne glisse, ne grandit ni ne balaie ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   .section:not([data-vu]) .ligne,
+  .section:not([data-vu]) .astuce,
   .section:not([data-vu]) .planche,
   .section:not([data-vu]) .photo[data-actif] {
     transform: none;
   }
 
   .section[data-vu] .ligne,
+  .section[data-vu] .astuce,
   .section[data-vu] .planche {
     transition: opacity 400ms ease;
   }
@@ -506,6 +599,10 @@
 
   .photo[data-actif] {
     opacity: 1;
+  }
+
+  .balayage {
+    display: none;
   }
 
   .blancTexte,
