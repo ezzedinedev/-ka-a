@@ -3,8 +3,7 @@
  * Des encoches sont découpées dans le cadre (une étiquette en haut à gauche, un bouton rond en bas à droite),
  * avec des congés concaves qui prolongent l'arrondi du cadre.
  *
- * Entrée : sous le splash (html[data-splash-ctrl]) tout attend ; quand la photo du splash s'est posée
- * dans le cadre, le texte monte, les encoches se découpent et la carte se pose.
+ * Entrée directe des éléments du premier écran.
  */
 
 .section {
@@ -244,23 +243,6 @@
   transition:
     opacity 700ms ease 450ms,
     transform 900ms var(--ease-kaia) 450ms;
-}
-
-:global(html[data-splash-ctrl]) .entree {
-  opacity: 0;
-  transform: translateY(1.25rem);
-  transition: none;
-}
-
-:global(html[data-splash-ctrl]) .encoche {
-  transform: scale(0);
-  transition: none;
-}
-
-:global(html[data-splash-ctrl]) .carte {
-  opacity: 0;
-  transform: translateY(1rem);
-  transition: none;
 }
 
 :global(html[data-splash="none"]) .entree {

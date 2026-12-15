@@ -43,7 +43,7 @@ export function Expertises() {
   useEffect(() => {
     const el = section.current;
     if (!el) return;
-    const ecran = matchMedia("(min-width: 1024px)");
+    const ecran = matchMedia("(min-width: 1024px) and (min-height: 704px) and (prefers-reduced-motion: no-preference)");
     let image = 0;
 
     const lire = () => {
@@ -90,7 +90,7 @@ export function Expertises() {
   const x = liste[active];
 
   return (
-    <section ref={section} aria-labelledby="expertises-titre" className={styles.section}>
+    <section ref={section} aria-label="Nos expertises" className={styles.section}>
       {/* ---------- Grand écran : la scène ---------- */}
       <div className={styles.scene} data-sens={sens}>
         <div className={styles.cadre}>
@@ -129,6 +129,9 @@ export function Expertises() {
             <p className={`${styles.chapeau} ${styles.chapeauScene}`}>
               De la première étude à la gestion du patrimoine, KAÏA intervient sur toute la vie d’un ouvrage.
             </p>
+            <Link href="/expertises" className={styles.toutes}>
+              Voir toutes les expertises <Fleche />
+            </Link>
           </div>
 
           <div className={styles.chapitre}>
@@ -172,6 +175,9 @@ export function Expertises() {
           Nos expertises<span className={styles.nombre}>({N})</span>
         </h2>
         <p className={styles.chapeau}>{textes.expertisesChapeau}</p>
+        <Link href="/expertises" className={styles.toutes}>
+          Voir toutes les expertises <Fleche />
+        </Link>
         <ul className={styles.bande}>
           {liste.map((e, i) => (
             <li key={e.slug} className={styles.fiche}>

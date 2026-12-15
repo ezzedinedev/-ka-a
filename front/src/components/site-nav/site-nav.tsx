@@ -2,12 +2,12 @@
 
 import gsap from "gsap";
 import Link from "next/link";
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import styles from "./site-nav.module.css";
 
 type Lien = { href: string; label: string };
 
-/** Pages du site public. Hors accueil, elles restent à construire. */
+/** Pages du site public.  */
 const LIENS: readonly Lien[] = [
   { href: "/", label: "Accueil" },
   { href: "/agence", label: "L’agence" },
@@ -37,11 +37,7 @@ export function SiteNav({ current, surImage = false }: { current: string; surIma
   // -1 quand la page en cours n'est pas un onglet (contact, espace client…) : la goutte s'efface.
   const activeIndex = LIENS.findIndex((l) => l.href === current);
   const [under, setUnder] = useState(activeIndex);
-  const [open, setOpen] = useState(false);
-  const sheetId = useId();
-  const menuRef = useRef<HTMLButtonElement>(null);
-  const barreRef = useRef<HTMLElement>(null);
-  const ouvertRef = useRef(open);
+  const menuRef = useRef<HTMLDetailsElement>(null);
 
   const place = useCallback((index: number, animate: boolean) => {
     const list = listRef.current;
@@ -87,54 +83,40 @@ export function SiteNav({ current, surImage = false }: { current: string; surIma
     return () => window.removeEventListener("resize", onResize);
   }, [activeIndex, place]);
 
-  // Le menu ouvert, lu par l'écoute du défilement sans la réinstaller.
   useEffect(() => {
-    ouvertRef.current = open;
-  }, [open]);
-
-  /*
-   * La barre suit la lecture : elle prend un fond dépoli dès qu'on a quitté le haut de page,
-   * s'efface quand on descend et revient dès qu'on remonte. Attributs posés après l'hydratation.
-   */
-  useEffect(() => {
-    const barre = barreRef.current;
-    if (!barre) return;
-    let dernier = window.scrollY;
-    let image = 0;
-    const lire = () => {
-      image = 0;
-      const y = window.scrollY;
-      barre.toggleAttribute("data-defile", y > 24);
-      if (y > dernier + 6 && y > 220 && !ouvertRef.current) barre.setAttribute("data-cache", "");
-      else if (y < dernier - 6 || y <= 220) barre.removeAttribute("data-cache");
-      dernier = y;
+    const menu = menuRef.current;
+    if (!menu) return;
+    const verifier = (e: Event) => {
+      if (menu.open && e.target instanceof Node && !menu.contains(e.target)) menu.open = false;
     };
-    const surDefilement = () => {
-      if (!image) image = requestAnimationFrame(lire);
+    const echapper = (e: KeyboardEvent) => {
+      if (menu.open && e.key === "Escape") {
+        menu.open = false;
+        menu.querySelector("summary")?.focus();
+      }
     };
-    lire();
-    window.addEventListener("scroll", surDefilement, { passive: true });
+    const fermer = () => {
+      menu.open = false;
+    };
+    const large = matchMedia("(min-width:1024px)");
+    large.addEventListener("change", fermer);
+    document.addEventListener("pointerdown", verifier);
+    document.addEventListener("focusin", verifier);
+    document.addEventListener("keydown", echapper);
     return () => {
-      window.removeEventListener("scroll", surDefilement);
-      cancelAnimationFrame(image);
+      large.removeEventListener("change", fermer);
+      document.removeEventListener("pointerdown", verifier);
+      document.removeEventListener("focusin", verifier);
+      document.removeEventListener("keydown", echapper);
     };
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        menuRef.current?.focus();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
-
   return (
-    <header ref={barreRef} className={styles.barre} style={{ viewTransitionName: "kaia-barre" }} data-sur-image={surImage || undefined}>
-      <Link href="/" className={styles.logo} aria-label="KAÏA, accueil">
+    <header className={styles.barre} style={{ viewTransitionName: "kaia-barre" }} data-sur-image={surImage || undefined}>
+      <a href="#contenu" className={styles.evitement}>
+        Aller au contenu
+      </a>
+      <Link href="/" className={styles.logo} data-logo-site aria-label="KAÏA, accueil">
         {/* eslint-disable-next-line @next/next/no-img-element -- logo vectoriel, aucune optimisation utile */}
         <img src="/marque/kaia-logo.svg" alt="" width={1293} height={1102} />
       </Link>
@@ -168,29 +150,38 @@ export function SiteNav({ current, surImage = false }: { current: string; surIma
         <Link href={ESPACE_CLIENT.href} className={styles.discret}>
           {ESPACE_CLIENT.label}
         </Link>
-        <Link href={CONTACT.href} className={styles.action} aria-label={CONTACT.label} aria-current={current === CONTACT.href ? "page" : undefined}>
+        <Link href={CONTACT.href} className={styles.action} aria-current={current === CONTACT.href ? "page" : undefined}>
           <span className={styles.actionTexte}>{CONTACT.label}</span>
+          <span className={styles.court}>Mon projet</span>
           <span className={styles.pastille}>
             <Fleche />
           </span>
         </Link>
-        <button ref={menuRef} type="button" className={styles.menu} aria-expanded={open} aria-controls={sheetId} onClick={() => setOpen((value) => !value)}>
-          <span className={styles.traits} aria-hidden="true">
-            <span />
-            <span />
-          </span>
-          Menu
-        </button>
+        <details ref={menuRef} className={styles.compact}>
+          <summary className={styles.menu}>
+            <span className={styles.traits} aria-hidden="true">
+              <span />
+              <span />
+            </span>
+            Menu
+          </summary>
+          <nav className={styles.feuille} aria-label="Menu">
+            {[...LIENS, { href: "/#villa", label: "Explorer la villa" }, { href: "/contact", label: "Contact" }, ESPACE_CLIENT].map((lien) => (
+              <Link
+                key={lien.href}
+                href={lien.href}
+                aria-current={lien.href === current ? "page" : undefined}
+                onClick={() => {
+                  if (menuRef.current) menuRef.current.open = false;
+                }}
+              >
+                {lien.label}
+                <Fleche />
+              </Link>
+            ))}
+          </nav>
+        </details>
       </div>
-
-      <nav id={sheetId} className={styles.feuille} aria-label="Menu" hidden={!open}>
-        {[...LIENS, ESPACE_CLIENT].map((lien) => (
-          <Link key={lien.href} href={lien.href} aria-current={lien.href === current ? "page" : undefined} onClick={() => setOpen(false)}>
-            {lien.label}
-            <Fleche />
-          </Link>
-        ))}
-      </nav>
     </header>
   );
 }

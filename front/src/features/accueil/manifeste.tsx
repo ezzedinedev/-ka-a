@@ -43,7 +43,7 @@ export function Manifeste() {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         "[data-mot]",
-        { opacity: 0.12 },
+        { opacity: 0.76 },
         { opacity: 1, ease: "none", stagger: 0.12, scrollTrigger: { trigger: "[data-phrase]", start: "top 82%", end: "bottom 42%", scrub: 0.4 } },
       );
       gsap.utils.toArray<HTMLElement>("[data-chiffre]").forEach((bloc, i) => {

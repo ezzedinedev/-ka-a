@@ -48,7 +48,15 @@ export const VUES: readonly Vue[] = [
 /** Durée d'affichage d'une vue ; la barre de la vignette active se remplit pendant ce temps. */
 const DUREE_MS = 6500;
 
-type Etat = { index: number; choisir: (i: number) => void; pause: boolean; setPause: (p: boolean) => void; auto: boolean };
+type Etat = {
+  index: number;
+  choisir: (i: number) => void;
+  pause: boolean;
+  setPause: (p: boolean) => void;
+  auto: boolean;
+  arret: boolean;
+  permuter: () => void;
+};
 const GalerieContext = createContext<Etat | null>(null);
 
 function useGalerie() {
@@ -64,6 +72,7 @@ function useGalerie() {
 export function GalerieProvider({ children }: { children: ReactNode }) {
   const [index, setIndex] = useState(0);
   const [pause, setPause] = useState(false);
+  const [arret, arreter] = useState(false);
   const [auto, setAuto] = useState(false);
 
   useEffect(() => {
@@ -80,7 +89,11 @@ export function GalerieProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  return <GalerieContext.Provider value={{ index, choisir: setIndex, pause, setPause, auto }}>{children}</GalerieContext.Provider>;
+  return (
+    <GalerieContext.Provider value={{ index, choisir: setIndex, pause: pause || arret, setPause, auto, arret, permuter: () => arreter((v) => !v) }}>
+      {children}
+    </GalerieContext.Provider>
+  );
 }
 
 /**
@@ -133,7 +146,18 @@ export function GalerieVues({ premier }: { premier: ReactNode }) {
     >
       {VUES.map((vue, i) => (
         <div key={vue.label} className={styles.vue} data-active={i === index ? "" : undefined} aria-hidden={i !== index}>
-          {i === 0 ? premier : <Image src={vue.src} alt={vue.alt} fill sizes="(min-width: 1024px) 58vw, 100vw" className={`object-cover ${vue.position}`} />}
+          {i === 0 ? (
+            premier
+          ) : (
+            <Image
+              src={vue.src}
+              alt={vue.alt}
+              fill
+              fetchPriority={i === index ? "auto" : "low"}
+              sizes="(min-width: 1024px) 58vw, 100vw"
+              className={`object-cover ${vue.position}`}
+            />
+          )}
         </div>
       ))}
       <canvas ref={canevas} className={styles.plan} aria-hidden="true" />
@@ -154,18 +178,25 @@ export function GalerieLegende() {
 
 /** Le repère de l'encoche : « Nos métiers », le numéro de la vue et un trait par vue, l'actif allongé. */
 export function GalerieRepere() {
-  const { index } = useGalerie();
+  const { index, auto, arret, permuter } = useGalerie();
   return (
     <span className={styles.repere}>
       <span>Nos métiers</span>
       <span className={styles.numero} aria-hidden="true">
         {String(index + 1).padStart(2, "0")}/{String(VUES.length).padStart(2, "0")}
       </span>
-      <span className={styles.traits} aria-hidden="true">
-        {VUES.map((vue, i) => (
-          <span key={vue.label} className={styles.trait} data-active={i === index ? "" : undefined} />
-        ))}
-      </span>
+      {auto && (
+        <button
+          type="button"
+          className={styles.lecture}
+          onClick={permuter}
+          aria-label={arret ? "Reprendre le défilement des vues" : "Suspendre le défilement des vues"}
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d={arret ? "M4 2 14 8 4 14Z" : "M4 2H7V14H4ZM10 2H13V14H10Z"} />
+          </svg>
+        </button>
+      )}
     </span>
   );
 }
@@ -181,7 +212,7 @@ export function GalerieVignettes() {
             type="button"
             className={styles.vignette}
             aria-pressed={i === index}
-            aria-label={`Afficher la vue : ${vue.label}`}
+            aria-label={`Afficher la vue : ${vue.label}`}
             onClick={() => choisir(i)}
             onFocus={() => setPause(true)}
             onBlur={() => setPause(false)}

@@ -45,9 +45,15 @@ export function Hero() {
                   <Fleche />
                 </span>
               </ProfilAction>
-              <Link href="/projets" className={`${styles.souligne} py-1 font-medium text-marine`}>
+              <Link href="/projets" className={`${styles.souligne} inline-flex min-h-11 items-center font-medium text-marine`}>
                 Voir nos projets
               </Link>
+              <a href="#villa" className={`${styles.souligne} inline-flex min-h-11 items-center gap-2 font-medium text-kaia-bleu`}>
+                <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m3 7 9-5 9 5-9 5-9-5v10l9 5 9-5V7m-9 5v10" />
+                </svg>
+                Explorer la villa 3D
+              </a>
             </div>
 
             <div className={`${styles.entree} mt-10 border-t border-filet pt-5 lg:mt-auto`} style={d(5)}>

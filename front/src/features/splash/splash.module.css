@@ -1,114 +1,86 @@
-/*
- * Splash « Brise-soleil ».
- * L'écran blanc est une façade de lames verticales. Leurs joints se dessinent, le logo se construit dessus,
- * puis les lames pivotent comme des brise-soleil que l'on ouvre : le bâtiment apparaît entre elles.
- * La construction est en CSS (elle démarre au premier affichage) ; l'ouverture est dans splash-controller.tsx.
- *
- * <html data-splash> est posé par le script en ligne (splash-script.ts) :
- *   full    : première visite, construction complète puis ouverture ;
- *   short   : déjà venu, logo déjà dessiné, ouverture directe ;
- *   reduced : prefers-reduced-motion, logo fixe puis fondu ;
- *   none / done / absent : pas de splash.
- * <html data-splash-ctrl> : le contrôleur a pris la main. <html data-splash-sortie> : l'ouverture a commencé.
- *
- * Temps (ms, mode full) :
- *   0-900 les joints des lames · 0-120 la pointe se pose · 80-700 le crayon trace la maison · 160-780 le bleu suit
- *   560-1080 les traits du pignon · 700-1440 les lettres montent du sol · 1000-1300 la tige pousse
- *   1180-1550 les feuilles s'ouvrent · 1050-1570 l'oiseau se pose · 1750 les lames s'ouvrent
- */
-
+/* Les lignes de projection encadrent le logo original sur une feuille blanche. */
 .splash {
   display: none;
 }
-
 :global(html[data-splash="full"]) .splash,
-:global(html[data-splash="short"]) .splash,
-:global(html[data-splash="reduced"]) .splash {
-  display: block;
+:global(html[data-splash="short"]) .splash {
+  --taille: min(48vw, 19rem, 39svh);
   position: fixed;
   inset: 0;
+  display: block;
   z-index: 100;
   overflow: hidden;
+  animation: sp-secours 150ms ease 2000ms forwards;
 }
-
-/* Secours : si le contrôleur ne prend jamais la main, le splash s'efface seul. */
-:global(html[data-splash="full"]:not([data-splash-ctrl])) .splash {
-  animation: sp-secours 400ms ease 4000ms both;
+:global(html[data-splash="short"]) .splash {
+  animation-delay: 800ms;
 }
-:global(html[data-splash="short"]:not([data-splash-ctrl])) .splash,
-:global(html[data-splash="reduced"]:not([data-splash-ctrl])) .splash {
-  animation: sp-secours 400ms ease 1500ms both;
-}
-
-/* L'image du premier écran, derrière les lames. */
-.photo {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100svh;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-/* ---------- Les lames ---------- */
-
-.lames {
+.feuille {
   position: absolute;
   inset: 0;
-  display: flex;
-  perspective: 1600px;
-  pointer-events: none;
+  display: grid;
+  place-items: center;
+  background: white;
+  clip-path: inset(0);
 }
-
-.lame {
+.guides {
+  width: var(--taille);
+  aspect-ratio: 1293 / 1102;
   position: relative;
-  flex: 1 1 0;
-  /* recouvrement d'un demi-pixel : aucun jour entre deux lames fermées */
-  margin-right: -0.5px;
-  background-color: #fff;
-  background-repeat: no-repeat;
-  transform-origin: 50% 50%;
-  backface-visibility: hidden;
 }
-
-/* Le joint, à droite de chaque lame. */
-.lame::before {
-  content: "";
+.guides span {
   position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
+  background: var(--color-kaia-bleu);
+  opacity: 0.2;
+}
+.guides span:nth-child(-n + 2) {
+  height: 1px;
+  inset: 0 -50vw auto;
+  animation: projection-x 760ms var(--ease-kaia) both;
+}
+.guides span:nth-child(2) {
+  top: 100%;
+  animation-delay: 90ms;
+}
+.guides span:nth-child(n + 3) {
   width: 1px;
-  background: rgb(15 51 165 / 0.2);
-  transform-origin: 50% 0;
+  inset: -50vh auto -50vh 0;
+  animation: projection-y 760ms var(--ease-kaia) both;
 }
-
-/* L'ombre que prend la lame en pivotant (pilotée par GSAP). */
-.ombre {
+.guides span:nth-child(4) {
+  left: 100%;
+  animation-delay: 90ms;
+}
+.guides::after,
+.guides::before {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgb(6 12 30 / 0.55), rgb(6 12 30 / 0.15));
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: var(--color-kaia-bleu);
+  border: 2px solid white;
+  border-radius: 50%;
+  top: -4px;
+  left: -4px;
+}
+.guides::after {
+  top: calc(100% - 4px);
+  left: calc(100% - 4px);
+}
+:global(html[data-splash-sortie]) .guides {
   opacity: 0;
+  transition: opacity 180ms;
 }
-
-@media (max-width: 1023px) {
-  .lame:nth-child(n + 11) {
-    display: none;
+@keyframes projection-x {
+  from {
+    transform: scaleX(0);
   }
 }
-@media (max-width: 639px) {
-  .lame:nth-child(n + 7) {
-    display: none;
+@keyframes projection-y {
+  from {
+    transform: scaleY(0);
   }
 }
-
-:global(html[data-splash="full"]) .lame::before {
-  animation: sp-joint 900ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--i) * 30ms) both;
-}
-
-/* ---------- Le logo ---------- */
-
 .scene {
   position: absolute;
   inset: 0;
@@ -118,7 +90,7 @@
 }
 
 .logo {
-  width: min(70vw, 32rem, calc(52svh * 1293 / 1102));
+  width: var(--taille);
   aspect-ratio: 1293 / 1102;
 }
 
@@ -134,10 +106,14 @@
   right: clamp(1rem, 3vw, 2.5rem);
   bottom: clamp(1rem, 3vw, 2.5rem);
   z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
   min-height: 44px;
   padding: 0.625rem 0.25rem;
-  font: 500 0.875rem/1 var(--font-texte);
-  color: var(--color-gris);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-marine);
   background: none;
   border: 0;
   cursor: pointer;
@@ -159,50 +135,50 @@
 /* La pointe : un tiret de longueur nulle à bout rond, déplacé le long du trait de la maison. */
 :global(html[data-splash="full"]) .logo [data-sp="pointe"] {
   animation:
-    sp-pointe 620ms 80ms both,
-    sp-pointe-opacite 860ms linear both;
+    sp-pointe 409ms 53ms both,
+    sp-pointe-opacite 568ms linear both;
 }
 
 /* Le crayon : un trait fin qui dessine la maison d'un seul geste. */
 :global(html[data-splash="full"]) .logo [data-sp="crayon"] {
   stroke-dasharray: 1 1;
   animation:
-    sp-trace 620ms 80ms both,
-    sp-efface 240ms ease 760ms both;
+    sp-trace 409ms 53ms both,
+    sp-efface 158ms ease 502ms both;
 }
 
 /* Le masque suit le crayon : la maison officielle apparaît, sans être redessinée. */
 :global(html[data-splash="full"]) .logo [data-sp="masque"] {
   stroke-dasharray: 1 1;
-  animation: sp-trace 620ms 160ms both;
+  animation: sp-trace 409ms 106ms both;
 }
 
 :global(html[data-splash="full"]) .logo [data-sp="trait"] {
   stroke-dasharray: 1 1;
-  animation: sp-trait 360ms cubic-bezier(0.65, 0, 0.35, 1) calc(560ms + var(--i) * 10ms) both;
+  animation: sp-trait 238ms cubic-bezier(0.65, 0, 0.35, 1) calc(370ms + var(--i) * 7ms) both;
 }
 
 /* Les lettres montent depuis la ligne de sol (découpées par sp-c-sol). */
 :global(html[data-splash="full"]) .logo [data-sp="lettre"] {
-  animation: sp-monte 560ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(700ms + var(--i) * 60ms) both;
+  animation: sp-monte 370ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(462ms + var(--i) * 40ms) both;
 }
 
 :global(html[data-splash="full"]) .logo [data-sp="tige"] {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: sp-pousse 300ms cubic-bezier(0.2, 0.8, 0.2, 1) 1000ms both;
+  animation: sp-pousse 198ms cubic-bezier(0.2, 0.8, 0.2, 1) 660ms both;
 }
 
 /* Feuilles : chacune s'ouvre autour de sa base, en haut de la tige (coordonnées du logo). */
 :global(html[data-splash="full"]) .logo [data-sp="feuille"] {
   transform-origin: calc(1045px + var(--i) * 35px) 885px;
-  animation: sp-feuille 320ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(1180ms + var(--i) * 50ms) both;
+  animation: sp-feuille 211ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(779ms + var(--i) * 33ms) both;
 }
 
 :global(html[data-splash="full"]) .logo [data-sp="oiseau"] {
   transform-box: fill-box;
   transform-origin: 50% 50%;
-  animation: sp-oiseau 520ms cubic-bezier(0.16, 1, 0.3, 1) 1050ms both;
+  animation: sp-oiseau 343ms cubic-bezier(0.16, 1, 0.3, 1) 693ms both;
 }
 
 /* Le crayon et sa pointe n'existent que pendant la construction. */
@@ -212,17 +188,11 @@
 }
 
 :global(html[data-splash="short"]) .logo {
-  animation: sp-arrive 400ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: sp-arrive 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/*
- * Ouverture (html[data-splash-sortie]) : les animations de construction s'arrêtent, chaque élément
- * revient à son état final (le logo complet) et GSAP prend la main.
- * Sert aussi à « Passer l'introduction » : le logo se termine d'un coup.
- */
 :global(html[data-splash-sortie]) .logo,
-:global(html[data-splash-sortie]) .logo [data-sp],
-:global(html[data-splash-sortie]) .lame::before {
+:global(html[data-splash-sortie]) .logo [data-sp] {
   animation: none;
 }
 :global(html[data-splash-sortie]) .logo [data-sp="pointe"],
@@ -231,15 +201,6 @@
 }
 
 /* ---------- Images clés ---------- */
-
-@keyframes sp-joint {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: none;
-  }
-}
 
 /* Ralentit aux trois angles de la maison (0,084 · 0,385 · 0,688 de la longueur). */
 @keyframes sp-trace {
@@ -370,5 +331,10 @@
   to {
     opacity: 0;
     visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash {
+    display: none !important;
   }
 }

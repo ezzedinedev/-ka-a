@@ -352,3 +352,11 @@
     }
   }
 }
+.synthese {
+  position: absolute;
+  top: 1rem;
+  right: var(--bord);
+  z-index: 1;
+  font-size: 0.75rem;
+  color: var(--color-filet);
+}

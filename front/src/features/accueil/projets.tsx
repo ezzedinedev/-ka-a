@@ -1,28 +1,16 @@
 "use client";
 
+import { preparerToile, useSceneDisponible } from "./scene-disponible";
+
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FADA, VUES } from "./projets-data";
 import type { Rotonde } from "./rotonde";
 import styles from "./projets.module.css";
 
 const N = VUES.length;
 const deux = (n: number) => String(n).padStart(2, "0");
-
-/* WebGL disponible ? Mesuré une fois côté navigateur ; côté serveur on rend la liste. */
-let webgl: boolean | null = null;
-const lireWebgl = () => {
-  if (webgl === null) {
-    try {
-      webgl = !!document.createElement("canvas").getContext("webgl2");
-    } catch {
-      webgl = false;
-    }
-  }
-  return webgl;
-};
-const rien = () => () => {};
 
 /** Avancement de la visite : 0 quand la section touche le haut de l'écran, 1 quand elle le quitte. */
 function avancement(el: HTMLElement) {
@@ -75,7 +63,7 @@ export function Projets({
   repli?: ReactNode;
 } = {}) {
   const idTitre = id ? `${id}-titre` : "projets-titre";
-  const peut3d = useSyncExternalStore(rien, lireWebgl, () => null);
+  const peut3d = useSceneDisponible();
   const [perdu, setPerdu] = useState(false);
   const [active, setActive] = useState(0);
   const [pret, setPret] = useState(false);
@@ -84,7 +72,7 @@ export function Projets({
   const toile = useRef<HTMLCanvasElement>(null);
   const rotonde = useRef<Rotonde | null>(null);
 
-  const en3d = peut3d === true && !perdu;
+  const en3d = peut3d && !perdu;
 
   useEffect(() => {
     const el = section.current;
@@ -98,28 +86,36 @@ export function Projets({
       ([x]) => {
         if (!x.isIntersecting || rotonde.current) return;
         proche.disconnect();
-        import("./rotonde").then(({ creerRotonde }) => {
-          if (annule) return;
-          rotonde.current = creerRotonde(canvas, {
-            tirages: VUES.map((v) => ({
-              url: (w) => `/_next/image?url=${encodeURIComponent(v.image.src)}&w=${w}&q=75`,
-              largeur: v.image.width,
-              hauteur: v.image.height,
-            })),
-            doux,
-            onActive: setActive,
-            onChoisir: (i) => allerA(el, i),
-            onPret: () => setPret(true),
-            onPerte: () => setPerdu(true),
-            gauche: () => {
-              const fiche = el.querySelector("article");
-              if (!fiche || innerWidth < 1024) return 0;
-              return fiche.getBoundingClientRect().right - canvas.getBoundingClientRect().left + 32;
-            },
+        if (!preparerToile(canvas)) {
+          setPerdu(true);
+          return;
+        }
+        import("./rotonde")
+          .then(({ creerRotonde }) => {
+            if (annule) return;
+            rotonde.current = creerRotonde(canvas, {
+              tirages: VUES.map((v) => ({
+                url: (w) => `/_next/image?url=${encodeURIComponent(v.image.src)}&w=${w}&q=75`,
+                largeur: v.image.width,
+                hauteur: v.image.height,
+              })),
+              doux,
+              onActive: setActive,
+              onChoisir: (i) => allerA(el, i),
+              onPret: () => setPret(true),
+              onPerte: () => setPerdu(true),
+              gauche: () => {
+                const fiche = el.querySelector("article");
+                if (!fiche || innerWidth < 1024) return 0;
+                return fiche.getBoundingClientRect().right - canvas.getBoundingClientRect().left + 32;
+              },
+            });
+            rotonde.current.suivre(avancement(el));
+            entree.observe(el);
+          })
+          .catch(() => {
+            if (!annule) setPerdu(true);
           });
-          rotonde.current.suivre(avancement(el));
-          entree.observe(el);
-        });
       },
       { rootMargin: "800px 0px" },
     );

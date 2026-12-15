@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { preparerToile, useSceneDisponible } from "./scene-disponible";
+
+import { useEffect, useRef, useState } from "react";
 import { ETAPES } from "./demarche-data";
 import type { Maquette } from "./maquette";
 import styles from "./demarche.module.css";
@@ -8,19 +10,6 @@ import { useEtapes, usePage } from "@/features/contenus/contexte";
 
 const N = ETAPES.length;
 const deux = (n: number) => String(n).padStart(2, "0");
-
-let webgl: boolean | null = null;
-const lireWebgl = () => {
-  if (webgl === null) {
-    try {
-      webgl = !!document.createElement("canvas").getContext("webgl2");
-    } catch {
-      webgl = false;
-    }
-  }
-  return webgl;
-};
-const rien = () => () => {};
 
 function avancement(el: HTMLElement) {
   const course = el.offsetHeight - innerHeight;
@@ -46,7 +35,7 @@ const TITRE = "Notre démarche";
 export function Demarche() {
   const textes = usePage("page-accueil");
   const liste = useEtapes();
-  const peut3d = useSyncExternalStore(rien, lireWebgl, () => null);
+  const peut3d = useSceneDisponible();
   const [perdu, setPerdu] = useState(false);
   const [active, setActive] = useState(0);
   const [pret, setPret] = useState(false);
@@ -56,7 +45,7 @@ export function Demarche() {
   const regle = useRef<HTMLOListElement>(null);
   const maquette = useRef<Maquette | null>(null);
 
-  const en3d = peut3d === true && !perdu;
+  const en3d = peut3d && !perdu;
 
   useEffect(() => {
     const el = section.current;
@@ -69,21 +58,29 @@ export function Demarche() {
       ([x]) => {
         if (!x.isIntersecting || maquette.current) return;
         proche.disconnect();
-        import("./maquette").then(({ creerMaquette }) => {
-          if (annule) return;
-          maquette.current = creerMaquette(canvas, {
-            doux,
-            onEtape: setActive,
-            onPerte: () => setPerdu(true),
-            gauche: () => {
-              const t = texte.current;
-              if (!t || innerWidth < 1024) return 0;
-              return t.getBoundingClientRect().right - canvas.getBoundingClientRect().left + 32;
-            },
+        if (!preparerToile(canvas)) {
+          setPerdu(true);
+          return;
+        }
+        import("./maquette")
+          .then(({ creerMaquette }) => {
+            if (annule) return;
+            maquette.current = creerMaquette(canvas, {
+              doux,
+              onEtape: setActive,
+              onPerte: () => setPerdu(true),
+              gauche: () => {
+                const t = texte.current;
+                if (!t || innerWidth < 1024) return 0;
+                return t.getBoundingClientRect().right - canvas.getBoundingClientRect().left + 32;
+              },
+            });
+            maquette.current.suivre(avancement(el));
+            setPret(true);
+          })
+          .catch(() => {
+            if (!annule) setPerdu(true);
           });
-          maquette.current.suivre(avancement(el));
-          setPret(true);
-        });
       },
       { rootMargin: "800px 0px" },
     );
@@ -146,6 +143,7 @@ export function Demarche() {
   return (
     <section ref={section} aria-labelledby="demarche-titre" className={styles.section} data-pret={pret || undefined} data-feuille>
       <div className={styles.scene}>
+        <span className={styles.synthese}>Image de synthèse</span>
         <canvas ref={toile} className={styles.toile} aria-hidden="true" />
         {entete}
 
