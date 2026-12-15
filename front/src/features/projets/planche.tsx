@@ -61,6 +61,7 @@ export function Planche({
                 fill
                 placeholder="blur"
                 priority={i === couverture}
+                fetchPriority={i === couverture ? "high" : undefined}
                 sizes="(min-width: 1024px) 94vw, 100vw"
                 className={styles.calque}
                 data-actif={i === active || undefined}

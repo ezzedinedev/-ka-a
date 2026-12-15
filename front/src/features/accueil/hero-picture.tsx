@@ -13,6 +13,7 @@ export function HeroPicture({ preload = false, className = "" }: { preload?: boo
       fill
       sizes="100vw"
       preload={preload}
+      fetchPriority={preload ? "high" : undefined}
       loading="eager"
       placeholder={preload ? "blur" : "empty"}
       className={`object-cover object-[70%_55%] ${className}`}

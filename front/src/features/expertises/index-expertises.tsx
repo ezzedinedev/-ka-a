@@ -101,6 +101,8 @@ export function IndexExpertises() {
                   src={e.image}
                   alt={e.alt}
                   fill
+                  loading={i === 0 ? "eager" : "lazy"}
+                  fetchPriority={i === 0 ? "high" : undefined}
                   placeholder="blur"
                   sizes="(min-width: 768px) 46vw, 92vw"
                   className={styles.photo}

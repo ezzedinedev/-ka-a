@@ -96,7 +96,8 @@ export function GalerieVues({ premier }: { premier: ReactNode }) {
   const affichee = useRef(index);
 
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // La loupe suit un pointeur précis. Sur écran tactile, la galerie utilise les images optimisées.
+    if (matchMedia("(prefers-reduced-motion: reduce), (hover: none), (pointer: coarse)").matches) return;
     let vivant = true;
     void import("./plan-vivant").then(({ creerPlanVivant }) => {
       if (!vivant || !canevas.current) return;

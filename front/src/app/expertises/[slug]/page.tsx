@@ -113,7 +113,7 @@ export default async function PageExpertise({ params }: PageProps<"/expertises/[
 
           <div className={styles.scene}>
             <div className={styles.sceneImage}>
-              <Image src={e.image} alt={e.alt} fill priority placeholder="blur" sizes="100vw" className={styles.photo} style={{ objectPosition: e.position }} />
+              <Image src={e.image} alt={e.alt} fill priority fetchPriority="high" placeholder="blur" sizes="100vw" className={styles.photo} style={{ objectPosition: e.position }} />
             </div>
             {e.synthese && <span className={styles.synthese}>Image de synthèse</span>}
             <div className={styles.cartel}>
