@@ -2,7 +2,7 @@
 
 import gsap from "gsap";
 import Link from "next/link";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import styles from "./site-nav.module.css";
 
 type Lien = { href: string; label: string };
@@ -26,62 +26,97 @@ function Fleche() {
 }
 
 /**
- * Navigation principale. La goutte bleue suit le survol : elle s'étire d'abord jusqu'au lien visé,
- * puis se rétracte sur lui avec un léger rebond. Elle revient sur la page en cours quand le pointeur s'en va.
+ * Navigation principale. La page en cours garde sa pastille bleue, immobile. Au survol, une pastille
+ * claire glisse sous le lien visé, sans rebond, et s’efface quand le pointeur quitte la barre.
  */
 /** `surImage` : la barre est posée sur une photo (ouverture de « L'agence ») ; logo et liens discrets se détachent. */
 export function SiteNav({ current, surImage = false }: { current: string; surImage?: boolean }) {
   const listRef = useRef<HTMLUListElement>(null);
   const dropRef = useRef<HTMLLIElement>(null);
+  const survolRef = useRef<HTMLLIElement>(null);
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
-  // -1 quand la page en cours n'est pas un onglet (contact, espace client…) : la goutte s'efface.
+  // -1 quand la page en cours n'est pas un onglet (contact, espace client…) : la pastille bleue s'efface.
   const activeIndex = LIENS.findIndex((l) => l.href === current);
-  const [under, setUnder] = useState(activeIndex);
   const menuRef = useRef<HTMLDetailsElement>(null);
+  const barreRef = useRef<HTMLElement>(null);
 
-  const place = useCallback((index: number, animate: boolean) => {
+  /** Position d’un lien dans la liste des onglets. */
+  const mesurer = useCallback((index: number) => {
     const list = listRef.current;
-    const drop = dropRef.current;
     const link = index >= 0 ? linkRefs.current[index] : null;
-    if (!list || !drop || (index >= 0 && !link)) return;
-    if (!link) {
-      setUnder(-1);
-      gsap.killTweensOf(drop);
-      gsap.to(drop, { opacity: 0, duration: animate ? 0.2 : 0 });
-      return;
-    }
+    if (!list || !link) return null;
     const box = list.getBoundingClientRect();
     const r = link.getBoundingClientRect();
-    const left = r.left - box.left;
-    const width = r.width;
-    setUnder(index);
-    gsap.killTweensOf(drop);
-    const cachee = Number(gsap.getProperty(drop, "opacity")) < 0.5;
-    if (!animate || cachee || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      // Une goutte effacée réapparaît sur place, sans voyager depuis son ancienne position.
-      gsap.set(drop, { x: left, width, scaleY: 1 });
-      gsap.to(drop, { opacity: 1, duration: cachee && animate ? 0.2 : 0 });
-      return;
-    }
-    const fromLeft = Number(gsap.getProperty(drop, "x"));
-    const fromRight = fromLeft + Number(gsap.getProperty(drop, "width"));
-    const spanLeft = Math.min(fromLeft, left);
-    const spanRight = Math.max(fromRight, left + width);
-    gsap
-      .timeline()
-      // la goutte s'étire vers le lien visé et s'amincit un peu
-      .to(drop, { x: spanLeft, width: spanRight - spanLeft, scaleY: 0.86, duration: 0.16, ease: "power2.in" })
-      // puis se rétracte sur lui et reprend sa forme
-      .to(drop, { x: left, width, scaleY: 1, duration: 0.55, ease: "elastic.out(1, 0.7)" });
+    return { x: r.left - box.left, width: r.width };
+  }, []);
+
+  const placerActif = useCallback(() => {
+    const drop = dropRef.current;
+    if (!drop) return;
+    const pos = mesurer(activeIndex);
+    gsap.set(drop, pos ? { ...pos, opacity: 1 } : { opacity: 0 });
+  }, [activeIndex, mesurer]);
+
+  const survoler = useCallback(
+    (index: number) => {
+      const pastille = survolRef.current;
+      const pos = mesurer(index);
+      if (!pastille || !pos) return;
+      gsap.killTweensOf(pastille);
+      const visible = Number(gsap.getProperty(pastille, "opacity")) > 0.05;
+      if (!visible || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        // Première apparition : sur place, en fondu, sans voyager depuis l’ancien lien.
+        gsap.set(pastille, pos);
+        gsap.to(pastille, { opacity: 1, duration: 0.18, ease: "power1.out" });
+        return;
+      }
+      gsap.to(pastille, { ...pos, opacity: 1, duration: 0.32, ease: "power3.out" });
+    },
+    [mesurer],
+  );
+
+  const quitter = useCallback(() => {
+    const pastille = survolRef.current;
+    if (!pastille) return;
+    gsap.killTweensOf(pastille);
+    gsap.to(pastille, { opacity: 0, duration: 0.2, ease: "power1.out" });
   }, []);
 
   useLayoutEffect(() => {
-    place(activeIndex, false);
+    placerActif();
     listRef.current?.setAttribute("data-pret", "");
-    const onResize = () => place(activeIndex, false);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [activeIndex, place]);
+    window.addEventListener("resize", placerActif);
+    return () => window.removeEventListener("resize", placerActif);
+  }, [placerActif]);
+
+  /*
+   * La barre suit la lecture : elle prend un fond dépoli dès qu’on a quitté le haut de page,
+   * s’efface quand on descend et revient dès qu’on remonte. Jamais cachée quand le menu est ouvert.
+   * Sans script, elle reste simplement fixe en haut de l’écran.
+   */
+  useEffect(() => {
+    const barre = barreRef.current;
+    if (!barre) return;
+    let dernier = window.scrollY;
+    let image = 0;
+    const lire = () => {
+      image = 0;
+      const y = window.scrollY;
+      barre.toggleAttribute("data-defile", y > 24);
+      if (y > dernier + 6 && y > 220 && !menuRef.current?.open) barre.setAttribute("data-cache", "");
+      else if (y < dernier - 6 || y <= 220) barre.removeAttribute("data-cache");
+      dernier = y;
+    };
+    const surDefilement = () => {
+      if (!image) image = requestAnimationFrame(lire);
+    };
+    lire();
+    window.addEventListener("scroll", surDefilement, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", surDefilement);
+      cancelAnimationFrame(image);
+    };
+  }, []);
 
   useEffect(() => {
     const menu = menuRef.current;
@@ -112,7 +147,7 @@ export function SiteNav({ current, surImage = false }: { current: string; surIma
   }, []);
 
   return (
-    <header className={styles.barre} style={{ viewTransitionName: "kaia-barre" }} data-sur-image={surImage || undefined}>
+    <header ref={barreRef} className={styles.barre} style={{ viewTransitionName: "kaia-barre" }} data-sur-image={surImage || undefined}>
       <a href="#contenu" className={styles.evitement}>
         Aller au contenu
       </a>
@@ -122,7 +157,8 @@ export function SiteNav({ current, surImage = false }: { current: string; surIma
       </Link>
 
       <nav aria-label="Navigation principale">
-        <ul ref={listRef} className={styles.onglets} onPointerLeave={() => place(activeIndex, true)}>
+        <ul ref={listRef} className={styles.onglets} onPointerLeave={quitter}>
+          <li ref={survolRef} className={styles.survol} aria-hidden="true" />
           <li ref={dropRef} className={styles.goutte} aria-hidden="true" />
           {LIENS.map((lien, i) => (
             <li key={lien.href}>
@@ -133,10 +169,9 @@ export function SiteNav({ current, surImage = false }: { current: string; surIma
                 href={lien.href}
                 className={styles.onglet}
                 aria-current={i === activeIndex ? "page" : undefined}
-                data-sous-goutte={i === under ? "" : undefined}
-                onPointerEnter={() => place(i, true)}
-                onFocus={() => place(i, true)}
-                onBlur={() => place(activeIndex, true)}
+                onPointerEnter={() => survoler(i)}
+                onFocus={() => survoler(i)}
+                onBlur={quitter}
               >
                 <span className={styles.point} aria-hidden="true" />
                 {lien.label}
