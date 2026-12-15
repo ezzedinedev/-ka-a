@@ -100,7 +100,9 @@
 }
 
 .souligne {
-  padding-block: 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   font-weight: 500;
   color: var(--color-marine);
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
@@ -137,6 +139,7 @@
 /* Le retour vers la liste : un rond fléché, comme les autres actions du site. */
 .retour {
   display: inline-flex;
+  min-height: 2.75rem;
   align-items: center;
   gap: 0.75rem;
   font-size: 0.9375rem;
@@ -187,7 +190,7 @@
 
 .rang strong {
   font-weight: 600;
-  color: var(--color-kaia-vert);
+  color: var(--color-kaia-bleu);
 }
 
 /* La scène : la photo en plein cadre, le titre dans une encoche en bas à gauche, l'action en bas à droite. */
@@ -648,7 +651,7 @@
   font-size: 0.8125rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--color-kaia-vert);
+  color: var(--color-kaia-bleu);
 }
 
 .etape[data-ici] .etapeNumero {
@@ -822,7 +825,7 @@
   gap: 0.625rem;
   font-size: 0.9375rem;
   font-weight: 600;
-  color: var(--color-kaia-vert);
+  color: var(--color-kaia-bleu);
 }
 
 .suivanteNumero {
@@ -893,30 +896,11 @@
   gap: 0.5rem;
 }
 
-@media (max-width: 767px) {
-  .toutes ol {
-    flex-wrap: nowrap;
-    margin-inline: calc(var(--bord) * -1);
-    padding-inline: var(--bord);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-  }
-
-  .toutes ol::-webkit-scrollbar {
-    display: none;
-  }
-
-  .toutes li {
-    flex: none;
-  }
-}
-
 .puce {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  height: 2.5rem;
+  min-height: 2.75rem;
   padding: 0 0.875rem 0 0.375rem;
   border: 1px solid var(--color-filet);
   border-radius: 999px;

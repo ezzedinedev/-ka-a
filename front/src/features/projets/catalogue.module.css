@@ -31,10 +31,47 @@
   display: none;
 }
 
-/* Sur petit écran, la barre défile : un fondu à droite le signale. */
-@media (max-width: 1023px) {
+.choixMobile {
+  display: none;
+}
+
+@media (scripting: none) {
+  .barre {
+    display: none;
+  }
+}
+
+/* Quand les familles ne tiennent plus sur une ligne, le sélecteur natif les présente toutes. */
+@media (max-width: 1149px) {
   .filtres {
-    mask-image: linear-gradient(90deg, #000 82%, transparent);
+    display: none;
+  }
+
+  .choixMobile {
+    display: grid;
+    gap: 0.5rem;
+    flex: 1 1 13rem;
+    max-width: 24rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-marine);
+  }
+
+  .choixMobile select {
+    width: 100%;
+    min-height: 3rem;
+    padding-inline: 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-filet);
+    background: #fff;
+    color: var(--color-kaia-bleu);
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  .annonce {
+    align-self: end;
+    line-height: 3rem;
   }
 }
 
@@ -85,7 +122,7 @@
 .filtreNombre {
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
-  opacity: 0.6;
+  opacity: 0.85;
 }
 
 .annonce {

@@ -32,7 +32,7 @@ export function FicheMotion() {
       gsap.utils.toArray<HTMLElement>("[data-allume]").forEach((p) => {
         gsap.fromTo(
           p.querySelectorAll("[data-mot]"),
-          { opacity: 0.35 },
+          { opacity: 0.8 },
           { opacity: 1, ease: "none", stagger: 0.1, scrollTrigger: { trigger: p, start: "top 82%", end: "bottom 48%", scrub: 0.4 } },
         );
       });

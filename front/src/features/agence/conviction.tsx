@@ -19,8 +19,9 @@ function Repere({ vue }: { vue: Vue }) {
     </>
   );
   return vue.fiche ? (
-    <Link href={`/projets/${vue.slug}`} className={styles.repere} aria-label={`${vue.titre}, ${vue.lieu} : voir le projet`}>
+    <Link href={`/projets/${vue.slug}`} className={styles.repere}>
       {contenu}
+      <span className="sr-only"> — Voir le projet {vue.titre}</span>
       <svg className={styles.repereFleche} width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
         <path d="M3.5 10.5 10.5 3.5M5 3.5h5.5V9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
@@ -69,7 +70,7 @@ export function Conviction({
       tl.fromTo(el.querySelector("[data-demain-image]"), { xPercent: 8, scale: 1.08 }, { xPercent: 0, scale: 1, duration: 1 }, 0);
       tl.fromTo(
         el.querySelectorAll<HTMLElement>("[data-demain]"),
-        { color: "#b4bccb" },
+        { color: "var(--color-gris)" },
         { color: (_i: number, t: HTMLElement) => getComputedStyle(t).getPropertyValue("--encre"), stagger: 0.1, duration: 0.5 },
         0.15,
       );

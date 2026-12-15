@@ -112,6 +112,22 @@ export function Catalogue({ cartes, familles }: { cartes: readonly Carte[]; fami
   return (
     <LayoutGroup>
       <div className={styles.barre}>
+        <label className={styles.choixMobile}>
+          Type de projet
+          <select
+            value={famille}
+            onChange={(e) => {
+              const option = choix.find((f) => f.id === e.target.value);
+              if (option) setFamille(option.id);
+            }}
+          >
+            {choix.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.nom} ({f.nombre})
+              </option>
+            ))}
+          </select>
+        </label>
         <div className={styles.filtres} role="group" aria-label="Filtrer les projets par famille">
           {choix.map((f) => (
             <button key={f.id} type="button" className={styles.filtre} aria-pressed={famille === f.id} onClick={() => setFamille(f.id)}>

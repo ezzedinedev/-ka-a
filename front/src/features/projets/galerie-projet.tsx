@@ -87,12 +87,16 @@ export function GalerieProjet({ vues, chapitres = [] }: { vues: readonly Vue[]; 
   const [tout, setTout] = useState(false);
   const [ouverte, setOuverte] = useState<number | null>(null);
   const dialogue = useRef<HTMLDialogElement>(null);
+  const premiereAjoutee = useRef<HTMLButtonElement>(null);
   const depart = useRef<number | null>(null);
 
   const chapitreDe = useCallback((i: number) => chapitres.findLast((c) => c.debut <= i), [chapitres]);
   const indices = vues.map((_, i) => i).filter((i) => chapitre === null || chapitreDe(i)?.debut === chapitre);
   const montres = tout ? indices : indices.slice(0, LIMITE);
   const disposition = formes(montres.length);
+  useEffect(() => {
+    if (tout) premiereAjoutee.current?.focus();
+  }, [tout]);
   // Le mot qui compte les vues : photos, vues (images de synthèse), ou images quand les deux se mêlent.
   const nbPhotos = vues.filter(estPhoto).length;
   const mot = nbPhotos === vues.length ? "photos" : nbPhotos === 0 ? "vues" : "images";
@@ -121,9 +125,10 @@ export function GalerieProjet({ vues, chapitres = [] }: { vues: readonly Vue[]; 
   useEffect(() => {
     if (!estOuverte) return;
     const racine = document.documentElement;
+    const precedent = racine.style.overflow;
     racine.style.overflow = "hidden";
     return () => {
-      racine.style.overflow = "";
+      racine.style.overflow = precedent;
     };
   }, [estOuverte]);
 
@@ -197,7 +202,14 @@ export function GalerieProjet({ vues, chapitres = [] }: { vues: readonly Vue[]; 
               whileInView="vu"
               viewport={{ once: true, amount: 0.15 }}
             >
-              <button type="button" className={styles.ouvrir} onClick={() => ouvrir(i)} aria-label={`Agrandir : ${vues[i].nom}`}>
+              <button
+                type="button"
+                ref={k === LIMITE ? premiereAjoutee : undefined}
+                className={styles.ouvrir}
+                onClick={() => ouvrir(i)}
+                aria-label={`Agrandir : ${vues[i].nom}`}
+                aria-haspopup="dialog"
+              >
                 <motion.span className={styles.cadre} data-parallaxe="" data-entree="" variants={CADRE} custom={reduit ? -1 : k}>
                   <motion.span className={styles.plan} variants={PLAN} custom={reduit ? -1 : k}>
                     <Image src={vues[i].image} alt={vues[i].alt} fill placeholder="blur" sizes={TAILLES[disposition[k]]} className={styles.photo} />
@@ -220,6 +232,23 @@ export function GalerieProjet({ vues, chapitres = [] }: { vues: readonly Vue[]; 
           ))}
         </AnimatePresence>
       </ul>
+
+      <noscript>
+        <ul className={styles.mosaique}>
+          {vues.map((v, i) => (
+            <li key={i} className={styles.case} data-forme="moitie">
+              <a className={styles.ouvrir} href={v.image.src}>
+                <span className={styles.cadre}>
+                  <Image src={v.image} alt={v.alt} fill sizes={TAILLES.moitie} className={styles.photo} />
+                </span>
+                <span className={styles.nom}>
+                  {v.nom} · {estPhoto(v) ? "Photo du chantier" : "Image de synthèse"}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </noscript>
 
       {!tout && indices.length > LIMITE && (
         <div className={styles.suite}>
@@ -276,7 +305,7 @@ export function GalerieProjet({ vues, chapitres = [] }: { vues: readonly Vue[]; 
               )}
             </div>
 
-            <div className={styles.vBas}>
+            <div className={styles.vBas} aria-live="polite" aria-atomic="true">
               <p className={styles.vNom}>{vue.nom}</p>
               <p className={styles.vTexte}>{legende(vue)}</p>
               <p className={styles.vNature}>{estPhoto(vue) ? "Photo du chantier" : "Image de synthèse"}</p>

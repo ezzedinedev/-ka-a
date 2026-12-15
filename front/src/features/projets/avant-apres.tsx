@@ -38,18 +38,23 @@ export function AvantApres({ paires }: { paires: readonly Paire[] }) {
   const reduit = useReducedMotion();
   const cadre = useRef<HTMLDivElement>(null);
   const montre = useRef(false);
+  const arreter = useRef<(() => void) | undefined>(undefined);
+  function prendreLaMain() {
+    montre.current = true;
+    arreter.current?.();
+    arreter.current = undefined;
+  }
   const paire = paires[rang];
 
   useEffect(() => {
     const el = cadre.current;
     if (!el || reduit) return;
-    let arret: (() => void) | undefined;
     const observateur = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting || montre.current) return;
         montre.current = true;
         const a = animate(88, 50, { duration: 1.6, ease: [0.16, 1, 0.3, 1], delay: 0.9, onUpdate: (v) => setPosition(v) });
-        arret = () => a.stop();
+        arreter.current = () => a.stop();
         observateur.disconnect();
       },
       { threshold: 0.5 },
@@ -57,7 +62,7 @@ export function AvantApres({ paires }: { paires: readonly Paire[] }) {
     observateur.observe(el);
     return () => {
       observateur.disconnect();
-      arret?.();
+      arreter.current?.();
     };
   }, [reduit]);
 
@@ -89,7 +94,11 @@ export function AvantApres({ paires }: { paires: readonly Paire[] }) {
           max={100}
           step={0.5}
           value={position}
-          onChange={(e) => setPosition(Number(e.target.value))}
+          onPointerDown={prendreLaMain}
+          onChange={(e) => {
+            prendreLaMain();
+            setPosition(e.target.valueAsNumber);
+          }}
           className={styles.curseur}
           aria-label={`${paire.titre} : glisser pour comparer avant et après les travaux`}
           aria-valuetext={`${Math.round(position)} % de la photo d’avant visible`}
@@ -100,7 +109,15 @@ export function AvantApres({ paires }: { paires: readonly Paire[] }) {
         <ol className={styles.paires} aria-label="Choisir une comparaison" data-entree-liste="">
           {paires.map((p, i) => (
             <motion.li key={p.titre} variants={PAIRE} custom={reduit ? -1 : i}>
-              <button type="button" className={styles.paire} aria-pressed={i === rang} onClick={() => setRang(i)}>
+              <button
+                type="button"
+                className={styles.paire}
+                aria-pressed={i === rang}
+                onClick={() => {
+                  prendreLaMain();
+                  setRang(i);
+                }}
+              >
                 <span className={styles.vignette}>
                   <Image src={p.apres.image} alt="" fill sizes="5rem" className={styles.photo} />
                 </span>

@@ -198,6 +198,7 @@
 /* Les repères des encoches : l'état du projet, son lieu, et sa fiche au clic. */
 .repere {
   display: inline-flex;
+  min-height: 2.75rem;
   align-items: center;
   gap: 0.5rem;
   max-width: min(30rem, 66vw);

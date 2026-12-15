@@ -158,6 +158,7 @@
 @media (min-width: 1024px) {
   .paires {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
     overflow: visible;
   }
@@ -236,6 +237,7 @@
 
 .paireTexte {
   display: grid;
+  min-width: 0;
   gap: 0.125rem;
 }
 
@@ -250,6 +252,8 @@
 @media (min-width: 1024px) {
   .paireTitre {
     font-size: 1.0625rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 
