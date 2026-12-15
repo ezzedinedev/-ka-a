@@ -26,8 +26,7 @@ import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "L’agence · KAÏA",
-  description:
-    `Découvrez KAÏA, ses métiers en Côte d’Ivoire et au Burkina Faso, et le mot de son président-directeur général, ${DIRECTEUR.nomComplet}.`,
+  description: `Découvrez KAÏA, ses métiers en Côte d’Ivoire et au Burkina Faso, et le mot de son président-directeur général, ${DIRECTEUR.nomComplet}.`,
   alternates: { canonical: "/agence" },
 };
 
@@ -134,7 +133,14 @@ export default async function Agence() {
     slogan: COORDONNEES.slogan,
     email: COORDONNEES.courriel,
     areaServed: PRESENCE.map((p) => ({ "@type": "Country", name: p.pays })),
-    employee: { "@type": "Person", name: DIRECTEUR.nomComplet, alternateName: DIRECTEUR.nom, jobTitle: DIRECTEUR.fonction, email: DIRECTEUR.courriel, image: portrait.src },
+    employee: {
+      "@type": "Person",
+      name: DIRECTEUR.nomComplet,
+      alternateName: DIRECTEUR.nom,
+      jobTitle: DIRECTEUR.fonction,
+      email: DIRECTEUR.courriel,
+      image: portrait.src,
+    },
   };
 
   return (
@@ -183,6 +189,7 @@ export default async function Agence() {
                 alt="Photo : l’équipe KAÏA en casques et gilets aux couleurs de l’agence, sur un chantier en cours."
                 fill
                 priority
+                fetchPriority="high"
                 placeholder="blur"
                 sizes="(min-width: 1440px) 1280px, 100vw"
                 className={styles.ouverturePhoto}
@@ -237,9 +244,9 @@ export default async function Agence() {
           <div className={styles.entete}>
             <p className={styles.etiquette}>Nos métiers</p>
             <h2 id="metiers-titre" className={styles.sectionTitre} data-titre="">
-              <Titre texte="Comment KAÏA accompagne votre projet" />
+              <Titre texte="Huit métiers, un seul interlocuteur" />
             </h2>
-            <p className={styles.chapeau}>Concevoir un bâtiment, aménager un site, suivre un chantier… Explorez nos huit métiers pour trouver la prestation qui répond à votre besoin.</p>
+            <p className={styles.chapeau}>Chacun a sa page : ce qu’il couvre, et comment il s’articule avec les autres.</p>
           </div>
           <Metiers metiers={metiers} />
         </section>
@@ -265,8 +272,9 @@ export default async function Agence() {
               <>
                 <p className={styles.etiquette}>Sur le terrain</p>
                 <h2 id="terrain-titre" className={styles.sectionTitre} data-titre="">
-                  <Titre texte="Nos projets en Côte d’Ivoire et au Burkina Faso" />
+                  <Titre texte="Des chantiers, des deux côtés" />
                 </h2>
+                <p className={styles.chapeau}>Une sélection : des chantiers livrés, d’autres en cours, d’autres encore à l’étude.</p>
                 <Link href="/projets" className={styles.lienFleche}>
                   Voir nos projets
                   <Fleche />
