@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import { type CSSProperties, Fragment } from "react";
 import { Cadre } from "@/components/cadre/cadre";
@@ -12,6 +12,7 @@ import { VUES as VUES_FADA } from "@/features/accueil/projets-data";
 import { AgenceMotion } from "@/features/agence/agence-motion";
 import { Engagements } from "@/features/agence/engagements";
 import { CONVICTION, DIRECTEUR, ENGAGEMENTS, HISTOIRE, PRESENCE } from "@/features/agence/agence-data";
+import { Conviction } from "@/features/agence/conviction";
 import { Metiers } from "@/features/agence/metiers";
 import { identiteAgence } from "@/features/agence/identite-site";
 import { Recit } from "@/features/agence/recit";
@@ -62,25 +63,14 @@ function Titre({ texte }: { texte: string }) {
 }
 
 /** Un paragraphe qui s'allume mot à mot au rythme du défilement (FicheMotion, data-allume). */
-function Allume({ texte, pastilles = [] }: { texte: string; pastilles?: readonly { apres: number; image: StaticImageData }[] }) {
+function Allume({ texte }: { texte: string }) {
   const mots = texte.split(" ");
-  return mots.map((m, i) => {
-    const pastille = pastilles.find((p) => p.apres === i);
-    return (
-      <Fragment key={i}>
-        <span data-mot="">{m}</span>
-        {pastille && (
-          <>
-            {" "}
-            <span className={styles.pastilleImage} data-pastille-image="" aria-hidden="true">
-              <Image src={pastille.image} alt="" fill sizes="16rem" className={styles.pastillePhoto} />
-            </span>
-          </>
-        )}
-        {i < mots.length - 1 && " "}
-      </Fragment>
-    );
-  });
+  return mots.map((m, i) => (
+    <Fragment key={i}>
+      <span data-mot="">{m}</span>
+      {i < mots.length - 1 && " "}
+    </Fragment>
+  ));
 }
 
 /** Le titre du premier écran : ses mots montent au chargement (globals.css, « mots »), les deux pays en bleu. */
@@ -98,7 +88,7 @@ const TITRE: readonly (readonly [string, boolean])[] = [
 /**
  * « L'agence » (cahier des charges §3.2) :
  * 1. l'ouverture : l'équipe se découvre derrière un brise-soleil dont les lames s'ouvrent ;
- * 2. la conviction, en très grand, qui s'allume mot à mot au défilement ;
+ * 2. la conviction sur un diptyque : un chantier livré, puis un projet à l'étude qui gagne le cadre ;
  * 3. l'histoire, trois chapitres : l'image reste à l'écran et change à chaque chapitre ;
  * 4. les huit métiers en planche de photos : celle qu'on survole s'ouvre comme une lame ;
  * 5. les engagements, en séquence sur bleu : un seul à la fois occupe la scène ;
@@ -119,12 +109,15 @@ export default async function Agence() {
     if (!p || !vue) return [];
     return [{ slug: p.slug, titre: p.titre, lieu: p.lieu ?? p.pays ?? "", image: vue.image, alt: vue.alt, synthese: !p.photos }];
   });
-  // Deux vraies photos de chantiers livrés, glissées dans la phrase de la conviction.
-  const pastilles = ["epp-abia-koumassi", "chefferie-abia-koumassi"].flatMap((slug, k) => {
+  // Le diptyque de la conviction : un chantier livré (photo), puis un projet à l'étude (image de synthèse).
+  const vueDe = (slug: string, nom?: string) => {
     const p = projets.find((projet) => projet.slug === slug);
-    const vue = p?.vues[p.couverture];
-    return vue ? [{ apres: k === 0 ? 1 : 3, image: vue.image }] : [];
-  });
+    const vue = nom ? p?.vues.find((v) => v.nom === nom) : p?.vues[p.couverture];
+    return p && vue ? { titre: p.titre, lieu: p.lieu ?? p.pays ?? "", image: vue.image, alt: vue.alt } : undefined;
+  };
+  // Une vue « après les travaux » choisie par son nom : un plan large, qui tient dans le diptyque.
+  const aujourdhui = vueDe("epp-abia-koumassi", "Un bloc de classes sur la cour");
+  const demain = vueDe("centre-basket-ouagadougou");
   const metiers = EXPERTISES.map((e) => ({ slug: e.slug, court: e.court, titre: e.titre, image: e.image, position: e.position }));
 
   const jsonLd = {
@@ -208,25 +201,9 @@ export default async function Agence() {
         </section>
 
         {/* ---------- 2. La conviction ---------- */}
-        <section aria-labelledby="conviction-titre" className={styles.conviction}>
-          <h2 id="conviction-titre" className={styles.etiquette}>
-            Notre conviction
-          </h2>
-          <p className={styles.convictionPhrase} data-allume="">
-            <Allume texte={CONVICTION.phrase} pastilles={pastilles} />
-          </p>
-          <div className={styles.convictionPied}>
-            <p className={styles.convictionSuite}>{CONVICTION.suite}</p>
-            <ul className={styles.convictionPays} aria-label="Nos deux pays">
-              {PRESENCE.map((p) => (
-                <li key={p.pays}>
-                  <span className={styles.paysPoint} aria-hidden="true" />
-                  {p.pays}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        {aujourdhui && demain && (
+          <Conviction phrase={CONVICTION.phrase} suite={CONVICTION.suite} pays={PRESENCE.map((p) => p.pays)} aujourdhui={aujourdhui} demain={demain} />
+        )}
 
         {/* ---------- 3. L'histoire ---------- */}
         <section aria-labelledby="histoire-titre" className={styles.histoire}>

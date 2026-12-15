@@ -1,0 +1,219 @@
+/*
+ * « Notre conviction » (voir conviction.tsx) : la phrase sur deux lignes, aujourd'hui puis demain,
+ * au-dessus d'un diptyque dans un cadre à encoches. --coupe place la jointure entre les deux
+ * images : au milieu par défaut, pilotée par le défilement dans la scène de bureau.
+ */
+
+.conviction {
+  --bord: 1.25rem;
+  --coupe: 50%;
+  padding: 6rem var(--bord);
+  background: #fff;
+}
+
+@media (min-width: 768px) {
+  .conviction {
+    --bord: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .conviction {
+    --bord: 3rem;
+    padding-block: 7rem;
+  }
+}
+
+.collant {
+  display: grid;
+  gap: 2.5rem;
+}
+
+/* La scène : la section s'allonge, son contenu reste à l'écran pendant que la jointure glisse. */
+.conviction[data-scene] {
+  height: 260svh;
+  padding-block: 0;
+}
+
+.conviction[data-scene] .collant {
+  position: sticky;
+  top: 0;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 2rem;
+  height: 100svh;
+  padding-block: 6.5rem 2.5rem;
+}
+
+.tete {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.etiquette {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-kaia-bleu);
+}
+
+.etiquette::before {
+  content: "";
+  width: 1.75rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-kaia-vert);
+}
+
+.phrase {
+  font-size: clamp(2.375rem, 6vw, 6.25rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.06em;
+  color: var(--color-marine);
+}
+
+@media (min-width: 1024px) {
+  .phrase {
+    font-size: clamp(3rem, 5.4vw, 6.25rem);
+  }
+
+  /* Aujourd'hui à gauche, demain décalé vers la droite : la phrase lit le diptyque. */
+  .moitie {
+    display: block;
+  }
+
+  .moitie + .moitie {
+    padding-left: 18%;
+  }
+}
+
+.mot {
+  --encre: var(--color-marine);
+  color: var(--encre);
+}
+
+.accent {
+  --encre: var(--color-kaia-bleu);
+  color: var(--encre);
+}
+
+/* ---------- Le diptyque ---------- */
+
+.diptyque {
+  aspect-ratio: 4 / 5;
+}
+
+@media (min-width: 768px) {
+  .diptyque {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+.conviction[data-scene] .diptyque {
+  aspect-ratio: auto;
+  min-height: 0;
+}
+
+.photo {
+  object-fit: cover;
+}
+
+.demain {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 var(--coupe));
+}
+
+/* La jointure : un trait blanc au bord de demain, avec son repère rond. */
+.jointure {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--coupe);
+  z-index: 1;
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+  box-shadow: 0 0 24px rgb(11 26 74 / 0.35);
+}
+
+.jointure::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--color-kaia-vert);
+  transform: translate(-50%, -50%);
+}
+
+.repere {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+  max-width: min(30rem, 62vw);
+  padding: 0.25rem 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--color-gris);
+}
+
+.repere strong {
+  font-weight: 700;
+  color: var(--color-marine);
+}
+
+.repereLieu {
+  font-weight: 500;
+}
+
+/* ---------- Le pied ---------- */
+
+.pied {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .pied {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 4rem;
+  }
+}
+
+.suite {
+  max-width: 62ch;
+  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+  line-height: 1.55;
+  color: var(--color-gris);
+}
+
+.pays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  font-weight: 600;
+  color: var(--color-marine);
+}
+
+.pays li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.point {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--color-kaia-vert);
+}
