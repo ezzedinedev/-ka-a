@@ -8,8 +8,8 @@ KAÏA est une agence d’architecture et de développement immobilier présente 
 | --- | --- |
 | Site public | Accueil, agence, huit fiches d’expertise, projets, contact, demande de prestation, confidentialité et mentions légales. Les adresses introuvables affichent une page 404 en français. |
 | Formulaires | Laravel valide les envois, les enregistre et leur attribue une référence. Les demandes de prestation peuvent inclure des documents privés. |
-| Espace client | La page de connexion est accessible sur `/espace-client`. L’authentification et le suivi de chantier en lecture seule sont prévus aux étapes suivantes. |
-| Administration et portail entreprise | À construire. L’administration assurera le suivi technique et le CMS. Seule la direction pourra valider et publier. Les entreprises pourront déposer leurs observations. |
+| Espaces client et entreprise | La connexion et la réinitialisation du mot de passe sont accessibles depuis `/espace-client`. Les clients consultent le suivi publié de leurs chantiers. Les entreprises peuvent aussi déposer des observations. |
+| Administration | Les écrans de gestion couvrent les demandes et messages, les comptes, les chantiers et les contenus du site. La direction valide et publie le suivi. Le raccordement au service SMS reste à faire. |
 
 ## Lancer le projet en local
 
@@ -52,6 +52,8 @@ php artisan serve --host=127.0.0.1 --port=8100
 ```
 
 Ouvrir [la racine de l’API](http://127.0.0.1:8100/) pour vérifier qu’elle répond en JSON avec le service « API du site KAÏA » et la version `v1`.
+
+Pour créer un accès au tableau de bord en environnement local, lancer `php artisan db:seed --class=AdministrationLocaleSeeder`. À la création, la commande affiche l’adresse et un mot de passe aléatoire. Si le compte existe déjà, il conserve son mot de passe.
 
 ### 2. Site Next.js — port 3100
 
