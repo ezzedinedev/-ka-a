@@ -13,7 +13,7 @@ import styles from "./page.module.css";
 import { page } from "@/features/contenus/fusion";
 
 export const metadata: Metadata = {
-  title: "Nos projets · KAÏA",
+  title: "Projets d’architecture en Côte d’Ivoire et au Burkina Faso · KAÏA",
   description:
     "Une sélection de projets de KAÏA : l’aérogare de Fada N’Gourma, des équipements, de l’habitat, des lieux de culte et des intérieurs en études, et des chantiers livrés à Abidjan.",
   alternates: { canonical: "/projets" },

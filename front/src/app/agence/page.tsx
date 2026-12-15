@@ -23,7 +23,7 @@ import styles from "./page.module.css";
 export async function generateMetadata(): Promise<Metadata> {
   const pdg = contenus.directeur(await lirePublications());
   return {
-    title: "L’agence · KAÏA",
+    title: "L’agence KAÏA · Architecture en Côte d’Ivoire et au Burkina Faso",
     description: `Découvrez KAÏA, ses métiers en Côte d’Ivoire et au Burkina Faso, et le mot de son président-directeur général, ${pdg.nomComplet}.`,
     alternates: { canonical: "/agence" },
   };

@@ -14,11 +14,14 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  // Adresse publique du site, pour les liens canoniques et les images de partage (domaine à confirmer par KAÏA).
+  // Adresse publique du site (cabinetkaia.com), pour les liens canoniques et les images de partage.
   metadataBase: adresseAccueil,
-  title: "KAÏA · Architecture et développement immobilier à Abidjan",
+  title: "KAÏA · Architecture et ingénierie en Côte d’Ivoire et au Burkina Faso",
   description:
     "De la conception architecturale à la réalisation, KAÏA accompagne particuliers, entreprises et institutions dans leurs projets de construction.",
+  // L'aperçu de partage par défaut (WhatsApp, réseaux) : app/opengraph-image.jpg, sauf page qui a le sien.
+  openGraph: { type: "website", siteName: "KAÏA", locale: "fr_FR" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

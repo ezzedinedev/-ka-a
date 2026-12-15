@@ -20,13 +20,13 @@ export const metadata: Metadata = {
   title: titre,
   description,
   alternates: { canonical: adresseAccueil },
-  openGraph: { type: "website", url: adresseAccueil, siteName: identiteAgence.name, title: titre, description },
+  openGraph: { type: "website", url: adresseAccueil, siteName: identiteAgence.name, locale: "fr_FR", title: titre, description },
 };
 
 const siteWeb = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  url: adresseAccueil.href,
+  url: adresseAccueil.origin,
   name: identiteAgence.name,
   alternateName: identiteAgence.alternateName,
   inLanguage: "fr",

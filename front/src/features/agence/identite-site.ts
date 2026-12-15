@@ -7,5 +7,6 @@ export const identiteAgence = {
   "@id": new URL("#agence", adresseAccueil).href,
   name: "KAÏA",
   alternateName: "KAIA",
-  url: adresseAccueil.href,
+  // Sans barre finale, comme l'adresse canonique de l'accueil.
+  url: adresseAccueil.origin,
 } as const;

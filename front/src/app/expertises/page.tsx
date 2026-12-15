@@ -10,7 +10,7 @@ import { lirePublications } from "@/features/contenus/publications";
 import { page } from "@/features/contenus/fusion";
 
 export const metadata: Metadata = {
-  title: "Nos expertises · KAÏA",
+  title: "Nos expertises en architecture et ingénierie · KAÏA",
   description:
     "Les huit métiers de KAÏA couvrent l’architecture, le génie civil, la gestion de projets, l’urbanisme, le patrimoine, la recherche, les solutions digitales et la formation.",
   alternates: { canonical: "/expertises" },

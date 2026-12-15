@@ -12,9 +12,10 @@ import { lirePublications } from "@/features/contenus/publications";
 import { Copier } from "@/features/contact/copier";
 import { FormulaireMessage } from "@/features/contact/message";
 import styles from "@/features/contact/contact.module.css";
+import { adresseAccueil, identiteAgence } from "@/features/agence/identite-site";
 
 export const metadata: Metadata = {
-  title: "Contact · KAÏA",
+  title: "Contacter KAÏA · Côte d’Ivoire et Burkina Faso",
   description: "Appelez, écrivez ou envoyez un message à KAÏA, présente en Côte d’Ivoire et au Burkina Faso.",
   alternates: { canonical: "/contact" },
 };
@@ -37,9 +38,33 @@ export default async function Contact() {
   const publications = await lirePublications();
   const coord = coordonnees(publications);
   const textes = page(publications, "page-contact");
+  // La page de contact et les moyens réels de joindre l'agence, pour les moteurs de recherche.
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    url: new URL("/contact", adresseAccueil).href,
+    mainEntity: {
+      ...identiteAgence,
+      email: coord.courriel,
+      areaServed: [
+        { "@type": "Country", name: "Côte d’Ivoire" },
+        { "@type": "Country", name: "Burkina Faso" },
+      ],
+      contactPoint: [
+        {
+          "@type": "ContactPoint",
+          contactType: "customer service",
+          telephone: coord.telephone.lien.replace("tel:", ""),
+          email: coord.courriel,
+          availableLanguage: "fr",
+        },
+      ],
+    },
+  };
   return (
     <>
       <SiteNav current="/contact" />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <main id="contenu" tabIndex={-1} className="outline-none">
         {/* ---------- Les trois lignes directes ---------- */}
         <section aria-labelledby="contact-titre" className={styles.hero}>
