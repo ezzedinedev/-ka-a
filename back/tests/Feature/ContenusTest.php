@@ -46,8 +46,47 @@ class ContenusTest extends TestCase
     public function test_le_serveur_verifie_la_photo_le_texte_et_le_contenu_cible(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'direction']));
-        $this->putJson(self::URL.'/'.self::CLE, ['version' => 0, 'titre' => '', 'texte' => '', 'couverture' => 3])
+        $this->putJson(self::URL.'/'.self::CLE, ['version' => 0, 'titre' => '', 'texte' => '', 'couverture' => 99])
             ->assertUnprocessable()->assertJsonValidationErrors(['titre', 'texte', 'couverture']);
         $this->putJson(self::URL.'/inconnu', ['version' => 0, ...self::TEXTE])->assertNotFound();
+        $this->postJson(self::URL.'/inconnu/publication', ['version' => 0])->assertNotFound();
+    }
+
+    public function test_chaque_rubrique_du_registre_se_modifie_meme_sans_ligne_prealable(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'direction']));
+        $this->putJson(self::URL.'/hotel-akwaba', ['version' => 0, ...self::TEXTE, 'recit' => ['Premier paragraphe.', 'Second.']])->assertOk();
+        $this->postJson(self::URL.'/hotel-akwaba/publication', ['version' => 1])->assertOk();
+        $this->getJson('/api/v1/contenus')->assertJsonPath('contenus.hotel-akwaba.recit.1', 'Second.');
+    }
+
+    public function test_les_coordonnees_sont_verifiees_et_les_champs_inconnus_ignores(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'administration']));
+        $url = self::URL.'/coordonnees';
+        $this->putJson($url, ['version' => 0, 'telephone' => 'appelez-nous', 'whatsapp' => '+225 07', 'courriel' => 'pas-une-adresse', 'slogan' => 'Devise'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['telephone', 'whatsapp', 'courriel']);
+        $valides = ['telephone' => '+225 07 11 93 72 17', 'whatsapp' => '+225 07 11 93 72 17', 'courriel' => 'info@kaiadeveloppement.com', 'slogan' => 'Devise'];
+        $this->putJson($url, ['version' => 0, ...$valides, 'script' => '<script>'])->assertOk();
+        $brouillon = $this->getJson(self::URL)->assertOk()->json('contenus.coordonnees.brouillon');
+        $this->assertSame($valides, $brouillon);
+    }
+
+    public function test_le_mot_du_pdg_est_une_liste_de_paragraphes(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'direction']));
+        $base = ['version' => 0, 'nomComplet' => 'Nom', 'fonction' => 'Fonction', 'ordre' => 'Ordre', 'domaines' => ['Architecture'], 'courriel' => 'a@b.com', 'telephones' => ['+226 75 54 78 38']];
+        $this->putJson(self::URL.'/directeur', [...$base, 'mot' => 'un seul texte'])->assertUnprocessable()->assertJsonValidationErrors(['mot']);
+        $this->putJson(self::URL.'/directeur', [...$base, 'mot' => []])->assertUnprocessable()->assertJsonValidationErrors(['mot']);
+        $this->putJson(self::URL.'/directeur', [...$base, 'mot' => ['Un.', 'Deux.']])->assertOk();
+    }
+
+    public function test_le_tableau_de_bord_recoit_la_forme_des_rubriques(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'administration']));
+        $this->getJson(self::URL)->assertOk()
+            ->assertJsonPath('rubriques.coordonnees.champs.courriel.type', 'courriel')
+            ->assertJsonPath('rubriques.expertise-architecture.champs.domaines.type', 'liste')
+            ->assertJsonPath('peut_publier', false);
     }
 }
