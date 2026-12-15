@@ -53,11 +53,30 @@ const BESOIN = { min: 20, max: 3000 };
 const CHIFFRES_TEL: Record<string, number> = { "+225": 10, "+226": 8 };
 
 /** Ordre des champs à l'écran : le premier en erreur reçoit le focus. */
-const ORDRE: Champ[] = ["profil", "prestation", "pays", "besoin", "pieces", "nom", "telephone", "courriel", "accord"];
-const GROUPES: { titre: string; champs: Champ[] }[] = [
-  { titre: "Votre projet", champs: ["profil", "prestation", "pays"] },
-  { titre: "Votre besoin", champs: ["besoin"] },
-  { titre: "Vous joindre", champs: ["nom", "telephone", "courriel", "accord"] },
+const ORDRE: Champ[] = [
+  "profil",
+  "prestation",
+  "type",
+  "pays",
+  "ville",
+  "surface",
+  "budget",
+  "delai",
+  "avancement",
+  "besoin",
+  "pieces",
+  "nom",
+  "organisation",
+  "telephone",
+  "courriel",
+  "contact",
+  "creneau",
+  "accord",
+];
+const GROUPES: { titre: string; champs: Champ[]; facultatifs: Champ[] }[] = [
+  { titre: "Votre projet", champs: ["profil", "prestation", "pays"], facultatifs: ["type", "ville", "surface", "budget", "delai", "avancement"] },
+  { titre: "Votre besoin", champs: ["besoin"], facultatifs: ["pieces"] },
+  { titre: "Vous joindre", champs: ["nom", "telephone", "courriel", "accord"], facultatifs: ["organisation", "contact", "creneau"] },
 ];
 
 /** Noms des champs envoyés à l'API (et renvoyés par elle en cas d'erreur 422). */
@@ -130,10 +149,9 @@ const milliers = (s: string) =>
 function formaterTel(s: string, indicatif: string) {
   const max = CHIFFRES_TEL[indicatif];
   if (!max) return s.replace(/[^+\d\s]/g, "").slice(0, 20);
-  return s
-    .replace(/\D/g, "")
-    .slice(0, max)
-    .replace(/(\d{2})(?=\d)/g, "$1 ");
+  const chiffres = s.replace(/\D/g, "");
+  const national = s.trim().startsWith(indicatif) ? chiffres.slice(indicatif.length - 1) : chiffres;
+  return national.slice(0, 15).replace(/(\d{2})(?=\d)/g, "$1 ");
 }
 
 function numeroComplet(v: Valeurs) {
@@ -145,6 +163,9 @@ function verifier(v: Valeurs, pieces: File[]): Erreurs {
   if (!PROFILS.some((p) => p.id === v.profil)) e.profil = "Dites-nous qui vous êtes.";
   if (!PRESTATIONS.some((p) => p.id === v.prestation)) e.prestation = "Choisissez la prestation souhaitée.";
   if (!PAYS.some((p) => p.id === v.pays)) e.pays = "Indiquez le pays du projet.";
+  const surface = Number(v.surface.replace(/\s/g, ""));
+  if (v.surface && (surface < 1 || surface > 4000000000)) e.surface = "Indiquez une surface entre 1 et 4 000 000 000 m².";
+  if (v.budget && Number(v.budget.replace(/\s/g, "")) < 1) e.budget = "Indiquez un montant positif ou laissez le champ vide.";
   const besoin = v.besoin.trim();
   if (besoin.length < BESOIN.min) e.besoin = `Décrivez votre besoin en quelques phrases (${BESOIN.min} caractères au moins).`;
   else if (besoin.length > BESOIN.max) e.besoin = `Votre description dépasse ${BESOIN.max} caractères : raccourcissez-la, ou joignez un document.`;
@@ -183,6 +204,7 @@ function resume(v: Valeurs, pieces: File[]) {
     ) +
     `\n${v.besoin.trim()}\n\n` +
     ligne("Nom", v.nom.trim()) +
+    ligne("E-mail", v.courriel.trim()) +
     ligne("Organisation", v.organisation.trim()) +
     ligne("Téléphone", numeroComplet(v)) +
     ligne(
@@ -415,23 +437,39 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
 
   useEffect(() => {
     if (etat.nom === "envoyee") confirmationRef.current?.focus();
-    if (etat.nom === "echec") alerteRef.current?.focus();
-  }, [etat]);
+    if (etat.nom === "echec") {
+      const champ = etat.raison === "validation" && ORDRE.find((c) => serveur[c]);
+      const cible = champ ? formRef.current?.querySelector<HTMLElement>(`[data-champ="${champ}"]`) : null;
+      (cible ?? alerteRef.current)?.focus();
+    }
+  }, [etat, serveur]);
 
   const locales = verifier(v, pieces);
-  const aCompleter = Object.keys(locales).length;
   const erreurs: Erreurs = { ...locales, ...serveur };
+  const aCompleter = Object.keys(erreurs).length;
   const visible = (c: Champ) => (tente || vus.has(c) ? erreurs[c] : undefined);
   const decrit = (c: Champ, aide?: string) => [aide, visible(c) ? idErreur(c) : undefined].filter(Boolean).join(" ") || undefined;
   const invalide = (c: Champ) => (visible(c) ? true : undefined);
 
-  const etapes: Etape[] = GROUPES.map((g, i) => ({
-    id: id(`groupe-${i + 1}`),
-    titre: g.titre,
-    total: g.champs.length,
-    manquantes: g.champs.filter((c) => locales[c]).length,
-  }));
+  const etapes: Etape[] = GROUPES.map((g, i) => {
+    const aCorriger = g.facultatifs.filter((c) => erreurs[c]).length;
+    return {
+      id: id(`groupe-${i + 1}`),
+      titre: g.titre,
+      total: g.champs.length + aCorriger,
+      manquantes: g.champs.filter((c) => erreurs[c]).length + aCorriger,
+    };
+  });
 
+  const corriger = (cle: Champ) => {
+    if (etat.nom === "echec") setEtat({ nom: "saisie" });
+    if (serveur[cle])
+      setServeur((x) => {
+        const reste = { ...x };
+        delete reste[cle];
+        return reste;
+      });
+  };
   const changer = <K extends keyof Valeurs>(cle: K, valeur: Valeurs[K]) => {
     setV((x) => {
       const suite = { ...x, [cle]: valeur };
@@ -440,12 +478,7 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
       if (cle === "indicatif") suite.telephone = formaterTel(x.telephone, String(valeur));
       return suite;
     });
-    if (serveur[cle])
-      setServeur((x) => {
-        const reste = { ...x };
-        delete reste[cle];
-        return reste;
-      });
+    corriger(cle === "indicatif" ? "telephone" : cle);
     if (cle === "profil") {
       try {
         localStorage.setItem(CLE_PROFIL, String(valeur));
@@ -470,6 +503,8 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
 
   const ajouterPieces = (fichiers: FileList | null) => {
     const nouvelles = Array.from(fichiers ?? []);
+    if (!nouvelles.length) return;
+    corriger("pieces");
     setPieces((x) => [...x, ...nouvelles.filter((f) => !x.some((y) => y.name === f.name && y.size === f.size))]);
     quitter("pieces");
   };
@@ -491,7 +526,7 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
     e.preventDefault();
     if (etat.nom === "envoi") return;
     setTente(true);
-    const premier = ORDRE.find((c) => locales[c]);
+    const premier = ORDRE.find((c) => erreurs[c]);
     if (premier) {
       formRef.current?.querySelector<HTMLElement>(`[data-champ="${premier}"]`)?.focus();
       return;
@@ -519,7 +554,15 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
         const msg = resultat.erreurs[nomApi]?.[0];
         if (msg) retour[champ] = msg;
       }
-      if (Object.keys(resultat.erreurs).some((k) => k.startsWith("pieces"))) retour.pieces = "Un document a été refusé par le service.";
+      if (resultat.erreurs.accord?.[0]) retour.accord = resultat.erreurs.accord[0];
+      for (const [cle, messages] of Object.entries(resultat.erreurs)) {
+        const [champ, indice] = cle.split(".");
+        if (champ === "avancement") retour.avancement = messages[0];
+        if (champ === "pieces" && !retour.pieces) {
+          const nom = pieces[Number(indice)]?.name;
+          retour.pieces = nom ? `${nom} : ${messages[0]}` : messages[0];
+        }
+      }
       setServeur(retour);
     }
     setEtat({ nom: "echec", raison: resultat.raison });
@@ -612,7 +655,16 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
         <Contacts />
       </div>
 
-      <form ref={formRef} className={styles.formulaire} onSubmit={envoyer} noValidate aria-describedby={id("note")}>
+      <form ref={formRef} className={styles.formulaire} onSubmit={envoyer} noValidate aria-describedby={id("note")} aria-busy={envoiEnCours}>
+        <noscript>
+          <p>
+            Activez JavaScript pour envoyer le formulaire ou écrivez-nous à{" "}
+            <a className={styles.lienTexte} href={`mailto:${coord.courriel}`}>
+              {coord.courriel}
+            </a>
+            .
+          </p>
+        </noscript>
         <div className={styles.tete}>
           <p id={id("note")} className={styles.note}>
             Les champs facultatifs sont signalés.
@@ -688,7 +740,7 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
             <Message id={idErreur("prestation")} texte={visible("prestation")} />
           </div>
 
-          <fieldset className={styles.champ}>
+          <fieldset aria-invalid={invalide("type")} aria-describedby={decrit("type")} className={styles.champ}>
             <legend className={styles.etiquette}>
               Type de projet <Facultatif />
             </legend>
@@ -698,6 +750,7 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
               valeur={v.type}
               choisir={(x) => changer("type", x)}
             />
+            <Message id={idErreur("type")} texte={visible("type")} />
           </fieldset>
 
           <div className={styles.duo}>
@@ -720,12 +773,17 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
               </label>
               <input
                 id={id("ville")}
+                data-champ="ville"
+                aria-invalid={invalide("ville")}
+                onBlur={() => quitter("ville")}
+                aria-describedby={decrit("ville")}
                 className={styles.saisie}
                 value={v.ville}
                 onChange={(e) => changer("ville", e.target.value)}
                 autoComplete="address-level2"
                 maxLength={120}
               />
+              <Message id={idErreur("ville")} texte={visible("ville")} />
             </div>
           </div>
 
@@ -737,16 +795,20 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
               <div className={styles.suffixeCadre}>
                 <input
                   id={id("surface")}
+                  data-champ="surface"
+                  aria-invalid={invalide("surface")}
+                  onBlur={() => quitter("surface")}
+                  aria-describedby={decrit("surface", id("surface-unite"))}
                   className={styles.saisie}
                   value={v.surface}
                   onChange={(e) => changer("surface", milliers(e.target.value))}
                   inputMode="numeric"
-                  aria-describedby={id("surface-unite")}
                 />
                 <span id={id("surface-unite")} className={styles.suffixe}>
                   m²
                 </span>
               </div>
+              <Message id={idErreur("surface")} texte={visible("surface")} />
             </div>
 
             <div className={styles.champ}>
@@ -756,16 +818,20 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
               <div className={styles.suffixeCadre}>
                 <input
                   id={id("budget")}
+                  data-champ="budget"
+                  aria-invalid={invalide("budget")}
+                  onBlur={() => quitter("budget")}
+                  aria-describedby={decrit("budget", id("budget-unite"))}
                   className={styles.saisie}
                   value={v.budget}
                   onChange={(e) => changer("budget", milliers(e.target.value))}
                   inputMode="numeric"
-                  aria-describedby={id("budget-unite")}
                 />
                 <span id={id("budget-unite")} className={styles.suffixe}>
                   FCFA
                 </span>
               </div>
+              <Message id={idErreur("budget")} texte={visible("budget")} />
             </div>
 
             <div className={styles.champ}>
@@ -773,7 +839,16 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
                 Délai souhaité <Facultatif />
               </label>
               <div className={styles.menuCadre}>
-                <select id={id("delai")} className={styles.saisie} value={v.delai} onChange={(e) => changer("delai", e.target.value)}>
+                <select
+                  id={id("delai")}
+                  data-champ="delai"
+                  aria-invalid={invalide("delai")}
+                  onBlur={() => quitter("delai")}
+                  aria-describedby={decrit("delai")}
+                  className={styles.saisie}
+                  value={v.delai}
+                  onChange={(e) => changer("delai", e.target.value)}
+                >
                   <option value="">Non précisé</option>
                   {DELAIS.map((d) => (
                     <option key={d.id} value={d.id}>
@@ -783,14 +858,16 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
                 </select>
                 <Chevron />
               </div>
+              <Message id={idErreur("delai")} texte={visible("delai")} />
             </div>
           </div>
 
-          <fieldset className={styles.champ}>
+          <fieldset aria-invalid={invalide("avancement")} aria-describedby={decrit("avancement")} className={styles.champ}>
             <legend className={styles.etiquette}>
               Où en êtes-vous ? <Facultatif />
             </legend>
             <Pilules nom="avancement" options={AVANCEMENTS} valeur={v.avancement} choisir={basculer} multiple />
+            <Message id={idErreur("avancement")} texte={visible("avancement")} />
           </fieldset>
         </fieldset>
 
@@ -906,7 +983,13 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
                 <span>Glissez-les ici ou choisissez-les. PDF, JPG, PNG ou WebP, 10 Mo au plus chacun, cinq au plus.</span>
               </span>
             </label>
-            <ListePieces pieces={pieces} retirer={(i) => setPieces((x) => x.filter((_, j) => j !== i))} />
+            <ListePieces
+              pieces={pieces}
+              retirer={(i) => {
+                corriger("pieces");
+                setPieces((x) => x.filter((_, j) => j !== i));
+              }}
+            />
             <Message id={idErreur("pieces")} texte={visible("pieces")} />
           </div>
         </fieldset>
@@ -942,12 +1025,17 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
               </label>
               <input
                 id={id("organisation")}
+                data-champ="organisation"
+                aria-invalid={invalide("organisation")}
+                onBlur={() => quitter("organisation")}
+                aria-describedby={decrit("organisation")}
                 className={styles.saisie}
                 value={v.organisation}
                 onChange={(e) => changer("organisation", e.target.value)}
                 autoComplete="organization"
                 maxLength={160}
               />
+              <Message id={idErreur("organisation")} texte={visible("organisation")} />
             </div>
           </div>
 
@@ -1005,17 +1093,19 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
           </div>
 
           <div className={styles.duo}>
-            <fieldset className={styles.champ}>
+            <fieldset aria-invalid={invalide("contact")} aria-describedby={decrit("contact")} className={styles.champ}>
               <legend className={styles.etiquette}>
                 Comment pouvons-nous vous joindre ? <Facultatif />
               </legend>
               <Pilules nom="contact" options={CONTACTS} valeur={v.contact} choisir={(x) => changer("contact", x)} />
+              <Message id={idErreur("contact")} texte={visible("contact")} />
             </fieldset>
-            <fieldset className={styles.champ}>
+            <fieldset aria-invalid={invalide("creneau")} aria-describedby={decrit("creneau")} className={styles.champ}>
               <legend className={styles.etiquette}>
                 À quel moment ? <Facultatif />
               </legend>
               <Pilules nom="creneau" options={CRENEAUX} valeur={v.creneau} choisir={(x) => changer("creneau", x)} />
+              <Message id={idErreur("creneau")} texte={visible("creneau")} />
             </fieldset>
           </div>
 

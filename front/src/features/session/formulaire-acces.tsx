@@ -29,6 +29,14 @@ export function FormulaireAcces({ etape, titre, description }: { etape: EtapeAcc
   const [alerte, definirAlerte] = useState("");
   const [succes, definirSucces] = useState("");
   const titreRef = useRef<HTMLHeadingElement>(null);
+  const formulaire = useRef<HTMLFormElement>(null);
+  const alerteRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (!alerte || enCours) return;
+    const champ = formulaire.current?.querySelector<HTMLInputElement>('input[aria-invalid="true"]');
+    (champ ?? alerteRef.current)?.focus();
+  }, [alerte, enCours]);
 
   useEffect(() => {
     if (etape !== "connexion") return;
@@ -73,6 +81,19 @@ export function FormulaireAcces({ etape, titre, description }: { etape: EtapeAcc
     evenement.preventDefault();
     if (enCours) return;
     const donnees = Object.fromEntries(new FormData(evenement.currentTarget));
+    const champs: Record<string, string[]> = {};
+    const courriel = evenement.currentTarget.querySelector<HTMLInputElement>("#email");
+    if (!donnees.email || courriel?.validity.typeMismatch) champs.email = ["Indiquez une adresse e-mail valide."];
+    if (etape !== "oubli" && !donnees.password) champs.password = ["Saisissez votre mot de passe."];
+    if (etape === "reinitialisation" && (!donnees.password_confirmation || donnees.password !== donnees.password_confirmation)) {
+      champs.password_confirmation = ["Saisissez une seconde fois le même mot de passe."];
+    }
+    if (Object.keys(champs).length) {
+      definirErreurs(champs);
+      definirAlerte("Vérifiez les champs indiqués.");
+      formulaire.current?.querySelector<HTMLInputElement>(`[name="${Object.keys(champs)[0]}"]`)?.focus();
+      return;
+    }
     if (etape === "reinitialisation") donnees.token = lien.get("token") ?? "";
     definirEnCours(true);
     definirAlerte("");
@@ -111,6 +132,13 @@ export function FormulaireAcces({ etape, titre, description }: { etape: EtapeAcc
           type={type}
           autoComplete={autoComplete}
           defaultValue={valeur}
+          onChange={() => {
+            if (!erreur) return;
+            const suite = { ...erreurs };
+            delete suite[nom];
+            definirErreurs(suite);
+            if (!Object.keys(suite).length) definirAlerte("");
+          }}
           required
           aria-invalid={!!erreur}
           aria-describedby={erreur ? nom + "-erreur" : nom === "password" && etape === "reinitialisation" ? "consigne" : undefined}
@@ -143,7 +171,7 @@ export function FormulaireAcces({ etape, titre, description }: { etape: EtapeAcc
           </p>
         </noscript>
         {alerte && (
-          <p role="alert" className={styles.avis}>
+          <p ref={alerteRef} tabIndex={-1} role="alert" className={styles.avis}>
             {alerte}
           </p>
         )}
@@ -168,7 +196,7 @@ export function FormulaireAcces({ etape, titre, description }: { etape: EtapeAcc
             </Link>
           </div>
         ) : (
-          <form onSubmit={envoyer} method="post" aria-label={titre}>
+          <form ref={formulaire} onSubmit={envoyer} method="post" noValidate aria-label={titre} aria-busy={enCours}>
             <fieldset disabled={enCours || recherche === null || !sessionVerifiee}>
               <legend className="sr-only">{titre}</legend>
               {champ("email", "Adresse e-mail", "email", "username", etape === "reinitialisation" ? (lien.get("email") ?? "") : undefined)}
@@ -199,7 +227,7 @@ export function FormulaireAcces({ etape, titre, description }: { etape: EtapeAcc
             ) : (
               retour
             )}
-            {etape === "reinitialisation" && alerte && (
+            {etape === "reinitialisation" && erreurs.token && (
               <Link href={oubli} className={styles.contact}>
                 Demander un nouveau lien
               </Link>

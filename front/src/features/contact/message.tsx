@@ -23,11 +23,11 @@ const OBJETS = [
 ] as const;
 
 type Valeurs = { objet: string; nom: string; courriel: string; telephone: string; message: string; accord: boolean };
-type Champ = "objet" | "nom" | "courriel" | "message" | "accord";
+type Champ = keyof Valeurs;
 type Raison = Exclude<ResultatEnvoi, { ok: true }>["raison"];
 
 const VIDE: Valeurs = { objet: "", nom: "", courriel: "", telephone: "", message: "", accord: false };
-const ORDRE: Champ[] = ["objet", "nom", "courriel", "message", "accord"];
+const ORDRE: Champ[] = ["objet", "nom", "courriel", "telephone", "message", "accord"];
 const MESSAGE_MIN = 10;
 const MESSAGE_MAX = 2000;
 
@@ -43,6 +43,7 @@ function verifier(v: Valeurs): Partial<Record<Champ, string>> {
   const e: Partial<Record<Champ, string>> = {};
   if (!v.objet) e.objet = "Choisissez l’objet de votre message.";
   if (v.nom.trim().length < 2) e.nom = "Indiquez votre nom.";
+  if (v.telephone.trim() && !/^\+?[\d ]+$/.test(v.telephone.trim())) e.telephone = "Indiquez un numéro de téléphone valide ou laissez ce champ vide.";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.courriel.trim())) e.courriel = "Indiquez une adresse e-mail valide, par exemple nom@domaine.com.";
   const n = v.message.trim().length;
   if (n < MESSAGE_MIN) e.message = `Écrivez au moins ${MESSAGE_MIN} caractères.`;
@@ -93,14 +94,19 @@ export function FormulaireMessage() {
 
   const changer = <K extends keyof Valeurs>(cle: K, valeur: Valeurs[K]) => {
     setV((x) => ({ ...x, [cle]: valeur }));
+    if (etat.nom === "echec") setEtat({ nom: "saisie" });
     if (cle in serveur) setServeur((s) => ({ ...s, [cle]: undefined }));
   };
   const quitter = (c: Champ) => setVus((x) => ({ ...x, [c]: true }));
 
   useEffect(() => {
-    if (etat.nom === "echec") alerteRef.current?.focus();
+    if (etat.nom === "echec") {
+      const champ = etat.raison === "validation" && ORDRE.find((c) => serveur[c]);
+      const cible = champ ? formRef.current?.querySelector<HTMLElement>(`[data-champ="${champ}"]`) : null;
+      (cible ?? alerteRef.current)?.focus();
+    }
     if (etat.nom === "envoye") merciRef.current?.focus();
-  }, [etat]);
+  }, [etat, serveur]);
 
   const texteManuel = [
     `Objet : ${OBJETS.find((o) => o.id === v.objet)?.texte ?? "non précisé"}`,
@@ -117,7 +123,7 @@ export function FormulaireMessage() {
     e.preventDefault();
     if (etat.nom === "envoi") return;
     setTente(true);
-    const premier = ORDRE.find((c) => erreurs[c]);
+    const premier = ORDRE.find((c) => erreurs[c] || serveur[c]);
     if (premier) {
       formRef.current?.querySelector<HTMLElement>(`[data-champ="${premier}"]`)?.focus();
       return;
@@ -178,7 +184,16 @@ export function FormulaireMessage() {
   const longueur = v.message.trim().length;
 
   return (
-    <form ref={formRef} noValidate onSubmit={soumettre} className={f.groupe} aria-describedby={id("note")}>
+    <form ref={formRef} noValidate onSubmit={soumettre} className={f.groupe} aria-describedby={id("note")} aria-busy={enCours}>
+      <noscript>
+        <p>
+          Activez JavaScript pour envoyer le formulaire ou écrivez-nous à{" "}
+          <a className={f.lienTexte} href={`mailto:${coord.courriel}`}>
+            {coord.courriel}
+          </a>
+          .
+        </p>
+      </noscript>
       <p id={id("note")} className={f.note}>
         Tous les champs sont obligatoires, sauf le téléphone.
       </p>
@@ -250,6 +265,10 @@ export function FormulaireMessage() {
         </label>
         <input
           id={id("telephone")}
+          data-champ="telephone"
+          onBlur={() => quitter("telephone")}
+          aria-invalid={invalide("telephone")}
+          aria-describedby={decrit("telephone")}
           type="tel"
           inputMode="tel"
           className={f.saisie}
@@ -259,6 +278,7 @@ export function FormulaireMessage() {
           maxLength={24}
           placeholder="+225 ou +226…"
         />
+        <Erreur id={id("telephone-erreur")} texte={visible("telephone")} />
       </div>
 
       <div className={f.champ}>
