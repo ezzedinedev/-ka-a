@@ -96,3 +96,34 @@ La première mesure de la chefferie reste lente. Les trois passages corresponden
 Évaluation interne après relecture des captures — 8/10. La coupe des étages et la progression du chantier expliquent clairement les interventions. Sur téléphone, la légende, le sélecteur et les actions occupent une place importante. La maquette reste donc facultative. Le rendu des matériaux et le détail des protections solaires sont illustratifs. Les maquettes d’étude ne documentent aucune réalisation réelle.
 
 La finition a dégagé le texte devant la grue, séparé les coordonnées des liens à 1 024 px, renforcé le contraste dans les récits des chantiers et rendu la couverture immédiatement visible. Les vérifications restent limitées à Chromium et à l’émulation mobile. Prévoir un essai sur Safari iOS et sur un téléphone Android avec une connexion mobile. Aucune mesure de production n’a été effectuée dans ce lot.
+
+## Retour sur les transitions du 16 décembre 2026
+
+Le visiteur peut choisir un profil, explorer une maquette et comparer des projets. Les quatre interventions avec Framer Motion accompagnent des changements qu’il déclenche lui-même.
+
+| Emplacement | Effet et contrôle |
+|---|---|
+| Accueil, après les expertises | La recommandation liée au profil apparaît en trois temps à la première lecture. Si le module tarde à charger, les liens restent fixes. |
+| Villa de démonstration | Un fondu de 380 ms relie les quatre points de vue. On peut immédiatement tourner la caméra ou choisir une autre pièce. |
+| Agence | Le contour du pays se dessine pendant que ses projets apparaissent. Les deux listes demeurent consultables sans JavaScript. Les contours proviennent de [Natural Earth](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/). |
+| Visionneuse des projets | Pendant la projection, un trait avance sous le compteur dès que la photo suivante est prête. La pause, le zoom et la navigation manuelle interrompent la progression. |
+
+### Vérifications et limites
+
+Évaluation visuelle interne après finition — 8/10. Le trait du diaporama laisse la photo entière visible. Sur mobile, les commandes de la villa prennent encore une part importante de l’écran. Sur WebKit pour Windows, les titres paraissent plus fins que dans Chromium. Vérifier le rendu sur Safari iOS et la fluidité du passage entre pièces sur un appareil Android. Aucun téléphone physique n’était connecté.
+
+Contrôles locaux avec Playwright à 390, 1 024 et 1 440 px sur Chromium et WebKit. Aucun débordement horizontal constaté sur les parcours testés. Sous Chromium, huit pages ont aussi été contrôlées en mode doux et sans JavaScript. La visite intérieure a été parcourue dans les quatre pièces, avec retour du focus à la fermeture. Les changements rapides de pays et de pièce ont été rejoués après correction de l’annulation des animations. Sous WebKit, trois préchargements ont signalé des erreurs lors d’un changement de page à 1 024 px. Elles ne se sont pas reproduites en attendant la fin des requêtes avant de naviguer.
+
+Les 34 pages du plan de site présentent un titre, un H1, une adresse canonique et des données structurées. Sur la fiche de l’EPP d’Abia Koumassi, « Le regard de l’architecte » reste masqué dans l’attente du texte validé par le PDG.
+
+### Lighthouse mobile
+
+Deux passages sur une compilation locale isolée des trois pages concernées. À chaque passage, les catégories accessibilité, bonnes pratiques et SEO ont obtenu 100/100. Le décalage cumulé de mise en page (CLS) est nul. Ces mesures ne préjugent pas du classement dans les moteurs de recherche ni de la vitesse sur le site public.
+
+| Page | Performance sur 100 | Affichage du contenu principal (LCP) | Temps de blocage (TBT) |
+|---|---|---|---|
+| Accueil | 86 puis 89 | 1,8 puis 1,8 s | 450 puis 310 ms |
+| Agence | 78 puis 88 | 3,6 puis 1,7 s | 460 puis 420 ms |
+| EPP d’Abia Koumassi | 77 puis 93 | 1,5 puis 1,5 s | 1 030 puis 310 ms |
+
+La première charge de la fiche EPP et la couverture de l’agence méritent une mesure sur réseau mobile. Ces deux passages ne permettent pas d’attribuer les écarts aux seules images ou aux animations.
