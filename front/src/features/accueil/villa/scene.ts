@@ -4,11 +4,16 @@ import { borner, depart, type Reglages, type Matiere } from "./visite";
 
 export type SceneVilla = ReturnType<typeof creerScene>;
 
-export function creerScene(canvas: HTMLCanvasElement, contexte: WebGL2RenderingContext) {
+export function creerScene(
+  canvas: HTMLCanvasElement,
+  contexte: WebGL2RenderingContext,
+  fabriquer?: (scene: T.Scene) => (metier: string, variante: number) => void,
+) {
   const rendu = new T.WebGLRenderer({ canvas, context: contexte, antialias: true, alpha: true });
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(-12, 12, 10, -10, 0.1, 110);
   const { pieces, reflet, eau, lumiere } = construire(scene);
+  const decor = fabriquer?.(scene);
   const ciel = new T.HemisphereLight(0xffffff, 0xe0d9ce);
   const soleil = new T.DirectionalLight();
   const interieur = [-3, 3].flatMap((x) =>
@@ -98,6 +103,9 @@ export function creerScene(canvas: HTMLCanvasElement, contexte: WebGL2RenderingC
     zoom = 1,
     construction = 7,
     heure = depart.heure;
+  let hauteurIsolee = 0;
+  let niveauIsole: number | null = null;
+  let superposerPlans = false;
   let dernier = 0;
   let tenu = false;
   // Décalage léger venu du survol et du défilement, ajouté à l’orientation choisie.
@@ -130,11 +138,16 @@ export function creerScene(canvas: HTMLCanvasElement, contexte: WebGL2RenderingC
     elevation = vers(elevation, plan ? Math.PI / 2 - 0.0001 : abri ? 1.05 : borner(cible.hauteur + regard.hauteur, 0.12, 1.15), tenu ? vif : pas);
     zoom = vers(zoom, cible.zoom);
     heure = vers(heure, cible.heure);
-    plans.forEach((traits, i) => (traits.visible = plan && i === Number(cible.etage)));
-    guides.visible = eclatee && ecart > 0.94;
+    plans.forEach((traits, i) => {
+      // Un plan suspendu par niveau, tracé à partir des pièces existantes.
+      traits.visible = superposerPlans || (plan && i === Number(cible.etage));
+      traits.position.y = superposerPlans ? 3.7 + i * (3.22 + ecart * 3.14) - 7 : 0;
+    });
+    guides.visible = eclatee && ecart > 0.94 && niveauIsole === null;
     for (const { objets, niveau, phase, matiere } of pieces) {
       const t = borner(construction - phase + 1);
-      objets.visible = t > 0 && (plan ? niveau === Number(cible.etage) : !abri || niveau < 2);
+      objets.visible =
+        t > 0 && (niveauIsole === null || niveauIsole === niveau) && (plan ? niveau === Number(cible.etage) : (!abri && !superposerPlans) || niveau < 2);
       const facteur = t * t * (3 - 2 * t);
       objets.scale.y = Math.max(0.001, facteur);
       objets.position.y = niveau * (3.22 * (1 - facteur) + ecart * 3.14);
@@ -164,7 +177,9 @@ export function creerScene(canvas: HTMLCanvasElement, contexte: WebGL2RenderingC
       sin = Math.sin(angle);
     const v = Math.sin(elevation),
       h = Math.cos(elevation);
-    const centre = plan ? 3 : 2.55 + ecart * 3.2;
+    hauteurIsolee = vers(hauteurIsolee, niveauIsole === null ? 0 : [-4.45, 2.2, 7.2][niveauIsole]);
+    ombre.visible = niveauIsole === null || niveauIsole === 0;
+    const centre = plan ? 3 : 2.55 + ecart * 3.2 + hauteurIsolee;
     camera.position.set(48 * sin * h, centre + 48 * v, 48 * cos * h);
     camera.lookAt(0, centre, 0);
     const ratio = largeur / hauteur;
@@ -174,7 +189,7 @@ export function creerScene(canvas: HTMLCanvasElement, contexte: WebGL2RenderingC
     camera.top = demi;
     camera.bottom = -demi;
     camera.updateProjectionMatrix();
-    const configuration = [heure, construction, ecart, cible.vue, cible.etage].join("/");
+    const configuration = [heure, construction, ecart, cible.vue, cible.etage, niveauIsole].join("/");
     if (configuration !== ombres) {
       ombres = configuration;
       rendu.shadowMap.needsUpdate = true;
@@ -200,7 +215,13 @@ export function creerScene(canvas: HTMLCanvasElement, contexte: WebGL2RenderingC
   mesurer();
   const rayon = new T.Raycaster();
   return {
-    regler(etat: Reglages, matiere: Matiere | null) {
+    regler(etat: Reglages, matiere: Matiere | null, metier = "", variante = 0) {
+      if (decor) {
+        decor(metier, variante);
+        superposerPlans = metier === "solutions-digitales" && variante === 0;
+        niveauIsole = metier === "formation-expertise-conseil" && variante > 0 ? variante - 1 : null;
+        ombres = "";
+      }
       cible = etat;
       selection = matiere;
       demander();

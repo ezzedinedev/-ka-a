@@ -4,7 +4,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { useId, useState } from "react";
 import { useExpertises, usePage } from "@/features/contenus/contexte";
+import dynamic from "next/dynamic";
+import { useSceneDisponible } from "./scene-disponible";
 import styles from "./expertises.module.css";
+
+const Exploration = dynamic(() => import("./villa/exploration").then((m) => m.Exploration), {
+  loading: () => (
+    <div className={styles.maquette} role="status">
+      Chargement de la maquette…
+    </div>
+  ),
+});
 
 function Fleche() {
   return (
@@ -35,39 +45,69 @@ export function Expertises() {
   const [{ indice, precedent }, afficher] = useState({ indice: 0, precedent: -1 });
   const choisir = (i: number) => afficher((etat) => (i === etat.indice ? etat : { indice: i, precedent: etat.indice }));
   const actif = liste[indice];
+  const peut3d = useSceneDisponible();
+  const [explorer, basculer] = useState(false);
   const masque = useId();
 
   return (
     <section aria-labelledby="expertises-titre" className={styles.section}>
       <header className={styles.entete}>
         <h2 id="expertises-titre">Nos expertises</h2>
-        <p>{expertisesChapeau}</p>
+        <p data-explorer={explorer || undefined}>{expertisesChapeau}</p>
       </header>
       <div className={styles.composition}>
         <figure className={styles.apercu}>
-          <Decoupe id={masque} />
-          <div className={styles.triptyque} style={{ clipPath: `url(#${masque})` }}>
-            {liste.map(
-              (metier, i) =>
-                (i === indice || i === precedent) && (
-                  <div className={styles.vue} key={metier.slug} aria-hidden={i !== indice}>
-                    <Image
-                      src={metier.image}
-                      alt={metier.alt}
-                      fill
-                      sizes="(max-width: 820px) 92vw, (min-width: 1696px) 844px, 50vw"
-                      className={styles.photo}
-                      style={{ objectPosition: metier.position }}
-                      placeholder={metier.image.blurDataURL ? "blur" : "empty"}
-                      fetchPriority={precedent === -1 ? "low" : "auto"}
-                    />
-                    {metier.synthese && <span className={styles.mention}>Image de synthèse</span>}
-                  </div>
-                ),
+          <div className={styles.outils}>
+            <button type="button" onClick={() => basculer(!explorer)} aria-expanded={explorer}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
+                <path d={explorer ? "M2 4h20v16H2zM2 16l5-6 5 5 3-3 7 7M16 8h1" : "M12 1.8 22 7v10l-10 5.2L2 17V7zM2 7l10 5.2L22 7M12 12v10"} />
+              </svg>
+              {explorer ? "Photos" : peut3d ? "Explorer en 3D" : "Explorer les plans"}
+            </button>
+            {explorer && (
+              <select aria-label="Métier à explorer" value={indice} onChange={(e) => choisir(Number(e.target.value))}>
+                {liste.map((m, i) => (
+                  <option key={m.slug} value={i}>
+                    {m.court}
+                  </option>
+                ))}
+              </select>
             )}
           </div>
-          <figcaption className={styles.legende}>
+          {explorer ? (
+            <Exploration slug={actif.slug} />
+          ) : (
+            <>
+              <Decoupe id={masque} />
+              <div className={styles.triptyque} style={{ clipPath: `url(#${masque})` }}>
+                {liste.map(
+                  (metier, i) =>
+                    (i === indice || i === precedent) && (
+                      <div className={styles.vue} key={metier.slug} aria-hidden={i !== indice}>
+                        <Image
+                          src={metier.image}
+                          alt={metier.alt}
+                          fill
+                          sizes="(max-width: 820px) 92vw, (min-width: 1696px) 844px, 50vw"
+                          className={styles.photo}
+                          style={{ objectPosition: metier.position }}
+                          placeholder={metier.image.blurDataURL ? "blur" : "empty"}
+                          fetchPriority={precedent === -1 ? "low" : "auto"}
+                        />
+                        {metier.synthese && <span className={styles.mention}>Image de synthèse</span>}
+                      </div>
+                    ),
+                )}
+              </div>
+            </>
+          )}
+          <figcaption className={styles.legende} data-explorer={explorer || undefined}>
             <p>{actif.description}</p>
+            {explorer && (
+              <Link className={styles.guide} href={`/expertises/${actif.slug}`}>
+                Découvrir le métier
+              </Link>
+            )}
           </figcaption>
         </figure>
         <nav aria-label="Fiches des expertises">
