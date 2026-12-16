@@ -1,6 +1,5 @@
 "use client";
 
-import gsap from "gsap";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import styles from "./site-nav.module.css";
@@ -16,6 +15,16 @@ const LIENS: readonly Lien[] = [
 ];
 const ESPACE_CLIENT: Lien = { href: "/espace-client", label: "Espace client" };
 const CONTACT: Lien = { href: "/parlons-de-votre-projet", label: "Parlons de votre projet" };
+
+/** Courbes de GSAP reprises en CSS : power1.out et power3.out. */
+const EASE_SORTIE_DOUCE = "cubic-bezier(0.25, 0.46, 0.45, 0.94)";
+const EASE_SORTIE = "cubic-bezier(0.215, 0.61, 0.355, 1)";
+
+/** Place une pastille sous un lien : décalage horizontal et largeur. */
+function poser(el: HTMLElement, pos: { x: number; width: number }) {
+  el.style.transform = `translateX(${pos.x}px)`;
+  el.style.width = `${pos.width}px`;
+}
 
 function Fleche() {
   return (
@@ -54,23 +63,33 @@ export function SiteNav({ current, surImage = false }: { current: string; surIma
     const drop = dropRef.current;
     if (!drop) return;
     const pos = mesurer(activeIndex);
-    gsap.set(drop, pos ? { ...pos, opacity: 1 } : { opacity: 0 });
+    if (pos) poser(drop, pos);
+    drop.style.opacity = pos ? "1" : "0";
   }, [activeIndex, mesurer]);
+
+  // Animations natives (Web Animations) : la barre n'a pas besoin de GSAP, chargé à part.
+  const survolAnim = useRef<Animation | null>(null);
 
   const survoler = useCallback(
     (index: number) => {
       const pastille = survolRef.current;
       const pos = mesurer(index);
       if (!pastille || !pos) return;
-      gsap.killTweensOf(pastille);
-      const visible = Number(gsap.getProperty(pastille, "opacity")) > 0.05;
-      if (!visible || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // L'état affiché (animation en cours comprise) sert de départ, puis l'animation précédente s'arrête.
+      const etat = getComputedStyle(pastille);
+      const depart = { transform: etat.transform, width: etat.width, opacity: etat.opacity };
+      survolAnim.current?.cancel();
+      poser(pastille, pos);
+      pastille.style.opacity = "1";
+      if (Number(depart.opacity) <= 0.05 || matchMedia("(prefers-reduced-motion: reduce)").matches) {
         // Première apparition : sur place, en fondu, sans voyager depuis l’ancien lien.
-        gsap.set(pastille, pos);
-        gsap.to(pastille, { opacity: 1, duration: 0.18, ease: "power1.out" });
+        survolAnim.current = pastille.animate([{ opacity: depart.opacity }, { opacity: 1 }], { duration: 180, easing: EASE_SORTIE_DOUCE });
         return;
       }
-      gsap.to(pastille, { ...pos, opacity: 1, duration: 0.32, ease: "power3.out" });
+      survolAnim.current = pastille.animate([depart, { transform: `translateX(${pos.x}px)`, width: `${pos.width}px`, opacity: 1 }], {
+        duration: 320,
+        easing: EASE_SORTIE,
+      });
     },
     [mesurer],
   );
@@ -78,8 +97,10 @@ export function SiteNav({ current, surImage = false }: { current: string; surIma
   const quitter = useCallback(() => {
     const pastille = survolRef.current;
     if (!pastille) return;
-    gsap.killTweensOf(pastille);
-    gsap.to(pastille, { opacity: 0, duration: 0.2, ease: "power1.out" });
+    const opacite = getComputedStyle(pastille).opacity;
+    survolAnim.current?.cancel();
+    pastille.style.opacity = "0";
+    survolAnim.current = pastille.animate([{ opacity: opacite }, { opacity: 0 }], { duration: 200, easing: EASE_SORTIE_DOUCE });
   }, []);
 
   useLayoutEffect(() => {

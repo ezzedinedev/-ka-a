@@ -1,6 +1,5 @@
 "use client";
 
-import gsap from "gsap";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import styles from "./profil.module.css";
@@ -13,6 +12,17 @@ const PROFILS = [
 ] as const;
 
 type ProfilId = (typeof PROFILS)[number]["id"];
+
+/**
+ * La courbe elastic.out(1, 0.7) de GSAP, échantillonnée (41 points) pour l'animation native.
+ * Sans linear() (navigateurs anciens) : une courbe de sortie sans rebond.
+ */
+const ELASTIQUE =
+  typeof CSS !== "undefined" && CSS.supports("transition-timing-function", "linear(0, 1)")
+    ? "linear(0, 0.1802, 0.3629, 0.5351, 0.6883, 0.8176, 0.9213, 1, 1.0556, 1.0912, 1.1102, 1.1162, 1.1126, 1.1025, 1.0884, 1.0725, 1.0563, 1.0411, 1.0276, 1.0161, 1.007, 1, 0.9951, 0.9919, 0.9903, 0.9897, 0.99, 0.9909, 0.9922, 0.9936, 0.995, 0.9964, 0.9976, 0.9986, 0.9994, 1, 1.0004, 1.0007, 1.0009, 1.0009, 1)"
+    : "cubic-bezier(0.22, 1, 0.36, 1)";
+/** power2.in de GSAP. */
+const ACCELERE = "cubic-bezier(0.55, 0.085, 0.68, 0.53)";
 const STORAGE_KEY = "kaia:profil";
 
 const ProfilContext = createContext<{ profil: ProfilId | null; choisir: (p: ProfilId) => void } | null>(null);
@@ -61,6 +71,7 @@ export function ProfilChoix({ className = "", style }: { className?: string; sty
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const index = PROFILS.findIndex((p) => p.id === profil);
   const shown = useRef(false);
+  const anim = useRef<Animation | null>(null);
 
   const place = useCallback((i: number) => {
     const group = groupRef.current;
@@ -71,24 +82,31 @@ export function ProfilChoix({ className = "", style }: { className?: string; sty
     const r = option.getBoundingClientRect();
     const left = r.left - box.left;
     const width = r.width;
-    gsap.killTweensOf(drop);
+    // Départ : l'état affiché, animation en cours comprise ; puis l'animation précédente s'arrête.
+    const etat = getComputedStyle(drop);
+    const depuisGauche = etat.transform === "none" ? 0 : new DOMMatrixReadOnly(etat.transform).m41;
+    const depuisLargeur = parseFloat(etat.width) || 0;
+    anim.current?.cancel();
+    const fin = { transform: `translateX(${left}px) scaleY(1)`, width: `${width}px` };
+    drop.style.transform = fin.transform;
+    drop.style.width = fin.width;
+    drop.style.opacity = "1";
+    drop.style.visibility = "visible";
     if (!shown.current || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       shown.current = true;
-      gsap.set(drop, { x: left, width, scaleY: 1, autoAlpha: 1 });
       return;
     }
-    const fromLeft = Number(gsap.getProperty(drop, "x"));
-    const fromRight = fromLeft + Number(gsap.getProperty(drop, "width"));
-    gsap
-      .timeline()
-      .to(drop, {
-        x: Math.min(fromLeft, left),
-        width: Math.max(fromRight, left + width) - Math.min(fromLeft, left),
-        scaleY: 0.86,
-        duration: 0.16,
-        ease: "power2.in",
-      })
-      .to(drop, { x: left, width, scaleY: 1, duration: 0.55, ease: "elastic.out(1, 0.7)" });
+    // La goutte s'étire d'abord jusqu'au nouveau choix (0,16 s), puis se resserre avec un rebond (0,55 s).
+    const gauche = Math.min(depuisGauche, left);
+    const droite = Math.max(depuisGauche + depuisLargeur, left + width);
+    anim.current = drop.animate(
+      [
+        { transform: `translateX(${depuisGauche}px) scaleY(1)`, width: `${depuisLargeur}px`, easing: ACCELERE },
+        { transform: `translateX(${gauche}px) scaleY(0.86)`, width: `${droite - gauche}px`, offset: 0.16 / 0.71, easing: ELASTIQUE },
+        fin,
+      ],
+      { duration: 710 },
+    );
   }, []);
 
   useLayoutEffect(() => {
