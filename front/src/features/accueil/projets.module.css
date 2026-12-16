@@ -485,3 +485,15 @@
     transition-duration: 300ms;
   }
 }
+.index {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  font-weight: 700;
+  pointer-events: auto;
+}
+.index:hover {
+  text-decoration-thickness: 2px;
+}

@@ -211,7 +211,17 @@ export function Projets({
       <h2 id={idTitre} className={styles.titre}>
         {texteTitre}
       </h2>
-      <p className={styles.chapeau}>{chapeau}</p>
+      <p className={styles.chapeau}>
+        {chapeau}
+        {!surFiche && (
+          <>
+            {" "}
+            <Link href="/projets" className={styles.index}>
+              Voir tous les projets
+            </Link>
+          </>
+        )}
+      </p>
     </div>
   );
 

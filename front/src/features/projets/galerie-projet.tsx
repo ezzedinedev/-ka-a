@@ -2,7 +2,8 @@
 
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
-import { type PointerEvent as EvenementPointeur, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Visionneuse } from "./visionneuse";
 import styles from "./galerie-projet.module.css";
 import type { Chapitre, Vue } from "./projets-data";
 
@@ -63,22 +64,6 @@ const TAILLES: Record<Forme, string> = {
 };
 
 /** Le nom de la vue sans le préfixe « Image de synthèse : » ou « Photo : » de son texte alternatif. */
-const legende = (v: Vue) => v.alt.replace(/^[^:]+:\s*/, "").replace(/^./, (c) => c.toUpperCase());
-
-function Fleche({ sens }: { sens: "g" | "d" }) {
-  return (
-    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true" style={sens === "g" ? { rotate: "180deg" } : undefined}>
-      <path d="M4 11h14M13 6l5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-/**
- * Galerie d'un projet : filtres par chapitre (s'il y en a), mosaïque de toutes les vues (les
- * douze premières, puis « Afficher toutes »), et visionneuse plein écran (dialog natif) :
- * flèches, clavier, glisser au doigt, Échap pour fermer.
- */
-/** Une vue est une photo (chantier) plutôt qu'une image de synthèse : son texte alternatif le dit. */
 const estPhoto = (v: Vue) => v.alt.startsWith("Photo");
 
 export function GalerieProjet({ vues, chapitres = [] }: { vues: readonly Vue[]; chapitres?: readonly Chapitre[] }) {
@@ -86,9 +71,7 @@ export function GalerieProjet({ vues, chapitres = [] }: { vues: readonly Vue[]; 
   const [chapitre, setChapitre] = useState<number | null>(null);
   const [tout, setTout] = useState(false);
   const [ouverte, setOuverte] = useState<number | null>(null);
-  const dialogue = useRef<HTMLDialogElement>(null);
   const premiereAjoutee = useRef<HTMLButtonElement>(null);
-  const depart = useRef<number | null>(null);
 
   const chapitreDe = useCallback((i: number) => chapitres.findLast((c) => c.debut <= i), [chapitres]);
   const indices = vues.map((_, i) => i).filter((i) => chapitre === null || chapitreDe(i)?.debut === chapitre);
@@ -100,61 +83,8 @@ export function GalerieProjet({ vues, chapitres = [] }: { vues: readonly Vue[]; 
   // Le mot qui compte les vues : photos, vues (images de synthèse), ou images quand les deux se mêlent.
   const nbPhotos = vues.filter(estPhoto).length;
   const mot = nbPhotos === vues.length ? "photos" : nbPhotos === 0 ? "vues" : "images";
-  const Mot = { photos: "Photo", vues: "Vue", images: "Image" }[mot];
-
-  const ouvrir = (i: number) => {
-    setOuverte(i);
-    dialogue.current?.showModal();
-  };
-  const fermer = () => dialogue.current?.close();
-  const aller = useCallback(
-    (pas: number) => setOuverte((o) => (o === null ? o : indices[(indices.indexOf(o) + pas + indices.length) % indices.length])),
-    [indices],
-  );
-
-  useEffect(() => {
-    const d = dialogue.current;
-    if (!d) return;
-    const surFermeture = () => setOuverte(null);
-    d.addEventListener("close", surFermeture);
-    return () => d.removeEventListener("close", surFermeture);
-  }, []);
-
-  // Visionneuse ouverte : la page derrière ne défile plus.
-  const estOuverte = ouverte !== null;
-  useEffect(() => {
-    if (!estOuverte) return;
-    const racine = document.documentElement;
-    const precedent = racine.style.overflow;
-    racine.style.overflow = "hidden";
-    return () => {
-      racine.style.overflow = precedent;
-    };
-  }, [estOuverte]);
-
-  useEffect(() => {
-    if (ouverte === null) return;
-    const touche = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") aller(1);
-      if (e.key === "ArrowLeft") aller(-1);
-    };
-    window.addEventListener("keydown", touche);
-    return () => window.removeEventListener("keydown", touche);
-  }, [ouverte, aller]);
-
-  const glisserDebut = (e: EvenementPointeur) => {
-    depart.current = e.clientX;
-  };
-  const glisserFin = (e: EvenementPointeur) => {
-    if (depart.current === null) return;
-    const dx = e.clientX - depart.current;
-    depart.current = null;
-    if (Math.abs(dx) > 50) aller(dx < 0 ? 1 : -1);
-  };
 
   const choix = chapitres.map((c, k) => ({ ...c, nombre: (chapitres[k + 1]?.debut ?? vues.length) - c.debut }));
-  const vue = ouverte === null ? null : vues[ouverte];
-  const rangDansListe = ouverte === null ? 0 : indices.indexOf(ouverte) + 1;
 
   return (
     <>
@@ -206,7 +136,7 @@ export function GalerieProjet({ vues, chapitres = [] }: { vues: readonly Vue[]; 
                 type="button"
                 ref={k === LIMITE ? premiereAjoutee : undefined}
                 className={styles.ouvrir}
-                onClick={() => ouvrir(i)}
+                onClick={() => setOuverte(i)}
                 aria-label={`Agrandir : ${vues[i].nom}`}
                 aria-haspopup="dialog"
               >
@@ -263,56 +193,9 @@ export function GalerieProjet({ vues, chapitres = [] }: { vues: readonly Vue[]; 
         </div>
       )}
 
-      <dialog ref={dialogue} className={styles.visionneuse} aria-label={`Visionneuse des ${mot}`} onClick={(e) => e.target === e.currentTarget && fermer()}>
-        {vue && ouverte !== null && (
-          <div className={styles.vTout}>
-            <div className={styles.vHaut}>
-              <p className={styles.vCompte}>
-                <span>
-                  {String(rangDansListe).padStart(2, "0")} / {String(indices.length).padStart(2, "0")}
-                </span>
-                {chapitreDe(ouverte) && <span className={styles.vChapitre}>{chapitreDe(ouverte)?.titre}</span>}
-              </p>
-              <button type="button" className={styles.vFermer} onClick={fermer} aria-label="Fermer la visionneuse" autoFocus>
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                  <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                </svg>
-              </button>
-            </div>
-
-            <div className={styles.vScene} onPointerDown={glisserDebut} onPointerUp={glisserFin}>
-              <AnimatePresence mode="popLayout" initial={false}>
-                <motion.div
-                  key={ouverte}
-                  className={styles.vImage}
-                  initial={reduit ? false : { opacity: 0, scale: 0.985, filter: "blur(10px)" }}
-                  animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-                  exit={reduit ? undefined : { opacity: 0, transition: { duration: 0.2 } }}
-                  transition={{ duration: reduit ? 0 : 0.5, ease: EASE }}
-                >
-                  <Image src={vue.image} alt={vue.alt} fill sizes="100vw" className={styles.vPhoto} placeholder="blur" />
-                </motion.div>
-              </AnimatePresence>
-              {indices.length > 1 && (
-                <>
-                  <button type="button" className={`${styles.vNav} ${styles.vPrec}`} onClick={() => aller(-1)} aria-label={`${Mot} précédente`}>
-                    <Fleche sens="g" />
-                  </button>
-                  <button type="button" className={`${styles.vNav} ${styles.vSuiv}`} onClick={() => aller(1)} aria-label={`${Mot} suivante`}>
-                    <Fleche sens="d" />
-                  </button>
-                </>
-              )}
-            </div>
-
-            <div className={styles.vBas} aria-live="polite" aria-atomic="true">
-              <p className={styles.vNom}>{vue.nom}</p>
-              <p className={styles.vTexte}>{legende(vue)}</p>
-              <p className={styles.vNature}>{estPhoto(vue) ? "Photo du chantier" : "Image de synthèse"}</p>
-            </div>
-          </div>
-        )}
-      </dialog>
+      {ouverte !== null && (
+        <Visionneuse vues={vues} indices={indices} depart={ouverte} chapitre={(i) => chapitreDe(i)?.titre} fermer={() => setOuverte(null)} />
+      )}
     </>
   );
 }

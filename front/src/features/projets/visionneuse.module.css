@@ -1,0 +1,221 @@
+.dialogue,
+.dialogue::backdrop {
+  background: var(--color-encre);
+  color: white;
+}
+.dialogue {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overscroll-behavior: contain;
+}
+.visite {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(10rem, 1fr) auto auto;
+  height: 100%;
+  gap: clamp(0.75rem, 2vh, 1.5rem);
+  padding: max(1rem, env(safe-area-inset-top)) clamp(1rem, 3vw, 3rem) max(1rem, env(safe-area-inset-bottom));
+}
+.entete,
+.navigation {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.compte {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.chapitre {
+  font-size: 0.875rem;
+  line-height: 1.25;
+  color: var(--color-filet);
+}
+.dialogue button {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: 50%;
+  color: white;
+}
+.dialogue .fermer {
+  background: white;
+  color: var(--color-marine);
+}
+.zoom {
+  margin-left: auto;
+}
+.dialogue :focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+.scene {
+  position: relative;
+  min-height: 0;
+  overflow: clip;
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
+}
+.scene[data-zoom] {
+  overflow: auto;
+  scrollbar-width: thin;
+  touch-action: auto;
+  cursor: grab;
+}
+.scene[data-zoom]:active {
+  cursor: grabbing;
+}
+.image {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.scene[data-zoom] .image {
+  width: 200%;
+  height: 200%;
+}
+.photo {
+  object-fit: contain;
+}
+.legende {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 74ch;
+  margin: auto;
+  text-align: center;
+}
+.legende h3 {
+  font-size: clamp(1.125rem, 1.5vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.legende p {
+  font-size: 0.9375rem;
+  color: var(--color-filet);
+  text-wrap: pretty;
+  line-height: 1.45;
+}
+.legende small {
+  font-size: 0.8125rem;
+  color: rgb(255 255 255 / 0.78);
+}
+.navigation {
+  justify-content: center;
+}
+.bande {
+  position: relative;
+  display: flex;
+  gap: 0.5rem;
+  min-width: 0;
+  max-width: 60rem;
+  padding: 0.375rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.bande::-webkit-scrollbar {
+  display: none;
+}
+.dialogue .vignette {
+  position: relative;
+  width: clamp(3.6rem, 6vw, 5rem);
+  border: 0;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+.miniature {
+  object-fit: cover;
+  opacity: 0.55;
+}
+.vignette[aria-pressed="true"] .miniature,
+.vignette:hover .miniature {
+  opacity: 1;
+}
+.vignette[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--color-encre),
+    0 0 0 4px white;
+}
+.dialogue .vignette:focus-visible {
+  outline: 3px solid var(--color-kaia-vert);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .dialogue button:not(.vignette):hover {
+    background: var(--color-kaia-bleu);
+    color: white;
+    border-color: white;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dialogue[open] .visite {
+    animation: ouverture 300ms var(--ease-kaia) both;
+  }
+  .dialogue button,
+  .miniature {
+    transition:
+      background-color 0.2s var(--ease-kaia),
+      opacity 0.2s var(--ease-kaia);
+  }
+}
+@keyframes ouverture {
+  from {
+    opacity: 0;
+  }
+}
+@media (max-width: 640px) {
+  .visite {
+    padding-inline: 0.75rem;
+  }
+  .entete,
+  .navigation {
+    gap: 0.5rem;
+  }
+  .legende {
+    text-align: left;
+    margin: 0 0.25rem;
+  }
+  .legende p {
+    font-size: 0.875rem;
+  }
+  .chapitre {
+    font-size: 0.8125rem;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .visite {
+    grid-template-columns: minmax(0, 1fr) minmax(13rem, 31%);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 0.625rem;
+    padding: 0.75rem;
+  }
+  .scene {
+    grid-area: 1/1/4/2;
+  }
+  .entete,
+  .navigation {
+    gap: 0.375rem;
+  }
+  .legende {
+    text-align: left;
+    overflow: auto;
+    max-height: 100%;
+  }
+  .chapitre {
+    display: none;
+  }
+  .legende p {
+    font-size: 0.8125rem;
+  }
+}

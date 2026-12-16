@@ -173,7 +173,7 @@ export function ImmersionChantier({
         }}
       >
         <div className={styles.ecran}>
-          <video ref={lecteur} className={styles.film} src={film} poster={affiche.src} controls playsInline preload="none">
+          <video ref={lecteur} className={styles.film} src={film} poster={ouvert ? affiche.src : undefined} controls playsInline preload="none">
             Votre navigateur ne lit pas cette vidéo.{" "}
             <a href={film} download>
               Télécharger le film
