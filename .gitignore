@@ -19,3 +19,4 @@ Thumbs.db
 
 # Site compilé pour Hostinger (deploiement/compiler-site.sh)
 deploiement/site.tar.gz
+deploiement/site-*.tar.gz

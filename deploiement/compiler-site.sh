@@ -3,23 +3,24 @@
 # deploiement/site.tar.gz, prêt à déposer dans ~/kaia/front sur Hostinger.
 # Pourquoi : le serveur mutualisé (base EL8, glibc 2.28) ne peut pas charger le compilateur
 # natif de Next (Turbopack, SWC) ni celui de Tailwind ; le résultat compilé, lui, y tourne.
-# Usage, depuis la racine du dépôt : bash deploiement/compiler-site.sh
+# Usage, depuis la racine du dépôt : bash deploiement/compiler-site.sh [archive]
 set -euo pipefail
 export MSYS_NO_PATHCONV=1
 
 racine="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$racine"
+sortie="${1:-deploiement/site.tar.gz}"
 
 # Copie propre du front, sans les dépendances ni les builds Windows.
 travail="$(mktemp -d)"
 trap 'rm -rf "$travail"' EXIT
-tar --exclude=node_modules --exclude=.next --exclude=tsconfig.tsbuildinfo -cf - -C front . | tar -xf - -C "$travail"
+tar --exclude=node_modules --exclude=.next --exclude=tsconfig.tsbuildinfo --exclude=".env*" -cf - -C front . | tar -xf - -C "$travail"
 
 # Sous Git Bash (Windows), Docker attend un chemin Windows.
 monte="$travail"
 command -v cygpath >/dev/null && monte="$(cygpath -m "$travail")"
 
-docker run --rm -v "$monte:/front" -w /front node:22-bookworm bash -c '
+docker run --rm -v kaia-npm:/root/.npm -v "$monte:/front" -w /front node:22-bookworm bash -c '
   set -euo pipefail
   npm ci --no-audit --no-fund
   KAIA_SORTIE=autonome NEXT_PUBLIC_API_URL=/ NEXT_PUBLIC_SITE_URL=https://cabinetkaia.com \
@@ -29,5 +30,5 @@ docker run --rm -v "$monte:/front" -w /front node:22-bookworm bash -c '
   cp -r .next/static .next/standalone/.next/static
   tar -czf /front/site.tar.gz -C .next/standalone .
 '
-mv "$travail/site.tar.gz" deploiement/site.tar.gz
-echo "Prêt : deploiement/site.tar.gz ($(du -h deploiement/site.tar.gz | cut -f1))"
+mv "$travail/site.tar.gz" "$sortie"
+echo "Prêt : $sortie ($(du -h "$sortie" | cut -f1))"
