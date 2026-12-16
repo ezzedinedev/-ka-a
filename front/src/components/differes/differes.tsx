@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 
 /*
@@ -11,7 +12,19 @@ const Aimant = dynamic(() => import("@/components/aimant/aimant").then((m) => m.
 const Curseur = dynamic(() => import("@/components/curseur/curseur").then((m) => m.Curseur), { ssr: false });
 const Defilement = dynamic(() => import("@/components/defilement/defilement").then((m) => m.Defilement), { ssr: false });
 
+function ecouter(changement: () => void) {
+  const media = matchMedia(requete);
+  media.addEventListener("change", changement);
+  return () => media.removeEventListener("change", changement);
+}
+const requete = "(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)";
 export function EffetsDifferes() {
+  const souris = useSyncExternalStore(
+    ecouter,
+    () => matchMedia(requete).matches,
+    () => false,
+  );
+  if (!souris) return null;
   return (
     <>
       <Aimant />

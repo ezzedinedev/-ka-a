@@ -1,3 +1,4 @@
+import { ProfilProvider } from "@/features/accueil/profil";
 import type { Metadata } from "next";
 import { GlassHighlight } from "@/components/glass-highlight";
 import { PiedDePage } from "@/components/pied-de-page/pied-de-page";
@@ -15,7 +16,7 @@ import { Splash } from "@/features/splash/splash";
 
 const titre = "KAÏA · Agence d’architecture et de développement immobilier";
 const description =
-  "KAÏA accompagne les projets d’architecture et de construction en Côte d’Ivoire et au Burkina Faso. Découvrez les métiers de l’agence et ses projets.";
+  "Présente en Côte d’Ivoire et au Burkina Faso, KAÏA accompagne les projets d’architecture et de construction, dans ces deux pays comme ailleurs. Découvrez les métiers de l’agence et ses projets.";
 
 export const metadata: Metadata = {
   title: titre,
@@ -35,19 +36,26 @@ const siteWeb = {
 };
 
 export default async function Accueil() {
-  const [projet] = await projetsPublies();
+  const projets = await projetsPublies();
+  const [projet] = projets;
   return (
     <>
       <Splash />
       <SiteNav current="/" />
       <main id="contenu" tabIndex={-1} className="outline-none">
-        <Hero />
-        <Manifeste />
-        <Atelier />
-        <Expertises />
-        <Projets fiche={{ titre: projet.titre, description: projet.description }} />
-        <Demarche />
-        <Parlons />
+        <ProfilProvider>
+          <Hero />
+          <Manifeste />
+          <Atelier />
+          <Expertises
+            exemples={projets
+              .filter((p) => p.aUneFiche && ["villa-piscine", "epp-abia-koumassi", "restaurant-plein-air"].includes(p.slug))
+              .map(({ slug, titre }) => ({ slug, titre }))}
+          />
+          <Projets fiche={{ titre: projet.titre, description: projet.description }} />
+          <Demarche />
+          <Parlons />
+        </ProfilProvider>
       </main>
       <PiedDePage />
       <GlassHighlight />

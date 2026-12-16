@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Cadre } from "@/components/cadre/cadre";
 import { IconeCourriel, IconeTelephone, IconeWhatsApp } from "@/components/icones/icones";
-import { CLE_PROFIL, PAYS, PRESTATIONS, PROFILS, type Option } from "@/features/demande/options";
+import { useProfil } from "./profil";
+import { PAYS, PRESTATIONS, PROFILS, type Option } from "@/features/demande/options";
 import { useCoordonnees } from "@/features/contenus/contexte";
 import { EXPERTISES } from "./expertises-data";
 import styles from "./parlons.module.css";
@@ -86,7 +87,8 @@ function Cartouche({ className, profil, pays, mission }: { className: string; pr
  */
 export function Parlons() {
   const coord = useCoordonnees();
-  const [profil, setProfil] = useState<string>(PROFILS[0].id);
+  const { profil: selection, choisir } = useProfil();
+  const profil = selection ?? PROFILS[0].id;
   const [prestation, setPrestation] = useState<string>(PRESTATIONS[0].id);
   const [pays, setPays] = useState<string>(PAYS[0].id);
   const [vu, setVu] = useState(false);
@@ -94,13 +96,6 @@ export function Parlons() {
   const section = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    try {
-      const garde = localStorage.getItem(CLE_PROFIL);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture du stockage après l'hydratation
-      if (PROFILS.some((p) => p.id === garde)) setProfil(garde!);
-    } catch {
-      // stockage indisponible
-    }
     const el = section.current;
     if (!el) return;
     const io = new IntersectionObserver(
@@ -117,12 +112,8 @@ export function Parlons() {
   }, []);
 
   const choisirProfil = (v: string) => {
-    setProfil(v);
-    try {
-      localStorage.setItem(CLE_PROFIL, v);
-    } catch {
-      // idem
-    }
+    const p = PROFILS.find((p) => p.id === v);
+    if (p) choisir(p.id);
   };
 
   const choisirPrestation = (v: string) => {

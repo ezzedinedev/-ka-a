@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { VisiteInterieure } from "./visite-interieure";
 import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Bouton, Cadran, Icone } from "./commandes";
@@ -26,6 +27,7 @@ export function Atelier() {
   // La villa réagit sans clic : elle suit la souris et tourne doucement au défilement.
   const regard = useRef({ survol: 0, inclinaison: 0, defile: 0 });
   const [etat, regler] = useState(depart);
+  const [dedans, entrer] = useState(false);
   const [pret, disponible] = useState(false);
   const [immersion, agrandir] = useState(false);
   const [lecture, lire] = useState(false);
@@ -91,7 +93,7 @@ export function Atelier() {
           repli();
         }
       },
-      { rootMargin: "500px" },
+      { rootMargin: matchMedia("(pointer: coarse)").matches ? "160px" : "500px" },
     );
     proche.observe(section);
     canvas.addEventListener("webglcontextlost", repli);
@@ -402,12 +404,31 @@ export function Atelier() {
             </div>
           </div>
         )}
-        <Link className={styles.action} href="/parlons-de-votre-projet?prestation=architecture" onClick={() => agrandir(false)}>
-          Parlons de votre projet{" "}
-          <span>
-            <Icone nom="fleche" />
-          </span>
-        </Link>
+        <div className={styles.invitation}>
+          {pret && !immersion && (
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              className={styles.entree}
+              onClick={() => {
+                lire(false);
+                entrer(true);
+              }}
+            >
+              <svg width="21" height="21" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                <path d="M4 19H2V3h11v16H8V5M17 7l4 4-4 4m4-4H11" />
+              </svg>
+              Visiter l’intérieur
+            </button>
+          )}
+          {dedans && <VisiteInterieure fermer={() => entrer(false)} />}
+          <Link className={styles.action} href="/parlons-de-votre-projet?prestation=architecture" onClick={() => agrandir(false)}>
+            Parlons de votre projet{" "}
+            <span>
+              <Icone nom="fleche" />
+            </span>
+          </Link>
+        </div>
       </div>
     </section>
   );

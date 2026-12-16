@@ -250,8 +250,32 @@
   font-weight: 700;
   border-bottom: 1px solid var(--bord);
 }
-.action {
+.invitation {
   grid-area: action;
+  display: grid;
+  justify-items: start;
+  align-self: start;
+  gap: 0.625rem;
+}
+.entree {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--accent);
+  min-height: 46px;
+  font-weight: 700;
+}
+.entree:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.22rem;
+}
+@media (max-width: 950px) {
+  .invitation {
+    justify-items: center;
+    justify-self: center;
+  }
+}
+.action {
   align-self: start;
   justify-self: start;
   gap: 1rem;

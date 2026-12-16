@@ -1,5 +1,6 @@
 "use client";
 
+import { useProfil } from "./profil";
 import Image from "next/image";
 import Link from "next/link";
 import { useId, useState } from "react";
@@ -39,7 +40,20 @@ function Decoupe({ id }: { id: string }) {
   );
 }
 
-export function Expertises() {
+const parcours = {
+  particulier: { slug: "villa-piscine", titre: "Construire une maison", metier: "architecture", action: "Concevoir ma maison" },
+  entreprise: {
+    slug: "restaurant-plein-air",
+    titre: "Aménager un lieu de travail ou d’accueil",
+    metier: "management-projets-construction",
+    action: "Organiser mes travaux",
+  },
+  institution: { slug: "epp-abia-koumassi", titre: "Rénover un équipement public", metier: "etude-genie-civil", action: "Étudier mon projet" },
+};
+export function Expertises({ exemples }: { exemples: { slug: string; titre: string }[] }) {
+  const { profil } = useProfil();
+  const piste = profil ? parcours[profil] : null;
+  const exemple = exemples.find((p) => p.slug === piste?.slug);
   const { expertisesChapeau } = usePage("page-accueil");
   const liste = useExpertises();
   const [{ indice, precedent }, afficher] = useState({ indice: 0, precedent: -1 });
@@ -133,6 +147,20 @@ export function Expertises() {
           </ul>
         </nav>
       </div>
+      {piste && profil && (
+        <aside aria-label="Piste pour votre projet" className={styles.parcours}>
+          <h3>{piste.titre}</h3>
+          {exemple && (
+            <Link href={`/projets/${exemple.slug}`}>
+              Voir le projet <strong>{exemple.titre}</strong>
+            </Link>
+          )}
+          <Link href={`/parlons-de-votre-projet?profil=${profil}&prestation=${piste.metier}`}>
+            {piste.action}
+            <Fleche />
+          </Link>
+        </aside>
+      )}
       <div className={styles.suite}>
         <Link className={styles.toutes} href="/expertises">
           Voir toutes les expertises

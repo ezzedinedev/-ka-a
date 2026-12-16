@@ -1,5 +1,6 @@
 "use client";
 
+import { CLE_PROFIL } from "@/features/demande/options";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import styles from "./profil.module.css";
@@ -23,11 +24,10 @@ const ELASTIQUE =
     : "cubic-bezier(0.22, 1, 0.36, 1)";
 /** power2.in de GSAP. */
 const ACCELERE = "cubic-bezier(0.55, 0.085, 0.68, 0.53)";
-const STORAGE_KEY = "kaia:profil";
 
 const ProfilContext = createContext<{ profil: ProfilId | null; choisir: (p: ProfilId) => void } | null>(null);
 
-function useProfil() {
+export function useProfil() {
   const value = useContext(ProfilContext);
   if (!value) throw new Error("Profil : composant hors de <ProfilProvider>.");
   return value;
@@ -39,7 +39,7 @@ export function ProfilProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(CLE_PROFIL);
       const known = PROFILS.find((p) => p.id === saved);
       // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture du stockage après l'hydratation
       if (known) setProfil(known.id);
@@ -51,7 +51,7 @@ export function ProfilProvider({ children }: { children: ReactNode }) {
   const choisir = useCallback((p: ProfilId) => {
     setProfil(p);
     try {
-      localStorage.setItem(STORAGE_KEY, p);
+      localStorage.setItem(CLE_PROFIL, p);
     } catch {
       // idem
     }

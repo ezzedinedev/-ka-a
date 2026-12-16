@@ -106,11 +106,19 @@ export function GalerieVues({ premier }: { premier: ReactNode }) {
   const { index, setPause } = useGalerie();
   const canevas = useRef<HTMLCanvasElement>(null);
   const moteur = useRef<PlanVivant | null>(null);
+  const [complete, completer] = useState(false);
+  useEffect(() => {
+    // Laisser la priorité à la couverture, puis préparer les autres vues sur mobile.
+    const media = matchMedia("(hover: none), (pointer: coarse)");
+    const preparer = () => completer(true);
+    const delai = setTimeout(preparer, media.matches ? 2800 : 0);
+    return () => clearTimeout(delai);
+  }, []);
   const affichee = useRef(index);
 
   useEffect(() => {
     // La loupe suit un pointeur précis. Sur écran tactile, la galerie utilise les images optimisées.
-    if (matchMedia("(prefers-reduced-motion: reduce), (hover: none), (pointer: coarse)").matches) return;
+    if (!complete || matchMedia("(prefers-reduced-motion: reduce), (hover: none), (pointer: coarse)").matches) return;
     let vivant = true;
     void import("./plan-vivant").then(({ creerPlanVivant }) => {
       if (!vivant || !canevas.current) return;
@@ -125,7 +133,7 @@ export function GalerieVues({ premier }: { premier: ReactNode }) {
       moteur.current?.detruire();
       moteur.current = null;
     };
-  }, []);
+  }, [complete]);
 
   useEffect(() => {
     if (index === affichee.current) return;
@@ -151,15 +159,20 @@ export function GalerieVues({ premier }: { premier: ReactNode }) {
         <div key={vue.label} className={styles.vue} data-active={i === index ? "" : undefined} aria-hidden={i !== index}>
           {i === 0 ? (
             premier
-          ) : (
+          ) : complete || i === index ? (
             <Image
               src={vue.src}
               alt={vue.alt}
               fill
               fetchPriority={i === index ? "auto" : "low"}
               sizes="(min-width: 1024px) 58vw, 100vw"
+              placeholder="blur"
               className={`object-cover ${vue.position}`}
             />
+          ) : (
+            <noscript>
+              <Image src={vue.src} alt={vue.alt} fill sizes="100vw" />
+            </noscript>
           )}
         </div>
       ))}
