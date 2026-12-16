@@ -1,9 +1,23 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { Batiment } from "@/components/pied-de-page/batiment";
 import styles from "./formulaire.module.css";
 
-export type Etape = { id: string; titre: string; manquantes: number; total: number };
+export type Etape = { id: string; titre: string; manquantes: number; total: number; prochain?: string };
+
+/** Les liens d’étape reprennent au premier champ qui a encore besoin d’une réponse. */
+export function rejoindre(etape: Etape, depuisDebut = false) {
+  const groupe = document.getElementById(etape.id);
+  if (!groupe) return;
+  const champ = groupe.querySelector<HTMLElement>(etape.prochain ? `[data-champ="${etape.prochain}"]` : "[data-champ]");
+  const coche = champ?.matches('input[type="radio"]') ? champ.closest("fieldset")?.querySelector<HTMLInputElement>("input:checked") : null;
+  // Au début d’une étape sur téléphone, laisser lire les conseils avant de déployer le clavier.
+  const titre = depuisDebut && matchMedia("(pointer: coarse)").matches ? groupe.querySelector("legend") : null;
+  (titre ?? coche ?? champ)?.focus({ preventScroll: true });
+  const bloc = depuisDebut || !champ ? groupe : (champ.closest("label") ?? champ);
+  bloc.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: bloc === groupe ? "start" : "center" });
+}
 
 /**
  * Où en est la demande : le bâtiment se construit à mesure que les réponses nécessaires arrivent
@@ -16,18 +30,50 @@ export function Avancement({ etapes, envoyee = false }: { etapes: Etape[]; envoy
   const part = total ? donnees / total : 0;
   // 78 : tout le bâtiment est monté ; au-delà, ses fenêtres s'allument (réservé à l'envoi).
   const avance = envoyee ? 100 : Math.round(part * 78);
-  const courante = etapes.findIndex((e) => e.manquantes > 0);
-
-  const aller = (id: string) => {
-    const cible = document.getElementById(id);
-    if (!cible) return;
-    const doux = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    cible.scrollIntoView({ behavior: doux ? "auto" : "smooth", block: "start" });
-    cible.querySelector<HTMLElement>("input:not([type=hidden]), select, textarea")?.focus({ preventScroll: true });
-  };
+  const navigation = useRef<HTMLElement>(null);
+  const [courante, marquer] = useState(0);
+  useEffect(() => {
+    const barre = navigation.current;
+    const racine = barre?.closest("[data-demande]");
+    if (!barre || !racine || envoyee) return;
+    const fenetre = window.visualViewport;
+    const groupes = Array.from(racine.querySelectorAll<HTMLElement>("[data-etape]"));
+    let image = 0;
+    const lire = () => {
+      image = 0;
+      // Un clavier ou la barre du navigateur peut décaler la partie visible du document.
+      const haut = fenetre?.scale === 1 ? fenetre.offsetTop : 0;
+      barre.style.setProperty("--decalage-visible", `${haut}px`);
+      const seuil = haut + Math.max(150, (fenetre?.height ?? innerHeight) * 0.4);
+      let active = 0;
+      groupes.forEach((g, i) => {
+        if (g.getBoundingClientRect().top <= seuil) active = i;
+      });
+      marquer(active);
+    };
+    const demander = () => {
+      if (!image) image = requestAnimationFrame(lire);
+    };
+    const taille = new ResizeObserver(demander);
+    taille.observe(racine);
+    window.addEventListener("scroll", demander, { passive: true });
+    window.addEventListener("resize", demander);
+    fenetre?.addEventListener("scroll", demander);
+    fenetre?.addEventListener("resize", demander);
+    lire();
+    return () => {
+      taille.disconnect();
+      cancelAnimationFrame(image);
+      window.removeEventListener("scroll", demander);
+      window.removeEventListener("resize", demander);
+      fenetre?.removeEventListener("scroll", demander);
+      fenetre?.removeEventListener("resize", demander);
+      barre.style.removeProperty("--decalage-visible");
+    };
+  }, [envoyee]);
 
   return (
-    <nav className={styles.avancement} aria-label="Avancement de la demande">
+    <nav ref={navigation} data-envoyee={envoyee || undefined} className={styles.avancement} aria-label="Avancement de la demande">
       <Batiment avance={avance} className={styles.maquette} />
       <div
         className={styles.jauge}
@@ -40,11 +86,7 @@ export function Avancement({ etapes, envoyee = false }: { etapes: Etape[]; envoy
         <span style={{ transform: `scaleX(${part})` }} />
       </div>
       <p className={styles.jaugeTexte}>
-        {envoyee
-          ? "Demande envoyée"
-          : courante === -1
-            ? "Votre demande est prête à être envoyée."
-            : `Étape ${courante + 1} sur ${etapes.length}`}
+        {envoyee ? "Demande envoyée" : donnees === total ? "Votre demande est prête à être envoyée." : `Réponses complétées : ${donnees} sur ${total}`}
       </p>
       <ol className={styles.etapes}>
         {etapes.map((e, i) => {
@@ -55,14 +97,14 @@ export function Avancement({ etapes, envoyee = false }: { etapes: Etape[]; envoy
                 type="button"
                 className={styles.etape}
                 data-complete={complete || undefined}
-                aria-current={i === courante ? "step" : undefined}
-                onClick={() => aller(e.id)}
+                aria-current={!envoyee && i === courante ? "step" : undefined}
+                onClick={() => rejoindre(e, !e.prochain)}
                 disabled={envoyee}
               >
                 <span className={styles.puce} aria-hidden="true">
                   {complete ? (
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-                      <path d="M5 12.5 10 17.5 19 7" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                      <path pathLength="1" d="M5 12.5 10 17.5 19 7" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   ) : (
                     i + 1

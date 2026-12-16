@@ -893,7 +893,7 @@ fieldset[aria-invalid="true"] .pilule span {
 @media (max-width: 1023.98px) {
   .avancement {
     position: sticky;
-    top: 0;
+    top: var(--decalage-visible, 0px);
     z-index: 5;
     align-self: start;
     gap: 0.5rem;
@@ -1225,6 +1225,15 @@ fieldset[aria-invalid="true"] .pilule span {
   font-size: 0.9375rem;
 }
 
+@media (max-width: 520px) {
+  .recap > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+  .recap dt {
+    font-size: 0.8125rem;
+  }
+}
 .recap dt {
   color: var(--color-gris);
 }
@@ -1273,5 +1282,166 @@ fieldset[aria-invalid="true"] .pilule span {
 @media (scripting: none) {
   .avancement {
     display: none;
+  }
+}
+/* Le repère suit la lecture. La coche reste réservée aux réponses complètes. */
+.etape[aria-current] {
+  background: white;
+  color: var(--color-kaia-bleu);
+}
+.etape[aria-current] .etapeTitre {
+  color: var(--color-kaia-bleu);
+}
+.groupe {
+  scroll-margin-top: 7rem;
+}
+.suite {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1.2rem;
+  min-height: 48px;
+  border-radius: 99rem;
+  background: var(--color-papier);
+  color: var(--color-kaia-bleu);
+  font-size: 0.94rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+.suite:is(:hover, :focus-visible) {
+  background: var(--color-kaia-bleu);
+  color: white;
+}
+.rappel {
+  display: none;
+}
+@media (max-width: 1023.98px) {
+  [data-demande] .recitCadre {
+    display: none;
+  }
+  .rappel {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 0.75rem;
+    margin-block: -0.8rem;
+    color: var(--color-marine);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .rappel button {
+    min-height: 44px;
+    color: var(--color-kaia-bleu);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+  }
+  .etape[aria-current] {
+    background: var(--color-papier);
+  }
+  .etape {
+    padding-inline: 0.5rem;
+  }
+  .avancement[data-envoyee] {
+    position: static;
+  }
+  .avancement[data-envoyee] .maquette {
+    display: block;
+    max-height: 7rem;
+  }
+  .avancement[data-envoyee] .etapes {
+    display: none;
+  }
+  :global(header[data-defile]:not([data-cache])) ~ main .avancement {
+    top: calc(var(--decalage-visible, 0px) + 4.25rem);
+  }
+  .groupe,
+  .formulaire :is(input, select, textarea, button) {
+    scroll-margin-top: 8.75rem;
+  }
+}
+@media (max-width: 360px) {
+  .etape {
+    padding-inline: 0.12rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .avancement {
+    transition: top 320ms var(--ease-kaia);
+  }
+  .suite {
+    transition:
+      background-color 0.22s ease,
+      color 0.22s ease,
+      scale 0.16s ease;
+  }
+  .suite:active {
+    scale: 0.98;
+  }
+  .suite svg {
+    transition: translate 0.28s var(--ease-kaia);
+  }
+  .suite:is(:hover, :focus-visible) svg {
+    translate: 0 2px;
+  }
+  .puce path,
+  .coche path {
+    stroke-dasharray: 1;
+    animation: cocher 380ms var(--ease-kaia) both;
+  }
+  .coche path {
+    animation-delay: 0.2s;
+  }
+  @keyframes cocher {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .rappel {
+    animation: f-mot 0.3s ease;
+  }
+  .groupe:focus-within .numero {
+    animation: etape-active 380ms var(--ease-kaia);
+  }
+  @keyframes etape-active {
+    from {
+      translate: 0 0.35rem;
+      opacity: 0.65;
+    }
+  }
+}
+@media (scripting: none) {
+  .suite,
+  .rappel {
+    display: none;
+  }
+}
+@media (max-width: 1023px) {
+  .groupe:has(> .legende:focus) {
+    scroll-margin-top: 5.5rem;
+  }
+  :global(header[data-defile]:not([data-cache])) ~ main .groupe:has(> .legende:focus) {
+    scroll-margin-top: 9rem;
+  }
+}
+@media (min-width: 1024px) {
+  .recit {
+    font-size: clamp(1.12rem, 1.55vw, 1.5rem);
+  }
+  .maquette {
+    max-height: clamp(4.5rem, 12vh, 9.5rem);
+  }
+  .avancement {
+    gap: 0.6rem;
+    padding: 1rem;
+  }
+  .etapeEtat {
+    text-align: right;
   }
 }

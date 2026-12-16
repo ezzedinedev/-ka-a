@@ -5,7 +5,7 @@ import { LiensAccord } from "@/features/informations/liens-accord";
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { IconeCourriel, IconeTelephone, IconeWhatsApp } from "@/components/icones/icones";
 import { useCoordonnees } from "@/features/contenus/contexte";
-import { Avancement, type Etape } from "./avancement";
+import { Avancement, rejoindre, type Etape } from "./avancement";
 import { effacerBrouillon, ecrireBrouillon, lireBrouillon } from "./brouillon";
 import { CONSEILS } from "./conseils";
 import { envoyerDemande, type ResultatEnvoi } from "./envoi";
@@ -168,7 +168,7 @@ function verifier(v: Valeurs, pieces: File[]): Erreurs {
   if (v.budget && Number(v.budget.replace(/\s/g, "")) < 1) e.budget = "Indiquez un montant positif ou laissez le champ vide.";
   const besoin = v.besoin.trim();
   if (besoin.length < BESOIN.min) e.besoin = `Décrivez votre besoin en quelques phrases (${BESOIN.min} caractères au moins).`;
-  else if (besoin.length > BESOIN.max) e.besoin = `Votre description dépasse ${BESOIN.max} caractères : raccourcissez-la, ou joignez un document.`;
+  else if (besoin.length > BESOIN.max) e.besoin = `Votre description dépasse ${BESOIN.max} caractères : raccourcissez-la, ou joignez un document.`;
   if (v.nom.trim().length < 2) e.nom = "Indiquez votre nom.";
   const chiffres = v.telephone.replace(/\D/g, "").length;
   const attendus = CHIFFRES_TEL[v.indicatif];
@@ -436,7 +436,11 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
   }, [v, ecrit, etat.nom]);
 
   useEffect(() => {
-    if (etat.nom === "envoyee") confirmationRef.current?.focus();
+    if (etat.nom === "envoyee") {
+      const titre = confirmationRef.current;
+      titre?.focus({ preventScroll: true });
+      titre?.scrollIntoView({ block: "center", behavior: "instant" });
+    }
     if (etat.nom === "echec") {
       const champ = etat.raison === "validation" && ORDRE.find((c) => serveur[c]);
       const cible = champ ? formRef.current?.querySelector<HTMLElement>(`[data-champ="${champ}"]`) : null;
@@ -456,10 +460,30 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
     return {
       id: id(`groupe-${i + 1}`),
       titre: g.titre,
+      prochain: ORDRE.find((c) => (g.champs.includes(c) || g.facultatifs.includes(c)) && erreurs[c]),
       total: g.champs.length + aCorriger,
       manquantes: g.champs.filter((c) => erreurs[c]).length + aCorriger,
     };
   });
+
+  const poursuivre = (i: number) => {
+    const groupe = GROUPES[i];
+    if (etapes[i].prochain) {
+      setVus((anciens) => new Set([...anciens, ...groupe.champs, ...groupe.facultatifs]));
+      requestAnimationFrame(() => rejoindre(etapes[i]));
+      return;
+    }
+    rejoindre(etapes[i + 1], true);
+  };
+
+  const suite = (i: number, libelle: string) => (
+    <button type="button" className={styles.suite} onClick={() => poursuivre(i)} disabled={etat.nom === "envoi"}>
+      {libelle}
+      <svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="1.7" fill="none" aria-hidden="true">
+        <path d="M10 2v15m-6-6 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  );
 
   const corriger = (cle: Champ) => {
     if (etat.nom === "echec") setEtat({ nom: "saisie" });
@@ -595,7 +619,7 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
         <section className={styles.confirmation} aria-labelledby={id("merci")}>
           <span className={styles.coche} aria-hidden="true">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-              <path d="M5 12.5 10 17.5 19 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              <path pathLength="1" d="M5 12.5 10 17.5 19 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </span>
           <h2 ref={confirmationRef} id={id("merci")} tabIndex={-1} className={styles.confirmationTitre}>
@@ -642,7 +666,7 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
   const texteManuel = resume(v, pieces);
 
   return (
-    <div className={styles.grille}>
+    <div className={styles.grille} data-demande="">
       <div className={styles.colonneRecit}>
         {entete}
         {v.profil && v.prestation && v.pays && (
@@ -693,8 +717,8 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
         </div>
 
         {/* ---------- 1. Le projet ---------- */}
-        <fieldset id={etapes[0].id} className={styles.groupe}>
-          <legend className={styles.legende}>
+        <fieldset id={etapes[0].id} className={styles.groupe} data-etape="">
+          <legend tabIndex={-1} className={styles.legende}>
             <span className={styles.numero}>01</span> Votre projet
           </legend>
 
@@ -869,13 +893,22 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
             <Pilules nom="avancement" options={AVANCEMENTS} valeur={v.avancement} choisir={basculer} multiple />
             <Message id={idErreur("avancement")} texte={visible("avancement")} />
           </fieldset>
+          {suite(0, "Décrire mon besoin")}
         </fieldset>
 
         {/* ---------- 2. Le besoin ---------- */}
-        <fieldset id={etapes[1].id} className={styles.groupe}>
-          <legend className={styles.legende}>
+        <fieldset id={etapes[1].id} className={styles.groupe} data-etape="">
+          <legend tabIndex={-1} className={styles.legende}>
             <span className={styles.numero}>02</span> Votre besoin
           </legend>
+          {v.prestation && v.pays && (
+            <p className={styles.rappel} key={v.prestation + v.pays}>
+              {PRESTATIONS.find((p) => p.id === v.prestation)?.libelle} · {PAYS.find((p) => p.id === v.pays)?.libelle}
+              <button type="button" onClick={() => rejoindre(etapes[0], true)}>
+                Modifier le projet
+              </button>
+            </p>
+          )}
 
           <div className={styles.champ}>
             <label htmlFor={id("besoin")} className={styles.etiquette}>
@@ -992,11 +1025,12 @@ export function Formulaire({ prerempli = {}, entete }: { prerempli?: Prerempli; 
             />
             <Message id={idErreur("pieces")} texte={visible("pieces")} />
           </div>
+          {suite(1, "Indiquer mes coordonnées")}
         </fieldset>
 
         {/* ---------- 3. Les coordonnées ---------- */}
-        <fieldset id={etapes[2].id} className={styles.groupe}>
-          <legend className={styles.legende}>
+        <fieldset id={etapes[2].id} className={styles.groupe} data-etape="">
+          <legend tabIndex={-1} className={styles.legende}>
             <span className={styles.numero}>03</span> Vous joindre
           </legend>
 
