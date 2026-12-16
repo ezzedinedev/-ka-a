@@ -151,6 +151,9 @@ export default async function PageExpertise({ params }: PageProps<"/expertises/[
               </Link>
               <a href="#couvre" className={styles.souligne}>
                 Ce que couvre la prestation
+                <svg width="16" height="16" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path d="M7 2.5v9M3.5 8 7 11.5 10.5 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
               </a>
             </div>
           </div>
