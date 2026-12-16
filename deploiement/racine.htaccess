@@ -15,6 +15,18 @@ RewriteRule ^projets/(.+\.(?:jpe?g|png|webp|avif|svg|mp4))$ _fichiers-projets/$1
   Header set Cache-Control "public, max-age=2592000" env=kaia_media
 </IfModule>
 
+# LiteSpeed sert les fichiers statiques avec son propre cache de 7 jours, qui passe avant
+# les en-têtes ci-dessus : la durée se règle ici. Le logo et les icônes ne changent pas.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/avif "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType video/mp4 "access plus 30 days"
+</IfModule>
+
 PassengerAppRoot "/home/u924511662/kaia/front"
 PassengerBaseURI "/"
 PassengerNodejs "/opt/alt/alt-nodejs22/root/usr/bin/node"
