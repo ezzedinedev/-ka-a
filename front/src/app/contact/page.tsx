@@ -169,12 +169,15 @@ export default async function Contact() {
           </div>
         </section>
 
-        {/* ---------- Là où nous intervenons ---------- */}
+        {/* ---------- Où nous joindre (KAÏA intervient partout) ---------- */}
         <section aria-labelledby="pays-titre" className={styles.pays}>
-          <h2 id="pays-titre" className={styles.sectionTitre} data-revele="monte">
-            Là où nous intervenons
-          </h2>
-          <ul className={styles.paysListe}>
+          <div data-revele="monte">
+            <h2 id="pays-titre" className={styles.sectionTitre}>
+              Nous intervenons partout
+            </h2>
+            <p className={styles.sectionTexte}>Présente en Côte d’Ivoire et au Burkina Faso, KAÏA prend aussi en charge des projets dans d’autres pays.</p>
+          </div>
+          <ul className={styles.paysListe} aria-label="KAÏA est présente en">
             <li data-revele="monte">Côte d’Ivoire</li>
             <li data-revele="monte" style={{ "--d": "120ms" } as CSSProperties}>
               Burkina Faso
