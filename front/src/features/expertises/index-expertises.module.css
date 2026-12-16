@@ -354,20 +354,25 @@
   clip-path: inset(0);
 }
 
+/* Calque de la hauteur de l'écran dont le bord haut porte la ligne : déplacé par translate, pas par top (CLS). */
 .balayage {
   position: absolute;
   z-index: 4;
-  left: 0;
-  right: 0;
-  top: 0;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.balayage::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: -1px;
   height: 2px;
-  margin-top: -1px;
   background: var(--color-kaia-vert);
   box-shadow:
     0 0 0.75rem 0.125rem rgb(90 174 62 / 0.55),
     0 -2.5rem 2.5rem -1.5rem rgb(90 174 62 / 0.35);
-  opacity: 0;
-  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -415,14 +420,14 @@
 
 @keyframes apercu-balayage {
   0% {
-    top: 100%;
+    translate: 0 100%;
     opacity: 1;
   }
   45% {
     opacity: 1;
   }
   100% {
-    top: 0%;
+    translate: 0 0;
     opacity: 0;
   }
 }

@@ -275,25 +275,33 @@
 }
 
 /* La ligne de balayage suit le bord de la photo qui monte, puis s'éteint. */
+/* Calque de la hauteur de la photo dont le bord haut porte la ligne : déplacé par translate, pas par top (CLS). */
 .balayage {
   position: absolute;
-  inset-inline: 0;
-  top: 100%;
+  inset: 0;
   z-index: 2;
+  pointer-events: none;
+  translate: 0 100%;
+  animation: p-balaye 950ms var(--ease-kaia) forwards;
+}
+
+.balayage::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
   height: 2px;
   background: #fff;
   box-shadow: 0 0 22px 5px rgb(255 255 255 / 0.55);
-  pointer-events: none;
-  animation: p-balaye 950ms var(--ease-kaia) forwards;
 }
 
 @keyframes p-balaye {
   80% {
-    top: 0;
+    translate: 0 0;
     opacity: 1;
   }
   to {
-    top: 0;
+    translate: 0 0;
     opacity: 0;
   }
 }

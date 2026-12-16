@@ -99,20 +99,26 @@
     #f1f4fb;
 }
 
+/* La ligne est le bord haut d'un calque de la hauteur du cadre : on la déplace par translate
+   (composité), jamais par top, qui déplaçait la mise en page à chaque apparition (CLS). */
 .balayage {
   position: absolute;
   z-index: 1;
-  top: 100%;
-  left: 0;
-  right: 0;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.balayage::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: -1px;
   height: 2px;
-  margin-top: -1px;
   background: var(--color-kaia-vert);
   box-shadow:
     0 0 0.75rem 0.125rem rgb(90 174 62 / 0.55),
     0 -2.5rem 2.5rem -1.5rem rgb(90 174 62 / 0.35);
-  opacity: 0;
-  pointer-events: none;
 }
 
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
@@ -131,14 +137,14 @@
 
 @keyframes cadre-balayage {
   0% {
-    top: 100%;
+    translate: 0 100%;
     opacity: 1;
   }
   45% {
     opacity: 1;
   }
   100% {
-    top: 0%;
+    translate: 0 0;
     opacity: 0;
   }
 }
