@@ -84,6 +84,7 @@ export function Catalogue({ cartes, familles }: { cartes: readonly Carte[]; fami
   const [famille, setFamille] = useState<Famille | "tous">("tous");
   const reduit = useReducedMotion();
   const grille = useRef<HTMLUListElement>(null);
+  const rangee = useRef<HTMLDivElement>(null);
 
   const visibles = famille === "tous" ? cartes : cartes.filter((c) => c.famille === famille);
   const choix = [
@@ -109,26 +110,19 @@ export function Catalogue({ cartes, familles }: { cartes: readonly Carte[]; fami
     return () => observateur.disconnect();
   }, [famille]);
 
+  // Sur un écran étroit la rangée défile : la famille choisie revient au centre.
+  useEffect(() => {
+    const boite = rangee.current;
+    const actif = boite?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!boite || !actif || boite.scrollWidth <= boite.clientWidth) return;
+    const gauche = actif.offsetLeft - (boite.clientWidth - actif.offsetWidth) / 2;
+    boite.scrollTo({ left: Math.max(0, gauche), behavior: reduit ? "auto" : "smooth" });
+  }, [famille, reduit]);
+
   return (
     <LayoutGroup>
       <div className={styles.barre}>
-        <label className={styles.choixMobile}>
-          Type de projet
-          <select
-            value={famille}
-            onChange={(e) => {
-              const option = choix.find((f) => f.id === e.target.value);
-              if (option) setFamille(option.id);
-            }}
-          >
-            {choix.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.nom} ({f.nombre})
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className={styles.filtres} role="group" aria-label="Filtrer les projets par famille">
+        <div ref={rangee} className={styles.filtres} role="group" aria-label="Filtrer les projets par famille">
           {choix.map((f) => (
             <button key={f.id} type="button" className={styles.filtre} aria-pressed={famille === f.id} onClick={() => setFamille(f.id)}>
               {famille === f.id && (
