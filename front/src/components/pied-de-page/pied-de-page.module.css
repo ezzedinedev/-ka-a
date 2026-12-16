@@ -269,10 +269,10 @@
       }
     }
 
+    /* Opacité seule : l'animation reste sur le compositeur. */
     @keyframes f-allume {
       from {
-        fill: #fff;
-        fill-opacity: 0.06;
+        opacity: 0.07;
       }
     }
 

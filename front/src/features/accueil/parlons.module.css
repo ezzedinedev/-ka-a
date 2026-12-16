@@ -391,15 +391,26 @@
 
 /* La case qui vient de changer s'éclaire de vert, puis revient au blanc. */
 .champ {
+  position: relative;
   min-width: 0;
   padding: 0.875rem 1.125rem 1rem;
   background: #fff;
+}
+
+/* Le vert est un calque dont seule l'opacité change : l'animation reste sur le compositeur. */
+.champ::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(90 174 62 / 0.16);
+  opacity: 0;
+  pointer-events: none;
   animation: p-eclat 1100ms ease both;
 }
 
 @keyframes p-eclat {
   from {
-    background: rgb(90 174 62 / 0.16);
+    opacity: 1;
   }
 }
 
