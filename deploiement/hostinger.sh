@@ -52,6 +52,9 @@ ln -sfn "$AUTONOME/.next/static" "$WEB/_next/static"
 for d in images videos marque icones; do ln -sfn "$AUTONOME/public/$d" "$WEB/$d"; done
 ln -sfn "$AUTONOME/public/projets" "$WEB/_fichiers-projets"
 cp "$RACINE/deploiement/racine.htaccess" "$WEB/.htaccess"
+# Durée de cache des images, vidéos, du logo et des icônes (servis depuis front/public).
+cp "$RACINE/deploiement/public.htaccess" "$RACINE/front/public/.htaccess"
+grep -qxF "front/public/.htaccess" "$RACINE/.git/info/exclude" || echo "front/public/.htaccess" >> "$RACINE/.git/info/exclude"
 # Clé IndexNow (publique par nature) : prouve aux moteurs que les annonces viennent du site.
 CLE="$(cat "$RACINE/deploiement/indexnow.txt")"
 cp "$RACINE/deploiement/indexnow.txt" "$WEB/$CLE.txt"

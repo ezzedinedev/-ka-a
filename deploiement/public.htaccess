@@ -1,0 +1,11 @@
+# Copié dans ~/kaia/front/public/.htaccess par deploiement/hostinger.sh (hors du dépôt :
+# sinon Next le recopierait dans le site compilé).
+# LiteSpeed sert /images, /videos, /marque, /icones et /projets depuis ce dossier, sans lire
+# public_html/.htaccess : sans ces lignes, il leur donne 7 jours de cache.
+# Le logo et les icônes ne changent pas : un an. Photos et vidéos : 30 jours.
+<IfModule mod_headers.c>
+  SetEnvIf Request_URI "^/(marque|icones)/" kaia_marque
+  Header set Cache-Control "public, max-age=2592000"
+  Header set Cache-Control "public, max-age=31536000" env=kaia_marque
+  Header unset Expires
+</IfModule>

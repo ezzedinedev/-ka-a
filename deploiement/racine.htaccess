@@ -8,23 +8,12 @@ RewriteRule ^sanctum/ api/index.php [L]
 RewriteCond %{DOCUMENT_ROOT}/_fichiers-projets/$1 -f
 RewriteRule ^projets/(.+\.(?:jpe?g|png|webp|avif|svg|mp4))$ _fichiers-projets/$1 [L]
 
+# Fichiers de _next/static : leur nom change à chaque compilation, ils se gardent un an.
+# Les images, vidéos, le logo et les icônes ne passent pas par ici : LiteSpeed les prend
+# dans ~/kaia/front/public, réglé par deploiement/public.htaccess.
 <IfModule mod_headers.c>
   SetEnvIf Request_URI "^/_next/static/" kaia_fige
-  SetEnvIf Request_URI "^/(images|videos|marque|icones|projets|_fichiers-projets)/" kaia_media
   Header set Cache-Control "public, max-age=31536000, immutable" env=kaia_fige
-  Header set Cache-Control "public, max-age=2592000" env=kaia_media
-</IfModule>
-
-# LiteSpeed sert les fichiers statiques avec son propre cache de 7 jours, qui passe avant
-# les en-têtes ci-dessus : la durée se règle ici. Le logo et les icônes ne changent pas.
-<IfModule mod_expires.c>
-  ExpiresActive On
-  ExpiresByType image/svg+xml "access plus 1 year"
-  ExpiresByType image/webp "access plus 30 days"
-  ExpiresByType image/avif "access plus 30 days"
-  ExpiresByType image/jpeg "access plus 30 days"
-  ExpiresByType image/png "access plus 30 days"
-  ExpiresByType video/mp4 "access plus 30 days"
 </IfModule>
 
 PassengerAppRoot "/home/u924511662/kaia/front"
