@@ -1,0 +1,22 @@
+# Site KAÏA chez Hostinger : copié dans public_html/.htaccess par deploiement/hostinger.sh.
+# Next.js (Node 22) est lancé par LiteSpeed depuis ~/kaia/front ; l’API Laravel vit dans api/.
+# _next/static, images, videos, marque, icones et _fichiers-projets sont des liens vers les
+# fichiers du site installé : LiteSpeed les sert lui-même, sans passer par Node.
+RewriteEngine On
+RewriteRule ^sanctum/ api/index.php [L]
+# /projets/ est aussi une page : ses images passent par un lien au nom différent.
+RewriteCond %{DOCUMENT_ROOT}/_fichiers-projets/$1 -f
+RewriteRule ^projets/(.+\.(?:jpe?g|png|webp|avif|svg|mp4))$ _fichiers-projets/$1 [L]
+
+<IfModule mod_headers.c>
+  SetEnvIf Request_URI "^/_next/static/" kaia_fige
+  SetEnvIf Request_URI "^/(images|videos|marque|icones|projets|_fichiers-projets)/" kaia_media
+  Header set Cache-Control "public, max-age=31536000, immutable" env=kaia_fige
+  Header set Cache-Control "public, max-age=2592000" env=kaia_media
+</IfModule>
+
+PassengerAppRoot "/home/u924511662/kaia/front"
+PassengerBaseURI "/"
+PassengerNodejs "/opt/alt/alt-nodejs22/root/usr/bin/node"
+PassengerAppType node
+PassengerStartupFile serveur.cjs

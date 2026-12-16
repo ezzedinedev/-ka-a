@@ -32,6 +32,8 @@ if [ -f "$RACINE/site.tar.gz" ]; then
   # Archive légère (KAIA_LEGER=1) : les photos et vidéos déjà installées sont reprises.
   if [ ! -d .next/standalone.neuf/public ] && [ -d .next/standalone/public ]; then
     cp -r .next/standalone/public .next/standalone.neuf/public
+    mkdir -p .next/standalone.neuf/.next/static/media
+    cp -rn .next/standalone/.next/static/media/. .next/standalone.neuf/.next/static/media/
   fi
   rm -rf .next/standalone.ancien
   [ -d .next/standalone ] && mv .next/standalone .next/standalone.ancien
@@ -41,5 +43,16 @@ else
   echo "Pas de site.tar.gz : site inchangé."
 fi
 
+echo "== Domaine"
+# Fichiers statiques servis par LiteSpeed : liens vers le serveur autonome (chemin stable).
+WEB="$HOME/domains/cabinetkaia.com/public_html"
+AUTONOME="$RACINE/front/.next/standalone"
+mkdir -p "$WEB/_next"
+ln -sfn "$AUTONOME/.next/static" "$WEB/_next/static"
+for d in images videos marque icones; do ln -sfn "$AUTONOME/public/$d" "$WEB/$d"; done
+ln -sfn "$AUTONOME/public/projets" "$WEB/_fichiers-projets"
+cp "$RACINE/deploiement/racine.htaccess" "$WEB/.htaccess"
+
+cd "$RACINE/front"
 mkdir -p tmp && touch tmp/restart.txt
 echo "Déploiement terminé."
