@@ -12,7 +12,7 @@ import { SiteNav } from "@/components/site-nav/site-nav";
 import { EXPERTISES } from "@/features/accueil/expertises-data";
 import { etapes, expertises } from "@/features/contenus/fusion";
 import { lirePublications } from "@/features/contenus/publications";
-import { identiteAgence } from "@/features/agence/identite-site";
+import { identiteAgence, adresseAccueil } from "@/features/agence/identite-site";
 import { CONSEILS } from "@/features/demande/conseils";
 import { Croquis } from "@/features/expertises/croquis";
 import styles from "./page.module.css";
@@ -86,9 +86,9 @@ export default async function PageExpertise({ params }: PageProps<"/expertises/[
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Accueil", item: "/" },
-        { "@type": "ListItem", position: 2, name: "Nos expertises", item: "/expertises" },
-        { "@type": "ListItem", position: 3, name: e.titre, item: `/expertises/${e.slug}` },
+        { "@type": "ListItem", position: 1, name: "Accueil", item: new URL("/", adresseAccueil).href },
+        { "@type": "ListItem", position: 2, name: "Nos expertises", item: new URL("/expertises", adresseAccueil).href },
+        { "@type": "ListItem", position: 3, name: e.titre, item: new URL(`/expertises/${e.slug}`, adresseAccueil).href },
       ],
     },
   ];

@@ -21,6 +21,7 @@ import { ImmersionChantier } from "@/features/projets/immersion-chantier";
 import { FicheMotion } from "@/features/projets/fiche-motion";
 import { AVEC_FICHE } from "@/features/projets/projets-data";
 import styles from "./page.module.css";
+import { adresseAccueil } from "@/features/agence/identite-site";
 
 /*
  * Fiche d'un projet (cahier des charges §5.3) : la vue de couverture en plein cadre, le récit et
@@ -130,7 +131,7 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
       name: p.titre,
       description: p.description,
       genre: p.categorie,
-      image: p.vues.map((v) => v.image.src),
+      image: p.vues.map((v) => new URL(v.image.src, adresseAccueil).href),
       ...(p.lieu && { contentLocation: { "@type": "Place", name: p.lieu } }),
       ...(p.concepteurs && { creator: p.concepteurs.map((name) => ({ "@type": "Organization", name })) }),
     },
@@ -138,9 +139,9 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Accueil", item: "/" },
-        { "@type": "ListItem", position: 2, name: "Nos projets", item: "/projets" },
-        { "@type": "ListItem", position: 3, name: p.titre, item: `/projets/${p.slug}` },
+        { "@type": "ListItem", position: 1, name: "Accueil", item: new URL("/", adresseAccueil).href },
+        { "@type": "ListItem", position: 2, name: "Nos projets", item: new URL("/projets", adresseAccueil).href },
+        { "@type": "ListItem", position: 3, name: p.titre, item: new URL(`/projets/${p.slug}`, adresseAccueil).href },
       ],
     },
   ];

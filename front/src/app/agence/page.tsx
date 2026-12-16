@@ -12,7 +12,7 @@ import { PRESENCE } from "@/features/agence/agence-data";
 import { Conviction } from "@/features/agence/conviction";
 import { IMAGES_HISTOIRE, PHOTO_OUVERTURE as photoOuverture, PORTRAIT as portrait } from "@/features/agence/images-agence";
 import { Metiers } from "@/features/agence/metiers";
-import { identiteAgence } from "@/features/agence/identite-site";
+import { identiteAgence, adresseAccueil } from "@/features/agence/identite-site";
 import { Recit } from "@/features/agence/recit";
 import { Terrain } from "@/features/agence/terrain";
 import * as contenus from "@/features/contenus/fusion";
@@ -133,7 +133,7 @@ export default async function Agence() {
       alternateName: pdg.nom,
       jobTitle: pdg.fonction,
       email: pdg.courriel,
-      image: (portraitPublie?.image ?? portrait).src,
+      image: new URL((portraitPublie?.image ?? portrait).src, adresseAccueil).href,
     },
   };
 
