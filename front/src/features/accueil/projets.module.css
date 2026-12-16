@@ -254,6 +254,13 @@
   color: var(--color-gris);
 }
 
+/* Téléphone : la présentation de l'aérogare est déjà dans l'intro de la section ; la place va au rendu. */
+@media (max-width: 1023px) {
+  .scene .carteTexte {
+    display: none;
+  }
+}
+
 .fiche2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

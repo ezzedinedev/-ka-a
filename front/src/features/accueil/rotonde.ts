@@ -121,7 +121,11 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
 
   /* ---------- Plan de la salle : largeurs, rayon, angles ---------- */
   const N = o.tirages.length;
-  const formats = o.tirages.map((t) => Math.min(FORMAT_MAX, Math.max(FORMAT_MIN, t.largeur / t.hauteur)));
+  // Sur un écran étroit, un panorama tiendrait en un mince bandeau : le tirage est recadré moins large,
+  // donc plus haut, pour que le rendu garde de la présence.
+  const etroit = canvas.clientWidth < 640;
+  const formatMax = etroit ? 1.6 : FORMAT_MAX;
+  const formats = o.tirages.map((t) => Math.min(formatMax, Math.max(FORMAT_MIN, t.largeur / t.hauteur)));
   const largeurs = formats.map((f) => f * H);
   // Rayon de l'hémicycle : assez grand pour voir trois tirages depuis le centre.
   const R = 2.2 * Math.max(...largeurs);
@@ -316,7 +320,7 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
   /** Recul de la caméra pour que le tirage actif tienne dans le cadre, en hauteur comme en largeur. */
   const reculPour = (i: number) => {
     const t = 2 * Math.tan((camera.fov * Math.PI) / 360);
-    const enHauteur = H / ((largeur < hauteur ? 0.42 : 0.5) * t);
+    const enHauteur = H / ((largeur < 640 ? 0.64 : largeur < hauteur ? 0.42 : 0.5) * t);
     const part = largeur < 640 ? 0.88 : libre < largeur ? (libre / largeur) * 0.86 : 0.78;
     const enLargeur = (largeurs[i] + MARGE * 2) / (part * t * camera.aspect);
     // La caméra reste dans la salle, devant le tirage d'en face.
