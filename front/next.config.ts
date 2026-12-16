@@ -49,6 +49,10 @@ const nextConfig: NextConfig = {
   experimental: {
     // Le CSS est écrit dans la page au lieu de trois fichiers à télécharger avant le premier affichage.
     inlineCss: true,
+    // Turbopack fusionnait les feuilles de toutes les pages : chaque page embarquait 50 à 60 Ko de styles
+    // d'autres pages, en double (balise <style> et données React). Avec le CSS intégré, un fichier de plus
+    // ne coûte rien au premier affichage ; on ne fusionne que de très petits fragments.
+    cssChunking: { type: "graph", requestCost: 2000 },
   },
   async redirects() {
     const origine = process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL) : undefined;
