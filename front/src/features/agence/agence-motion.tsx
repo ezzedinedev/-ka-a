@@ -5,9 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect } from "react";
 
 /**
- * Le mouvement propre à « L'agence », posé par attribut sur la page rendue côté serveur :
- * - data-glisse="gauche" | "droite" : une ligne de très grand texte glisse dans ce sens pendant
- *   qu'elle traverse l'écran (les deux pays partent en sens contraires).
+ * L’ouverture de la page Agence accompagne les premiers défilements.
  * Le reste vient de FicheMotion (titres, phrases qui s'allument, filets, blocs qui se posent) et
  * de Defilement (parallaxe des cadres). En mode doux, rien ne bouge : aucun état de départ n'est
  * écrit et la page garde sa forme fixe, d'un écran par section.
@@ -25,15 +23,6 @@ export function AgenceMotion() {
         gsap.to("[data-ouverture-planche]", { scale: 0.9, ease: "none", scrollTrigger: sortie });
         gsap.to("[data-ouverture-texte]", { yPercent: -14, opacity: 0, ease: "none", scrollTrigger: { ...sortie, end: "55% top" } });
       }
-
-      gsap.utils.toArray<HTMLElement>("[data-glisse]").forEach((ligne) => {
-        const sens = ligne.dataset.glisse === "droite" ? 1 : -1;
-        gsap.fromTo(
-          ligne,
-          { xPercent: -10 * sens },
-          { xPercent: 10 * sens, ease: "none", scrollTrigger: { trigger: ligne, start: "top bottom", end: "bottom top", scrub: 0.5 } },
-        );
-      });
     });
 
     return () => mm.revert();

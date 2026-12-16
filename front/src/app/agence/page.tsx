@@ -1,3 +1,4 @@
+import { Implantations } from "@/features/agence/implantations";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -23,8 +24,8 @@ import styles from "./page.module.css";
 export async function generateMetadata(): Promise<Metadata> {
   const pdg = contenus.directeur(await lirePublications());
   return {
-    title: "L’agence KAÏA · Architecture en Côte d’Ivoire et au Burkina Faso",
-    description: `Découvrez KAÏA, ses métiers en Côte d’Ivoire et au Burkina Faso, et le mot de son président-directeur général, ${pdg.nomComplet}.`,
+    title: "L’agence KAÏA · Architecture, présente en Côte d’Ivoire et au Burkina Faso",
+    description: `Découvrez KAÏA, agence présente en Côte d’Ivoire et au Burkina Faso qui intervient aussi ailleurs, ses métiers et le mot de son président-directeur général, ${pdg.nomComplet}.`,
     alternates: { canonical: "/agence" },
   };
 }
@@ -342,17 +343,7 @@ export default async function Agence() {
 
         {/* ---------- 8. Les deux pays, la demande ---------- */}
         <section aria-labelledby="presence-titre" className={styles.presence}>
-          <h2 id="presence-titre" className="sr-only">
-            Là où nous intervenons
-          </h2>
-          <ul className={styles.paysListe}>
-            {PRESENCE.map((p, i) => (
-              <li key={p.pays} className={styles.paysLigne} data-glisse={i % 2 === 0 ? "gauche" : "droite"}>
-                <span className={styles.paysNom}>{p.pays}</span>
-                <span className={styles.indicatif}>{p.indicatif}</span>
-              </li>
-            ))}
-          </ul>
+          <Implantations projets={projets.filter((p) => p.aUneFiche && p.pays).map(({ titre, slug, lieu, pays }) => ({ titre, slug, lieu, pays }))} />
 
           <div className={styles.appel} data-pose="" data-revele="lames">
             {/* Le brise-soleil de l'ouverture, une dernière fois : ses lames s'ouvrent sur la demande. */}
