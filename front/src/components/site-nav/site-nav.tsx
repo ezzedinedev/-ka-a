@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 import styles from "./site-nav.module.css";
 
 type Lien = { href: string; label: string };
@@ -81,7 +81,8 @@ export function SiteNav({ current, surImage = false }: { current: string; surIma
       survolAnim.current?.cancel();
       poser(pastille, pos);
       pastille.style.opacity = "1";
-      if (Number(depart.opacity) <= 0.05 || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (Number(depart.opacity) <= 0.05) {
         // Première apparition : sur place, en fondu, sans voyager depuis l’ancien lien.
         survolAnim.current = pastille.animate([{ opacity: depart.opacity }, { opacity: 1 }], { duration: 180, easing: EASE_SORTIE_DOUCE });
         return;
@@ -100,6 +101,7 @@ export function SiteNav({ current, surImage = false }: { current: string; surIma
     const opacite = getComputedStyle(pastille).opacity;
     survolAnim.current?.cancel();
     pastille.style.opacity = "0";
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     survolAnim.current = pastille.animate([{ opacity: opacite }, { opacity: 0 }], { duration: 200, easing: EASE_SORTIE_DOUCE });
   }, []);
 
@@ -124,7 +126,7 @@ export function SiteNav({ current, surImage = false }: { current: string; surIma
       image = 0;
       const y = window.scrollY;
       barre.toggleAttribute("data-defile", y > 24);
-      if (y > dernier + 6 && y > 220 && !menuRef.current?.open) barre.setAttribute("data-cache", "");
+      if (y > dernier + 6 && y > 220 && !menuRef.current?.open && !barre.querySelector(":focus-visible")) barre.setAttribute("data-cache", "");
       else if (y < dernier - 6 || y <= 220) barre.removeAttribute("data-cache");
       dernier = y;
     };
@@ -156,19 +158,26 @@ export function SiteNav({ current, surImage = false }: { current: string; surIma
     };
     const large = matchMedia("(min-width:1024px)");
     large.addEventListener("change", fermer);
-    document.addEventListener("pointerdown", verifier);
+    // En tactile, refermer au clic évite que le doigt n’active aussi le lien sous le voile.
+    document.addEventListener("click", verifier);
     document.addEventListener("focusin", verifier);
     document.addEventListener("keydown", echapper);
     return () => {
       large.removeEventListener("change", fermer);
-      document.removeEventListener("pointerdown", verifier);
+      document.removeEventListener("click", verifier);
       document.removeEventListener("focusin", verifier);
       document.removeEventListener("keydown", echapper);
     };
   }, []);
 
   return (
-    <header ref={barreRef} className={styles.barre} style={{ viewTransitionName: "kaia-barre" }} data-sur-image={surImage || undefined}>
+    <header
+      ref={barreRef}
+      onFocusCapture={(e) => e.currentTarget.removeAttribute("data-cache")}
+      className={styles.barre}
+      style={{ viewTransitionName: "kaia-barre" }}
+      data-sur-image={surImage || undefined}
+    >
       <a href="#contenu" className={styles.evitement}>
         Aller au contenu
       </a>
@@ -206,25 +215,48 @@ export function SiteNav({ current, surImage = false }: { current: string; surIma
         <Link href={ESPACE_CLIENT.href} className={styles.discret}>
           {ESPACE_CLIENT.label}
         </Link>
-        <Link href={CONTACT.href} className={styles.action} aria-current={current === CONTACT.href ? "page" : undefined}>
+        <Link
+          href={CONTACT.href}
+          className={styles.action}
+          onPointerMove={(e) => {
+            if (e.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+            const cible = e.currentTarget;
+            const r = cible.getBoundingClientRect();
+            cible.style.setProperty("--decalage-x", `${((e.clientX - r.left) / r.width - 0.5) * 6}px`);
+            cible.style.setProperty("--decalage-y", `${((e.clientY - r.top) / r.height - 0.5) * 6}px`);
+          }}
+          onPointerLeave={(e) => {
+            e.currentTarget.style.removeProperty("--decalage-x");
+            e.currentTarget.style.removeProperty("--decalage-y");
+          }}
+          aria-current={current === CONTACT.href ? "page" : undefined}
+        >
           <span className={styles.actionTexte}>{CONTACT.label}</span>
           <span className={styles.court}>Mon projet</span>
           <span className={styles.pastille}>
             <Fleche />
           </span>
         </Link>
-        <details ref={menuRef} className={styles.compact}>
+        <details
+          ref={menuRef}
+          className={styles.compact}
+          onToggle={(e) => {
+            if (e.currentTarget.open) e.currentTarget.querySelector("nav")?.scrollTo(0, 0);
+          }}
+        >
           <summary className={styles.menu}>
             <span className={styles.traits} aria-hidden="true">
               <span />
               <span />
             </span>
-            Menu
+            <span className={styles.ouvrir}>Menu</span>
+            <span className={styles.fermer}>Fermer</span>
           </summary>
           <nav className={styles.feuille} aria-label="Menu">
-            {[...LIENS, { href: "/#villa", label: "Explorer la villa" }, { href: "/contact", label: "Contact" }, ESPACE_CLIENT].map((lien) => (
+            {[...LIENS, { href: "/#villa", label: "Explorer la villa" }, { href: "/contact", label: "Contact" }, ESPACE_CLIENT].map((lien, i) => (
               <Link
                 key={lien.href}
+                style={{ "--ordre": i } as CSSProperties}
                 href={lien.href}
                 aria-current={lien.href === current ? "page" : undefined}
                 onClick={() => {
