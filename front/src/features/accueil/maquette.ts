@@ -467,35 +467,35 @@ export function creerMaquette(canvas: HTMLCanvasElement, o: OptionsMaquette): Ma
   let detruit = false;
   let image = 0;
   let avant = 0;
-  let temps = 0;
+  let derniereLumiere = -1;
   const souris = { x: 0, y: 0, cx: 0, cy: 0 };
 
   const demander = () => {
     if (!image && visible && !detruit) {
-      avant = performance.now();
+      if (!avant) avant = performance.now();
       image = requestAnimationFrame(boucle);
     }
   };
 
   function boucle(maintenant: number) {
     image = 0;
-    const dt = Math.min(0.05, (maintenant - avant) / 1000);
+    const dt = Math.max(0, Math.min(0.05, (maintenant - avant) / 1000));
     avant = maintenant;
-    temps += dt;
     let bouge = false;
 
-    s += (sCible - s) * amorti(o.doux ? 60 : 3.4, dt);
+    s += (sCible - s) * amorti(o.doux ? 60 : 7.5, dt);
     if (Math.abs(sCible - s) > 1e-4) bouge = true;
     else s = sCible;
     souris.cx += (souris.x - souris.cx) * amorti(3, dt);
     souris.cy += (souris.y - souris.cy) * amorti(3, dt);
     if (Math.abs(souris.x - souris.cx) + Math.abs(souris.y - souris.cy) > 1e-4) bouge = true;
 
-    const pulse = dessiner();
-    if (bouge || pulse) demander();
+    dessiner();
+    if (bouge) demander();
+    else avant = 0;
   }
 
-  /** Met la maquette à l'état s ; renvoie vrai si quelque chose vit encore (pulsation des points). */
+  /** Met la maquette à l’état demandé par le défilement. */
   function dessiner() {
     const i = Math.round(s);
     if (i !== etape) {
@@ -522,19 +522,20 @@ export function creerMaquette(canvas: HTMLCanvasElement, o: OptionsMaquette): Ma
 
     // Construire : chaque niveau monte à son tour (dalle, puis poteaux).
     niveaux.forEach((n, k) => {
-      const t = sortie(lisse(1.38 + k * 0.11, 1.55 + k * 0.11, s));
+      const debut = 1.18 + k * 0.18;
+      const t = sortie(lisse(debut, debut + 0.1, s));
       n.dalle.visible = t > 0.001;
       n.dalle.scale.set(1, Math.max(0.001, t), 1);
       n.dalle.position.y = k * HN + (DALLE / 2) * t - (1 - t) * 0.8;
       n.poteaux.forEach((p, j) => {
-        const u = sortie(lisse(1.43 + k * 0.11 + j * 0.006, 1.59 + k * 0.11 + j * 0.006, s));
+        const u = sortie(lisse(debut + 0.08 + j * 0.002, debut + 0.17 + j * 0.002, s));
         p.visible = u > 0.001;
         p.scale.y = Math.max(0.001, u * n.hauteur);
         p.position.y = k * HN + DALLE + (u * n.hauteur) / 2;
       });
     });
 
-    // Suivre : vitrages et brise-soleil, points de suivi qui pulsent.
+    // Suivre : vitrages et brise-soleil, les repères suivent la progression.
     const vitre = lisse(2.12, 2.5, s);
     matVitre.opacity = 0.32 * vitre;
     vitrages.forEach((v) => (v.visible = vitre > 0.001));
@@ -559,7 +560,7 @@ export function creerMaquette(canvas: HTMLCanvasElement, o: OptionsMaquette): Ma
     tete.visible = montage > 0.97;
     tete.rotation.y = 0.5 + (s - 1.2) * 1.7;
     const chariot = 4 + 5 * (0.5 + 0.5 * Math.sin(s * 4.2));
-    const crochet = Math.min(HM - 2, 2.4 + borne((s - 1.38) / 0.6) * 3 * HN) - HM;
+    const crochet = Math.min(HM - 2, 2.4 + borne((s - 1.18) / 0.72) * 3 * HN) - HM;
     posCable.set([-chariot, 1.4, 0, -chariot, crochet + 0.25, 0]);
     geoCable.attributes.position.needsUpdate = true;
     charge.position.set(-chariot, crochet, 0);
@@ -567,7 +568,7 @@ export function creerMaquette(canvas: HTMLCanvasElement, o: OptionsMaquette): Ma
     points.forEach(({ g, halo }, j) => {
       g.visible = suivi > 0.001;
       g.scale.setScalar(Math.max(0.001, suivi));
-      const f = o.doux ? 0.5 : (temps * 0.7 + j * 0.23) % 1;
+      const f = o.doux ? 0.5 : 0.45 + 0.35 * Math.cos((s - 3) * 9 + j * 1.4);
       halo.scale.setScalar(1 + f * 2.2);
       (halo.material as MeshBasicMaterial).opacity = 0.35 * (1 - f);
     });
@@ -576,7 +577,12 @@ export function creerMaquette(canvas: HTMLCanvasElement, o: OptionsMaquette): Ma
     const soir = lisse(3.3, 3.9, s);
     ciel.intensity = 1.5 - 0.4 * soir;
     soleil.intensity = 1.8 - 0.6 * soir;
-    (scene.background as Color).copy(nuit).lerp(crepuscule, soir);
+    if (soir !== derniereLumiere) {
+      const fond = (scene.background as Color).copy(nuit).lerp(crepuscule, soir);
+      // Sur téléphone, prolonger le ciel derrière les deux zones de texte.
+      if (canvas.parentElement) canvas.parentElement.style.backgroundColor = fond.getStyle();
+      derniereLumiere = soir;
+    }
     matVitre.emissiveIntensity = 1.9 * lisse(3.2, 3.8, s);
     matVitre.opacity = 0.32 * vitre + 0.3 * lisse(3.2, 3.8, s);
     arbres.forEach((a, j) => {
@@ -594,9 +600,6 @@ export function creerMaquette(canvas: HTMLCanvasElement, o: OptionsMaquette): Ma
     camera.up.set(-Math.sin(azi), 0, -Math.cos(azi));
     camera.lookAt(cible);
     renderer.render(scene, camera);
-
-    // La boucle continue tant que les points de suivi pulsent à l'écran.
-    return suivi > 0.001 && !o.doux;
   }
 
   const mesurer = () => {
@@ -605,12 +608,11 @@ export function creerMaquette(canvas: HTMLCanvasElement, o: OptionsMaquette): Ma
     renderer.setSize(largeur, hauteur, false);
     camera.aspect = largeur / hauteur;
     // Sur une toile étroite, la caméra recule pour garder le bâtiment entier.
-    recul = Math.max(1, 0.95 / camera.aspect);
     const g = Math.min(largeur * 0.5, o.gauche?.() ?? 0);
     // Grand écran : la maquette se centre sur la place laissée par le texte.
-    // Téléphone : elle remonte un peu, le texte occupe le bas de l'écran.
+    // Sur téléphone, le canevas est déjà borné par le titre et l’étape.
+    recul = Math.max(1.08, ((g > 0 ? 0.89 : 0.95) * hauteur) / (largeur - g));
     if (g > 0) camera.setViewOffset(largeur, hauteur, -g / 2, -hauteur * 0.02, largeur, hauteur);
-    else if (largeur < hauteur) camera.setViewOffset(largeur, hauteur, 0, hauteur * 0.1, largeur, hauteur);
     else camera.clearViewOffset();
     camera.updateProjectionMatrix();
     dessiner();
@@ -655,7 +657,7 @@ export function creerMaquette(canvas: HTMLCanvasElement, o: OptionsMaquette): Ma
       // Une pause sur chaque étape, la transformation se fait entre deux.
       const x = borne(p) * (NB - 1);
       const i = Math.min(NB - 2, Math.floor(x));
-      sCible = i + (o.doux ? Math.round(x - i) : lisse(0.22, 0.78, x - i));
+      sCible = i + (o.doux ? Math.round(x - i) : lisse(0.1, 0.9, x - i));
       if (o.doux) s = sCible;
       demander();
     },

@@ -2,12 +2,18 @@
 
 import { preparerToile, useSceneDisponible } from "./scene-disponible";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ETAPES } from "./demarche-data";
 import type { Maquette } from "./maquette";
 import styles from "./demarche.module.css";
 import { useEtapes, usePage } from "@/features/contenus/contexte";
 
+const hauteurSuffisante = () => matchMedia("(min-height: 44rem)");
+function ecouterHauteur(changement: () => void) {
+  const media = hauteurSuffisante();
+  media.addEventListener("change", changement);
+  return () => media.removeEventListener("change", changement);
+}
 const N = ETAPES.length;
 const deux = (n: number) => String(n).padStart(2, "0");
 
@@ -45,7 +51,12 @@ export function Demarche() {
   const regle = useRef<HTMLOListElement>(null);
   const maquette = useRef<Maquette | null>(null);
 
-  const en3d = peut3d && !perdu;
+  const assezHaut = useSyncExternalStore(
+    ecouterHauteur,
+    () => hauteurSuffisante().matches,
+    () => false,
+  );
+  const en3d = peut3d && assezHaut && !perdu;
 
   useEffect(() => {
     const el = section.current;
@@ -96,12 +107,15 @@ export function Demarche() {
     const demander = () => {
       if (!image) image = requestAnimationFrame(lire);
     };
+    const taille = new ResizeObserver(demander);
+    taille.observe(el);
     lire();
     addEventListener("scroll", demander, { passive: true });
     addEventListener("resize", demander);
 
     return () => {
       annule = true;
+      taille.disconnect();
       proche.disconnect();
       cancelAnimationFrame(image);
       removeEventListener("scroll", demander);
@@ -144,8 +158,8 @@ export function Demarche() {
     <section ref={section} aria-labelledby="demarche-titre" className={styles.section} data-pret={pret || undefined} data-feuille>
       <div className={styles.scene}>
         <span className={styles.synthese}>Image de synthèse</span>
-        <canvas ref={toile} className={styles.toile} aria-hidden="true" />
         {entete}
+        <canvas ref={toile} className={styles.toile} aria-hidden="true" />
 
         <div ref={texte} className={styles.etape} aria-live="polite">
           <p className={styles.compteur} aria-hidden="true">
@@ -171,6 +185,15 @@ export function Demarche() {
               <button
                 type="button"
                 className={styles.graduation}
+                onKeyDown={(event) => {
+                  const touche = event.key;
+                  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(touche)) return;
+                  event.preventDefault();
+                  const cible = touche === "Home" ? 0 : touche === "End" ? N - 1 : i + (touche === "ArrowRight" ? 1 : -1);
+                  const bouton = regle.current?.querySelectorAll("button")[cible];
+                  bouton?.focus({ preventScroll: true });
+                  bouton?.click();
+                }}
                 aria-current={i === active ? "step" : undefined}
                 onClick={() => section.current && allerA(section.current, i)}
               >

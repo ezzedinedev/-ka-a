@@ -20,7 +20,7 @@
   }
 }
 
-.section:not(.repli) {
+.section[data-pret] {
   height: calc(100svh + (5 - 1) * var(--chapitre));
 }
 
@@ -154,7 +154,7 @@
   margin-top: 0.75rem;
   font-size: 0.8125rem;
   font-weight: 500;
-  color: rgb(255 255 255 / 0.5);
+  color: rgb(255 255 255 / 0.75);
 }
 
 /* ---------- La règle graduée ---------- */
@@ -192,6 +192,7 @@
 }
 
 .graduation {
+  min-height: 44px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -200,7 +201,7 @@
   width: 100%;
   padding: 0.875rem 0.5rem 0.25rem 0;
   text-align: left;
-  color: rgb(255 255 255 / 0.5);
+  color: rgb(255 255 255 / 0.75);
   cursor: pointer;
   transition: color 250ms ease;
 }
@@ -222,11 +223,6 @@
 
 .graduation[aria-current] {
   color: #fff;
-}
-
-.graduation[aria-current]::before {
-  width: 2px;
-  background: var(--color-kaia-vert);
 }
 
 .graduationNumero {
@@ -359,4 +355,42 @@
   z-index: 1;
   font-size: 0.75rem;
   color: var(--color-filet);
+}
+.graduation[aria-current]::before {
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: var(--color-kaia-vert);
+}
+.graduation:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+/* Sur petit écran la grue garde sa propre place entre le titre et le récit. */
+@media (max-width: 1023.98px) {
+  .scene {
+    padding-top: clamp(2.7rem, 6svh, 4rem);
+  }
+  .toile {
+    position: relative;
+    flex: 1 1 0%;
+    height: 0;
+    min-height: 0;
+  }
+  .scene .chapeau {
+    margin-top: 0.6rem;
+    line-height: 1.42;
+  }
+  .scene .etape {
+    margin-top: 0;
+  }
+}
+@media (max-width: 380px) {
+  .graduationNom {
+    font-size: 0.68rem;
+  }
+  .graduation {
+    padding-right: 0;
+  }
 }
