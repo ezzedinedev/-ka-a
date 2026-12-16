@@ -127,3 +127,28 @@ Deux passages sur une compilation locale isolée des trois pages concernées. À
 | EPP d’Abia Koumassi | 77 puis 93 | 1,5 puis 1,5 s | 1 030 puis 310 ms |
 
 La première charge de la fiche EPP et la couverture de l’agence méritent une mesure sur réseau mobile. Ces deux passages ne permettent pas d’attribuer les écarts aux seules images ou aux animations.
+
+## Quatre parcours de la vitrine, le 16 décembre 2026
+
+| Parcours | Vérification |
+|---|---|
+| Nos expertises | Les huit métiers ont été parcourus au clavier en mode croquis et volume. Sur écran tactile, un balayage horizontal change la vue. Les dessins de principe illustrent le métier et ne constituent pas les plans des bâtiments photographiés. |
+| L’agence | Les trois chapitres sont accessibles directement et suivent le défilement. La transition du portrait vers le texte reprend les propos déjà présents. Les trois photos ont été vérifiées dans WebKit après correction du choix de la taille. |
+| Demande de projet | Une réponse manquante ramène au champ concerné. Les étapes restent accessibles dans les deux sens. Les contrôles de validation et de confirmation ont utilisé des réponses HTTP simulées en local (422 puis 201). Aucune demande réelle n’a été transmise. |
+| Navigation | Le menu a été vérifié au toucher et au clavier. Un appui à l’extérieur ferme le menu sans suivre le lien situé dessous. Échap ramène au bouton du menu. |
+
+### Critique et finition
+
+Note interne après relecture des captures — 8/10. Les dessins restent manipulables sans imposer de défilement horizontal. Le repère du formulaire suit la zone visible lorsque le navigateur en modifie la hauteur. Le résumé de confirmation passe sur une colonne pour laisser assez de place aux adresses électroniques.
+
+Playwright a servi à vérifier les parcours dans Chromium et WebKit à 390, 1 024 et 1 440 px, sans débordement horizontal observé. Chromium a aussi été testé en mode doux et sans JavaScript. Le menu et le balayage des vues ont été essayés en émulation tactile à 320, 375 et 390 px. Sans JavaScript, les fiches et les coordonnées restent accessibles et l’envoi en ligne est indisponible. Les polices apparaissent plus fines dans WebKit sous Windows. Il reste à vérifier le rendu et le clavier virtuel sur des téléphones physiques.
+
+### Lighthouse mobile sur la dernière compilation locale
+
+| Page | Performance | Accessibilité | Bonnes pratiques | SEO |
+|---|---:|---:|---:|---:|
+| Nos expertises | 85 | 100 | 100 | 100 |
+| L’agence | 95 | 100 | 100 | 100 |
+| Demande de projet | 87 | 100 | 100 | 100 |
+
+Le contenu principal apparaît en 3,7 s sur les expertises et en 3,5 s sur la demande lors du dernier passage. Une première série de mesures sur la version de travail avait donné respectivement 1,3 s et 3,8 s. La variabilité justifie un contrôle sur le domaine public et sur réseau mobile.
