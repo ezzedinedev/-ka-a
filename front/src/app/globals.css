@@ -293,3 +293,18 @@ html {
     scale: 1 1;
   }
 }
+
+/*
+ * Écrans tactiles : pas de rectangle de surbrillance du navigateur ; à la place, l'élément touché
+ * s'assombrit le temps de l'appui. Instantané (geste fréquent), sans transition imposée aux
+ * composants qui ont les leurs.
+ */
+@media (hover: none) {
+  :root {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :is(a[href], button:not(:disabled), summary, [role="button"]):active {
+    opacity: 0.72;
+  }
+}
