@@ -267,7 +267,7 @@ export function Atelier() {
             <Image
               src="/images/accueil/villa-demonstration.webp"
               fill
-              unoptimized
+              sizes="(max-width: 950px) 100vw, 66vw"
               fetchPriority="low"
               className={styles.apercu}
               alt="Villa de démonstration à deux niveaux avec brise-soleil, terrasse et bassin."

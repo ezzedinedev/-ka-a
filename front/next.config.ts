@@ -36,6 +36,8 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     // Les images importées ont un nom haché : leur version optimisée peut rester un an en cache.
     minimumCacheTTL: 31536000,
+    // 480 : les vignettes affichées autour de 400 px n'ont plus à charger la version de 640 px.
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384, 480],
   },
   // Développement : avec NEXT_PUBLIC_API_URL=/, les formulaires visent ce site, qui relaie vers l'API Laravel.
   async rewrites() {
