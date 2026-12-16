@@ -70,7 +70,7 @@ export function GalerieProjet({ vues, chapitres = [] }: { vues: readonly Vue[]; 
   const reduit = useReducedMotion();
   const [chapitre, setChapitre] = useState<number | null>(null);
   const [tout, setTout] = useState(false);
-  const [ouverte, setOuverte] = useState<number | null>(null);
+  const [ouverte, setOuverte] = useState<{ indice: number; projection: boolean } | null>(null);
   const premiereAjoutee = useRef<HTMLButtonElement>(null);
 
   const chapitreDe = useCallback((i: number) => chapitres.findLast((c) => c.debut <= i), [chapitres]);
@@ -88,35 +88,45 @@ export function GalerieProjet({ vues, chapitres = [] }: { vues: readonly Vue[]; 
 
   return (
     <>
-      {choix.length > 1 && (
-        <LayoutGroup id="galerie-chapitres">
-          <div className={styles.filtres} role="group" aria-label="Afficher un chapitre">
-            {[{ titre: "Tout", debut: null as number | null, nombre: vues.length }, ...choix].map((c) => (
-              <button
-                key={c.titre}
-                type="button"
-                className={styles.filtre}
-                aria-pressed={chapitre === c.debut}
-                onClick={() => {
-                  setChapitre(c.debut);
-                  setTout(false);
-                }}
-              >
-                {chapitre === c.debut && (
-                  <motion.span
-                    layoutId="chapitre-actif"
-                    className={styles.filtreFond}
-                    transition={reduit ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 36 }}
-                  />
-                )}
-                <span className={styles.filtreNom}>{c.titre}</span>
-                <span className={styles.filtreNombre}>{c.nombre}</span>
-              </button>
-            ))}
-          </div>
-        </LayoutGroup>
-      )}
+      <div className={styles.outils}>
+        {choix.length > 1 && (
+          <LayoutGroup id="galerie-chapitres">
+            <div className={styles.filtres} role="group" aria-label="Afficher un chapitre">
+              {[{ titre: "Tout", debut: null as number | null, nombre: vues.length }, ...choix].map((c) => (
+                <button
+                  key={c.titre}
+                  type="button"
+                  className={styles.filtre}
+                  aria-pressed={chapitre === c.debut}
+                  onClick={() => {
+                    setChapitre(c.debut);
+                    setTout(false);
+                  }}
+                >
+                  {chapitre === c.debut && (
+                    <motion.span
+                      layoutId="chapitre-actif"
+                      className={styles.filtreFond}
+                      transition={reduit ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 36 }}
+                    />
+                  )}
+                  <span className={styles.filtreNom}>{c.titre}</span>
+                  <span className={styles.filtreNombre}>{c.nombre}</span>
+                </button>
+              ))}
+            </div>
+          </LayoutGroup>
+        )}
 
+        {indices.length > 1 && (
+          <button type="button" className={styles.film} onClick={() => setOuverte({ indice: indices[0], projection: true })} aria-haspopup="dialog">
+            <svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M5 2l13 8-13 8z" />
+            </svg>
+            Lancer le diaporama
+          </button>
+        )}
+      </div>
       <ul className={styles.mosaique}>
         <AnimatePresence mode="popLayout">
           {montres.map((i, k) => (
@@ -136,7 +146,7 @@ export function GalerieProjet({ vues, chapitres = [] }: { vues: readonly Vue[]; 
                 type="button"
                 ref={k === LIMITE ? premiereAjoutee : undefined}
                 className={styles.ouvrir}
-                onClick={() => setOuverte(i)}
+                onClick={() => setOuverte({ indice: i, projection: false })}
                 aria-label={`Agrandir : ${vues[i].nom}`}
                 aria-haspopup="dialog"
               >
@@ -194,7 +204,14 @@ export function GalerieProjet({ vues, chapitres = [] }: { vues: readonly Vue[]; 
       )}
 
       {ouverte !== null && (
-        <Visionneuse vues={vues} indices={indices} depart={ouverte} chapitre={(i) => chapitreDe(i)?.titre} fermer={() => setOuverte(null)} />
+        <Visionneuse
+          vues={vues}
+          indices={indices}
+          depart={ouverte.indice}
+          projection={ouverte.projection}
+          chapitre={(i) => chapitreDe(i)?.titre}
+          fermer={() => setOuverte(null)}
+        />
       )}
     </>
   );

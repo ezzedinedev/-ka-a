@@ -219,3 +219,56 @@
     font-size: 0.8125rem;
   }
 }
+.dialogue .projection {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: auto;
+  padding-inline: 1rem;
+  border-radius: 99rem;
+  margin-left: auto;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.projection + .zoom {
+  margin-left: 0;
+}
+.tampon {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .visite[data-lecture] .image .photo {
+    animation: travelling 6.1s ease-out both;
+  }
+  @keyframes travelling {
+    from {
+      scale: 1;
+    }
+    to {
+      scale: 1.045;
+    }
+  }
+}
+@media (max-width: 740px), (max-height: 520px) {
+  .dialogue .projection {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+  }
+  .projection span {
+    display: none;
+  }
+  .chapitre {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape), (max-width: 360px) {
+  .chapitre {
+    display: none;
+  }
+}

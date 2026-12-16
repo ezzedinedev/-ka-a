@@ -10,7 +10,7 @@
   gap: 0.25rem;
   width: max-content;
   max-width: 100%;
-  margin-bottom: 2rem;
+  margin-bottom: 0;
   padding: 0.3125rem;
   border: 1px solid var(--color-filet);
   border-radius: 999px;
@@ -316,4 +316,38 @@
 
 .plus:hover .plusPastille {
   transform: rotate(90deg);
+}
+.outils {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+}
+.outils:not(:empty) {
+  margin-bottom: 1.8rem;
+}
+.film {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  background: var(--color-kaia-bleu);
+  color: white;
+  border-radius: 2rem;
+  padding: 0.65rem 1.15rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.film:hover {
+  background: var(--color-kaia-bleu-nuit);
+}
+.film:focus-visible {
+  outline-offset: 0.25rem;
+  outline: 2px solid var(--color-kaia-bleu);
+}
+@media (scripting: none) {
+  .outils {
+    display: none;
+  }
 }

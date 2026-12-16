@@ -952,3 +952,59 @@
     --bord: 3rem;
   }
 }
+.regard {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 2rem;
+  padding: clamp(3rem, 6vw, 7rem) clamp(1.25rem, 6vw, 7rem);
+  background: var(--color-papier);
+  color: var(--color-marine);
+  scroll-margin-top: 5rem;
+}
+.regard h2 {
+  color: var(--color-kaia-bleu);
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+.regard blockquote {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  font-size: clamp(1.3rem, 2.05vw, 2.25rem);
+  white-space: pre-line;
+  line-height: 1.36;
+  overflow-wrap: anywhere;
+}
+.regard figcaption {
+  margin-top: 1.6rem;
+  color: var(--color-gris);
+}
+.regard a {
+  color: var(--color-kaia-bleu);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+@media (max-width: 760px) {
+  .regard {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+}
+/* Le récit devient plus contrasté au défilement, sans découper le texte en dizaines de nœuds. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .recitTete {
+      animation: lecture linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 38%;
+    }
+    @keyframes lecture {
+      from {
+        opacity: 0.78;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+  }
+}

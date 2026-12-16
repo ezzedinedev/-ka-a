@@ -14,7 +14,8 @@ import { SiteNav } from "@/components/site-nav/site-nav";
 import { EXPERTISES } from "@/features/accueil/expertises-data";
 import { Projets } from "@/features/accueil/projets";
 import { FADA } from "@/features/accueil/projets-data";
-import { projetsPublies } from "@/features/contenus/publications";
+import { directeur } from "@/features/contenus/fusion";
+import { lirePublications, projetsPublies } from "@/features/contenus/publications";
 import { AvantApres } from "@/features/projets/avant-apres";
 import { GalerieProjet } from "@/features/projets/galerie-projet";
 import { ImmersionChantier } from "@/features/projets/immersion-chantier";
@@ -57,26 +58,14 @@ function Fleche({ taille = 18, bas = false }: { taille?: number; bas?: boolean }
 
 /**
  * Un titre dont les mots montent derrière leur ligne à l'entrée à l'écran (FicheMotion, data-titre).
- * Un nombre en chiffres se compte (data-compte). Le texte reste continu pour les lecteurs d'écran.
  */
 function TitreMots({ texte }: { texte: string }) {
   const mots = texte.split(" ");
   return mots.map((m, i) => (
     <Fragment key={i}>
       <span className={styles.ligneMot}>
-        <span data-m="">{/^\d+$/.test(m) ? <span data-compte={m}>{m}</span> : m}</span>
+        <span data-m="">{m}</span>
       </span>
-      {i < mots.length - 1 && " "}
-    </Fragment>
-  ));
-}
-
-/** Le paragraphe d'ouverture, mot à mot : il s'allume au rythme du défilement (data-allume). */
-function Allume({ texte }: { texte: string }) {
-  const mots = texte.split(" ");
-  return mots.map((m, i) => (
-    <Fragment key={i}>
-      <span data-mot="">{m}</span>
       {i < mots.length - 1 && " "}
     </Fragment>
   ));
@@ -86,7 +75,9 @@ const enLettres = ["zéro", "une", "deux", "trois", "quatre", "cinq", "six", "se
 
 export default async function PageProjet({ params }: PageProps<"/projets/[slug]">) {
   const { slug } = await params;
-  const projets = await projetsPublies();
+  const [projets, publications] = await Promise.all([projetsPublies(), lirePublications()]);
+  const regard = slug === "epp-abia-koumassi" ? publications["regard-epp"]?.texte : null;
+  const pdg = directeur(publications);
   const p = projets.find((projet) => projet.aUneFiche && projet.slug === slug);
   if (!p) notFound();
 
@@ -223,8 +214,8 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
               <div className={styles.recit}>
                 {recit.map((paragraphe, i) =>
                   i === 0 ? (
-                    <p key={i} className={styles.recitTete} data-allume="">
-                      <Allume texte={paragraphe} />
+                    <p key={i} className={styles.recitTete}>
+                      {paragraphe}
                     </p>
                   ) : (
                     <p key={i} data-revele="monte" style={{ "--d": `${(i - 1) * 90}ms` } as CSSProperties}>
@@ -279,6 +270,20 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
               </p>
             </div>
             <AvantApres paires={paires} />
+          </section>
+        )}
+
+        {typeof regard === "string" && regard.trim() && (
+          <section id="regard" aria-labelledby="regard-titre" className={styles.regard}>
+            <h2 id="regard-titre">Le regard de l’architecte</h2>
+            <figure>
+              <blockquote>« {regard.trim()} »</blockquote>
+              <figcaption>
+                <Link href="/agence#mot-du-directeur">{pdg.nomComplet}</Link>
+                <br />
+                {pdg.fonction}
+              </figcaption>
+            </figure>
           </section>
         )}
 

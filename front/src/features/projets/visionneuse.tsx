@@ -13,6 +13,7 @@ type Props = {
   indices?: number[];
   chapitre?: (indice: number) => string | undefined;
   credit?: string;
+  projection?: boolean;
 };
 
 function Fleche({ gauche = false }: { gauche?: boolean }) {
@@ -24,12 +25,14 @@ function Fleche({ gauche = false }: { gauche?: boolean }) {
 }
 
 /** La liste conserve le filtre de la mosaïque. Le dialogue se monte uniquement à la demande. */
-export function Visionneuse({ vues, depart, fermer, indices = vues.map((_, i) => i), chapitre, credit }: Props) {
+export function Visionneuse({ vues, depart, fermer, indices = vues.map((_, i) => i), chapitre, credit, projection = false }: Props) {
   const dialogue = useRef<HTMLDialogElement>(null);
   const bande = useRef<HTMLOListElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const geste = useRef<{ x: number; y: number; id: number; gauche: number; haut: number } | null>(null);
   const doux = useReducedMotion();
+  const [lecture, lire] = useState(projection);
+  const [prete, memoriser] = useState<number | null>(null);
   const [zoom, agrandir] = useState(false);
   const [{ indice, sens }, choisir] = useState({ indice: depart, sens: 0 });
   const vue = vues[indice];
@@ -62,7 +65,30 @@ export function Visionneuse({ vues, depart, fermer, indices = vues.map((_, i) =>
     liste.scrollTo({ left: active.offsetLeft + (active.offsetWidth - liste.clientWidth) / 2, behavior: doux || !sens ? "instant" : "smooth" });
   }, [indice, doux, sens]);
 
+  // Le visiteur lance la projection. On attend le décodage de la prochaine vue.
+  const suivante = indices[(rang + 1) % nombre];
+  useEffect(() => {
+    if (!lecture) return;
+    const suspendre = () => {
+      if (document.hidden) lire(false);
+    };
+    document.addEventListener("visibilitychange", suspendre);
+    const minuterie =
+      prete === suivante
+        ? window.setTimeout(() => {
+            choisir({ indice: suivante, sens: 1 });
+            memoriser(null);
+            if (rang + 2 === nombre) lire(false);
+          }, 5200)
+        : undefined;
+    return () => {
+      clearTimeout(minuterie);
+      document.removeEventListener("visibilitychange", suspendre);
+    };
+  }, [lecture, nombre, prete, rang, suivante]);
+
   function montrer(cible: number, direction: number) {
+    lire(false);
     agrandir(false);
     choisir({ indice: indices[(cible + nombre) % nombre], sens: doux ? 0 : direction });
   }
@@ -70,6 +96,7 @@ export function Visionneuse({ vues, depart, fermer, indices = vues.map((_, i) =>
   function basculerZoom() {
     const cadre = scene.current;
     if (!cadre) return;
+    lire(false);
     agrandir(!zoom);
     if (!zoom) {
       cadre.focus({ preventScroll: true });
@@ -119,12 +146,29 @@ export function Visionneuse({ vues, depart, fermer, indices = vues.map((_, i) =>
         }
       }}
     >
-      <div className={styles.visite}>
+      <div className={styles.visite} data-lecture={lecture || undefined}>
         <div className={styles.entete}>
           <p className={styles.compte}>
             {etiquette(rang + 1)} / {etiquette(nombre)}
           </p>
           {titre && <p className={styles.chapitre}>{titre}</p>}
+          {nombre > 1 && (
+            <button
+              type="button"
+              className={styles.projection}
+              aria-label={lecture ? "Mettre le diaporama en pause" : "Lancer le diaporama"}
+              title={lecture ? "Pause" : "Diaporama"}
+              onClick={() => {
+                agrandir(false);
+                lire(!lecture);
+              }}
+            >
+              <svg viewBox="0 0 22 22" width="20" height="20" fill="currentColor" aria-hidden="true">
+                <path d={lecture ? "M5 4h4v14H5zM13 4h4v14h-4z" : "M6 3l13 8-13 8z"} />
+              </svg>
+              <span>{lecture ? "Pause" : "Diaporama"}</span>
+            </button>
+          )}
           <button
             type="button"
             className={styles.zoom}
@@ -158,14 +202,28 @@ export function Visionneuse({ vues, depart, fermer, indices = vues.map((_, i) =>
             geste.current = null;
           }}
         >
+          {lecture && (
+            <Image
+              key={suivante}
+              src={vues[suivante].image}
+              alt=""
+              aria-hidden="true"
+              fill
+              sizes="100vw"
+              loading="eager"
+              className={styles.tampon}
+              onLoad={() => memoriser(suivante)}
+              onError={() => lire(false)}
+            />
+          )}
           <AnimatePresence initial={false}>
             <motion.div
               key={indice}
               className={styles.image}
-              initial={sens ? { opacity: 0, x: sens * 22 } : false}
+              initial={sens && !doux ? { opacity: 0, x: lecture ? 0 : sens * 22 } : false}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, transition: { duration: doux ? 0 : 0.18 } }}
-              transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+              exit={{ opacity: 0, transition: { duration: doux ? 0 : lecture ? 0.68 : 0.18 } }}
+              transition={{ duration: doux ? 0 : lecture ? 0.72 : 0.38, ease: [0.16, 1, 0.3, 1] }}
             >
               <Image
                 src={vue.image}
@@ -180,7 +238,7 @@ export function Visionneuse({ vues, depart, fermer, indices = vues.map((_, i) =>
             </motion.div>
           </AnimatePresence>
         </div>
-        <div className={styles.legende} aria-live="polite" aria-atomic="true">
+        <div className={styles.legende} aria-live={lecture ? "off" : "polite"} aria-atomic="true">
           <h3>
             <span className="sr-only">
               {rang + 1} sur {nombre}.{" "}
