@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useAnimate } from "motion/react-mini";
+import { useEffect, useRef, useState } from "react";
 import { PRESENCE } from "./agence-data";
 import { limites, voisins } from "./contours";
 import styles from "./implantations.module.css";
@@ -8,10 +9,33 @@ import styles from "./implantations.module.css";
 type Projet = { titre: string; slug: string; pays?: string; lieu?: string };
 
 export function Implantations({ projets }: { projets: Projet[] }) {
-  const [actif, choisir] = useState("ci");
+  const [actif, choisir] = useState<"ci" | "bf">("ci");
+  const [ensemble, animer] = useAnimate<HTMLDivElement>();
+  const precedent = useRef(actif);
+  useEffect(() => {
+    if (precedent.current === actif) return;
+    precedent.current = actif;
+    const doux = matchMedia("(prefers-reduced-motion: reduce)");
+    if (doux.matches) return;
+    const trace = animer("[data-contour]", { strokeDashoffset: [1, 0], opacity: [1, 1, 0] }, { duration: 0.58, ease: "easeOut" });
+    const lignes = animer(
+      '[data-actif="true"] :is(h3, li)',
+      { transform: ["translateY(8px)", "translateY(0px)"], opacity: [0.62, 1] },
+      { duration: 0.32, ease: [0.16, 1, 0.3, 1], delay: (i) => Math.min(i, 5) * 0.035 },
+    );
+    const terminer = () => {
+      trace.cancel();
+      lignes.cancel();
+    };
+    doux.addEventListener("change", terminer);
+    return () => {
+      doux.removeEventListener("change", terminer);
+      terminer();
+    };
+  }, [actif, animer]);
   const pays = PRESENCE.map((p) => ({ ...p, id: p.indicatif === "+225" ? ("ci" as const) : ("bf" as const) }));
   return (
-    <div className={styles.ensemble}>
+    <div ref={ensemble} className={styles.ensemble}>
       <div className={styles.tete}>
         <h2 id="presence-titre">Nos projets, pays par pays</h2>
         <p>
@@ -34,6 +58,18 @@ export function Implantations({ projets }: { projets: Projet[] }) {
               </g>
             );
           })}
+          <path
+            data-contour=""
+            d={limites[actif]}
+            pathLength="1"
+            strokeDasharray="1"
+            fill="none"
+            stroke="var(--color-kaia-vert)"
+            strokeWidth="3"
+            strokeLinejoin="round"
+            pointerEvents="none"
+            opacity="0"
+          />
         </svg>
       </div>
       <div className={styles.contenu}>

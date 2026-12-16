@@ -152,15 +152,6 @@
   .carte text {
     transition: fill 320ms var(--ease-kaia);
   }
-  .liste[data-actif="true"] {
-    animation: apparition 300ms var(--ease-kaia);
-  }
-  @keyframes apparition {
-    from {
-      translate: 0 6px;
-      opacity: 0.7;
-    }
-  }
 }
 @media (max-width: 820px) {
   .ensemble {
