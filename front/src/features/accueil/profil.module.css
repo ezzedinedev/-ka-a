@@ -43,8 +43,8 @@
 .option {
   position: relative;
   z-index: 1;
-  height: 2.5rem;
-  padding-inline: 1.125rem;
+  min-height: 2.75rem;
+  padding-inline: clamp(0.625rem, 1vw, 1.125rem);
   border: 0;
   border-radius: 999px;
   background: none;
@@ -65,7 +65,7 @@
 
 @media (max-width: 380px) {
   .option {
-    padding-inline: 0.875rem;
+    padding-inline: 0.55rem;
     font-size: 0.875rem;
   }
 }

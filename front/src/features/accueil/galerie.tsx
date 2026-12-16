@@ -78,10 +78,10 @@ export function GalerieProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const html = document.documentElement;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setAuto(!reduced.matches && !("splashCtrl" in html.dataset));
+    const update = () => setAuto(!reduced.matches && html.dataset.splash !== "full" && html.dataset.splash !== "short");
     update();
     const observer = new MutationObserver(update);
-    observer.observe(html, { attributes: true, attributeFilter: ["data-splash-ctrl"] });
+    observer.observe(html, { attributes: true, attributeFilter: ["data-splash"] });
     reduced.addEventListener("change", update);
     return () => {
       observer.disconnect();
@@ -114,7 +114,10 @@ export function GalerieVues({ premier }: { premier: ReactNode }) {
     let vivant = true;
     void import("./plan-vivant").then(({ creerPlanVivant }) => {
       if (!vivant || !canevas.current) return;
-      const images = VUES.map((v) => ({ url: v.src.src, centre: v.centre }));
+      // Réutiliser les fichiers déjà choisis par le navigateur pour la galerie.
+      const photos = canevas.current.parentElement?.querySelectorAll("img");
+      if (!photos || photos.length !== VUES.length) return;
+      const images = VUES.map((v, i) => ({ photo: photos[i], centre: v.centre }));
       moteur.current = creerPlanVivant(canevas.current, images, affichee.current, () => {});
     });
     return () => {

@@ -103,7 +103,7 @@ void main() {
   couleur = vec4(c, 1.0);
 }`;
 
-export type Image = { url: string; centre: [number, number] };
+export type Image = { photo: HTMLImageElement; centre: [number, number] };
 
 export type PlanVivant = {
   /** Joue le passage vers la vue `vers` (l'ancienne est celle affichée). `ouverture` : depuis le papier. */
@@ -149,13 +149,15 @@ export function creerPlanVivant(canevas: HTMLCanvasElement, images: readonly Ima
   gl.uniform1i(u("uNouvelle"), 1);
 
   // Textures chargées à la demande, réduites à 1600 px de large au plus.
-  const textures = new Map<number, Promise<{ tex: WebGLTexture; l: number; h: number }>>();
+  const textures = new Map<number, Promise<{ tex: WebGLTexture; l: number; h: number } | null>>();
+  let disponible = true;
   const charger = (i: number) => {
     let t = textures.get(i);
     if (!t) {
-      t = fetch(images[i].url)
-        .then((r) => r.blob())
-        .then((b) => createImageBitmap(b))
+      const { photo } = images[i];
+      t = photo
+        .decode()
+        .then(() => createImageBitmap(photo))
         .then(async (bmp) => {
           const l = Math.min(1600, bmp.width);
           const h = Math.round((bmp.height * l) / bmp.width);
@@ -163,11 +165,19 @@ export function creerPlanVivant(canevas: HTMLCanvasElement, images: readonly Ima
           const tex = gl.createTexture()!;
           gl.bindTexture(gl.TEXTURE_2D, tex);
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, petit);
+          if (petit !== bmp) petit.close();
+          bmp.close();
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
           return { tex, l, h };
+        })
+        .catch(() => {
+          // Une rotation peut interrompre le décodage. La galerie HTML prend le relais.
+          disponible = false;
+          delete canevas.dataset.visible;
+          return null;
         });
       textures.set(i, t);
     }
@@ -198,7 +208,10 @@ export function creerPlanVivant(canevas: HTMLCanvasElement, images: readonly Ima
 
   const dessiner = async () => {
     const [A, N] = await Promise.all([charger(etat.a), charger(etat.n)]);
-    if (detruit) return;
+    if (detruit || !A || !N) {
+      delete canevas.dataset.visible;
+      return;
+    }
     const ratio = ajuster();
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, A.tex);
@@ -221,6 +234,7 @@ export function creerPlanVivant(canevas: HTMLCanvasElement, images: readonly Ima
 
   const boucle = () => {
     image = 0;
+    if (!disponible || detruit) return;
     rayon += (cibleRayon - rayon) * 0.18;
     if (Math.abs(cibleRayon - rayon) < 0.5) rayon = cibleRayon;
     void dessiner();
@@ -243,8 +257,8 @@ export function creerPlanVivant(canevas: HTMLCanvasElement, images: readonly Ima
       const anciennePrise = actuelle;
       const debutAncienne = debutVue;
       actuelle = vers;
-      await Promise.all([charger(anciennePrise), charger(vers)]);
-      if (detruit) return;
+      const [avant, apres] = await Promise.all([charger(anciennePrise), charger(vers)]);
+      if (detruit || !disponible || !avant || !apres) return;
       debutVue = performance.now();
       Object.assign(etat, { a: anciennePrise, n: vers, sansAncienne: ouverture ? 1 : 0, progres: 0, debutAncienne });
       enCours = true;
@@ -272,7 +286,7 @@ export function creerPlanVivant(canevas: HTMLCanvasElement, images: readonly Ima
     detruire() {
       detruit = true;
       cancelAnimationFrame(image);
-      textures.forEach((t) => t.then(({ tex }) => gl.deleteTexture(tex)).catch(() => {}));
+      textures.forEach((t) => t.then((texture) => texture && gl.deleteTexture(texture.tex)));
       gl.deleteBuffer(tampon);
       gl.deleteProgram(prog);
     },
