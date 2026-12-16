@@ -109,7 +109,7 @@
 
 /* ---------- 1. L'ouverture ----------
  * Une scène : le cadre à encoches presque plein écran, la barre de navigation posée dedans, la
- * photo d'un chantier livré, le titre centré dans le tiers bas, la devise et deux actions.
+ * photo d'un chantier livré, le titre centré dans le tiers bas, la devise et l’action principale.
  * L'encoche du bas porte la légende réelle de la photo et mène au projet.
  * Au chargement, le cadre s'ouvre (rognage), la photo se pose et les mots montent ; au défilement,
  * la photo glisse un peu dans son cadre (Cadre « parallaxe »). Mode doux : rien ne bouge.
@@ -210,24 +210,6 @@
   margin-top: 0.5rem;
 }
 
-.lireMot {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: white;
-  text-decoration: underline;
-  text-underline-offset: 0.35em;
-}
-.lireMot:hover {
-  text-decoration-thickness: 2px;
-}
-.lireMot:focus-visible {
-  outline: 2px solid white;
-  outline-offset: 0.25rem;
-}
 @media (max-width: 767px) {
   .scene {
     min-height: 39rem;

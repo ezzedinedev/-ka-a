@@ -69,7 +69,7 @@ function motsDuTitre(titre: string): [string, boolean][] {
 
 /**
  * « L'agence » (cahier des charges §3.2) :
- * 1. l'ouverture : un chantier livré en plein cadre, la barre posée dedans, le titre et deux actions ;
+ * 1. l'ouverture : un chantier livré en plein cadre, la barre posée dedans, le titre et l’action principale ;
  * 2. la conviction sur un diptyque : un chantier livré, puis un projet à l'étude qui gagne le cadre ;
  * 3. l'histoire, trois chapitres : l'image reste à l'écran et change à chaque chapitre ;
  * 4. les huit métiers en planche de photos : celle qu'on survole s'ouvre comme une lame ;
@@ -186,22 +186,6 @@ export default async function Agence() {
                       <Fleche />
                     </span>
                   </Link>
-                  <a className={styles.lireMot} href="#mot-du-directeur">
-                    Lire le mot du PDG
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 20 20"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M10 3v14m-6-6 6 6 6-6" />
-                    </svg>
-                  </a>
                 </div>
               </div>
             </Cadre>
