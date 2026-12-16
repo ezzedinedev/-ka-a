@@ -279,3 +279,37 @@
     opacity: 0;
   }
 }
+
+/*
+ * Téléphone et tablette (liste fixe, sans [data-sequence]) : chaque engagement entre au rythme du
+ * défilement, le chiffre un peu après la ligne. Rien sans mode mouvement ni sans prise en charge.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .engagements:not([data-sequence]) .engagement {
+      animation: engagement-entre linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+
+    .engagements:not([data-sequence]) .numero {
+      animation: engagement-chiffre linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 90%;
+    }
+  }
+}
+
+@keyframes engagement-entre {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+
+@keyframes engagement-chiffre {
+  from {
+    opacity: 0;
+    translate: 0 60%;
+  }
+}
