@@ -1,6 +1,7 @@
 import * as T from "three";
 import { construire } from "./villa";
 import { borner, depart, type Reglages, type Matiere } from "./visite";
+import { preparerScene } from "../preparer-scene";
 
 export type SceneVilla = ReturnType<typeof creerScene>;
 
@@ -112,8 +113,11 @@ export function creerScene(
   let regard = { angle: 0, hauteur: 0 };
   let ombres = "";
   let selection: Matiere | null = null;
+  // Aucun rendu avant la fin de la compilation : elle se fait hors du fil principal.
+  let compilee = false;
+  let detruite = false;
   function demander() {
-    if (!document.hidden && visible && !image) image = requestAnimationFrame(dessiner);
+    if (compilee && !document.hidden && visible && !image) image = requestAnimationFrame(dessiner);
   }
   function dessiner(temps: number) {
     image = 0;
@@ -213,8 +217,15 @@ export function creerScene(
   presence.observe(canvas);
   document.addEventListener("visibilitychange", demander);
   mesurer();
+  const prete = preparerScene(rendu, scene, camera).then(() => {
+    if (detruite) return;
+    compilee = true;
+    demander();
+  });
   const rayon = new T.Raycaster();
   return {
+    /** Tenue quand la scène peut s’afficher sans attendre ses shaders. */
+    prete,
     regler(etat: Reglages, matiere: Matiere | null, metier = "", variante = 0) {
       if (decor) {
         decor(metier, variante);
@@ -249,6 +260,7 @@ export function creerScene(
       return pieces.find((p) => p.objets === impact?.object)?.matiere;
     },
     detruire() {
+      detruite = true;
       cancelAnimationFrame(image);
       presence.disconnect();
       tailleVue.disconnect();

@@ -39,6 +39,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
+import { preparerScene } from "./preparer-scene";
 
 export type OptionsMaquette = {
   doux: boolean;
@@ -53,6 +54,8 @@ export type Maquette = {
   suivre: (p: number) => void;
   mesurer: () => void;
   detruire: () => void;
+  /** Tenue quand les shaders sont compilés : la maquette peut remplacer son image de repli. */
+  prete: Promise<void>;
 };
 
 const NUIT = "#0b1a4a";
@@ -465,6 +468,7 @@ export function creerMaquette(canvas: HTMLCanvasElement, o: OptionsMaquette): Ma
   let recul = 1;
   let visible = false;
   let detruit = false;
+  let compilee = false;
   let image = 0;
   let avant = 0;
   let derniereLumiere = -1;
@@ -599,7 +603,7 @@ export function creerMaquette(canvas: HTMLCanvasElement, o: OptionsMaquette): Ma
     // « Haut » de l'image = l'avant au sol : continu de la vue en plan à la perspective.
     camera.up.set(-Math.sin(azi), 0, -Math.cos(azi));
     camera.lookAt(cible);
-    renderer.render(scene, camera);
+    if (compilee) renderer.render(scene, camera);
   }
 
   const mesurer = () => {
@@ -651,8 +655,14 @@ export function creerMaquette(canvas: HTMLCanvasElement, o: OptionsMaquette): Ma
   });
   vue.observe(canvas);
   mesurer();
+  const prete = preparerScene(renderer, scene, camera).then(() => {
+    if (detruit) return;
+    compilee = true;
+    dessiner();
+  });
 
   return {
+    prete,
     suivre(p) {
       // Une pause sur chaque étape, la transformation se fait entre deux.
       const x = borne(p) * (NB - 1);

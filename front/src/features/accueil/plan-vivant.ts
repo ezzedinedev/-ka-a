@@ -118,8 +118,8 @@ const DUREE_MS = 1700;
 function compiler(gl: WebGL2RenderingContext, type: number, source: string) {
   const s = gl.createShader(type)!;
   gl.shaderSource(s, source);
+  // Le statut est lu après l’édition des liens : le lire ici bloquerait la page.
   gl.compileShader(s);
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? "shader");
   return s;
 }
 
@@ -132,21 +132,43 @@ function echelleAuTemps(ms: number) {
 export function creerPlanVivant(canevas: HTMLCanvasElement, images: readonly Image[], depart: number, surFin: () => void): PlanVivant | null {
   const gl = canevas.getContext("webgl2", { antialias: false, alpha: false, premultipliedAlpha: false, powerPreference: "low-power" });
   if (!gl) return null;
+  let detruit = false;
+  // Avec KHR_parallel_shader_compile, la compilation se fait hors du fil principal :
+  // on attend qu’elle soit finie avant de lire son résultat.
+  const parallele = gl.getExtension("KHR_parallel_shader_compile");
   const prog = gl.createProgram()!;
-  gl.attachShader(prog, compiler(gl, gl.VERTEX_SHADER, SOMMETS));
-  gl.attachShader(prog, compiler(gl, gl.FRAGMENT_SHADER, FRAGMENTS));
+  const shaders = [compiler(gl, gl.VERTEX_SHADER, SOMMETS), compiler(gl, gl.FRAGMENT_SHADER, FRAGMENTS)];
+  shaders.forEach((s) => gl.attachShader(prog, s));
   gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
-  gl.useProgram(prog);
   const tampon = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, tampon);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const lieu = gl.getAttribLocation(prog, "p");
-  gl.enableVertexAttribArray(lieu);
-  gl.vertexAttribPointer(lieu, 2, gl.FLOAT, false, 0, 0);
-  const u = (n: string) => gl.getUniformLocation(prog, n);
-  gl.uniform1i(u("uAncienne"), 0);
-  gl.uniform1i(u("uNouvelle"), 1);
+  const noms = ["uTaille", "uTailleA", "uTailleN", "uCentreA", "uCentreN", "uEchelleA", "uEchelleN", "uProgres", "uSansAncienne", "uSouris", "uLoupe"] as const;
+  const u = {} as Record<(typeof noms)[number], WebGLUniformLocation | null>;
+  const lie = new Promise<boolean>((fin) => {
+    const verifier = () => {
+      if (detruit) return fin(false);
+      if (parallele && !gl.getProgramParameter(prog, parallele.COMPLETION_STATUS_KHR)) return void setTimeout(verifier, 16);
+      fin(Boolean(gl.getProgramParameter(prog, gl.LINK_STATUS)));
+    };
+    setTimeout(verifier, 0);
+  }).then((ok) => {
+    shaders.forEach((s) => gl.deleteShader(s));
+    if (!ok || detruit) {
+      // La galerie HTML reste affichée.
+      disponible = false;
+      delete canevas.dataset.visible;
+      return false;
+    }
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, tampon);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const lieu = gl.getAttribLocation(prog, "p");
+    gl.enableVertexAttribArray(lieu);
+    gl.vertexAttribPointer(lieu, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform1i(gl.getUniformLocation(prog, "uAncienne"), 0);
+    gl.uniform1i(gl.getUniformLocation(prog, "uNouvelle"), 1);
+    for (const n of noms) u[n] = gl.getUniformLocation(prog, n);
+    return true;
+  });
 
   // Textures chargées à la demande, réduites à 1600 px de large au plus.
   const textures = new Map<number, Promise<{ tex: WebGLTexture; l: number; h: number } | null>>();
@@ -191,7 +213,6 @@ export function creerPlanVivant(canevas: HTMLCanvasElement, images: readonly Ima
   let cibleRayon = 0;
   let enCours = false;
   let image = 0;
-  let detruit = false;
   const etat = { progres: 1, sansAncienne: 0, a: depart, n: depart, debutAncienne: debutVue };
 
   const ajuster = () => {
@@ -207,7 +228,8 @@ export function creerPlanVivant(canevas: HTMLCanvasElement, images: readonly Ima
   };
 
   const dessiner = async () => {
-    const [A, N] = await Promise.all([charger(etat.a), charger(etat.n)]);
+    const [pret, A, N] = await Promise.all([lie, charger(etat.a), charger(etat.n)]);
+    if (!pret) return;
     if (detruit || !A || !N) {
       delete canevas.dataset.visible;
       return;
@@ -218,17 +240,17 @@ export function creerPlanVivant(canevas: HTMLCanvasElement, images: readonly Ima
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, N.tex);
     const now = performance.now();
-    gl.uniform2f(u("uTaille"), canevas.width, canevas.height);
-    gl.uniform2f(u("uTailleA"), A.l, A.h);
-    gl.uniform2f(u("uTailleN"), N.l, N.h);
-    gl.uniform2f(u("uCentreA"), ...images[etat.a].centre);
-    gl.uniform2f(u("uCentreN"), ...images[etat.n].centre);
-    gl.uniform1f(u("uEchelleA"), echelleAuTemps(now - etat.debutAncienne));
-    gl.uniform1f(u("uEchelleN"), echelleAuTemps(now - debutVue));
-    gl.uniform1f(u("uProgres"), etat.progres);
-    gl.uniform1f(u("uSansAncienne"), etat.sansAncienne);
-    gl.uniform2f(u("uSouris"), (souris?.[0] ?? -999) * ratio, (souris?.[1] ?? -999) * ratio);
-    gl.uniform1f(u("uLoupe"), rayon * ratio);
+    gl.uniform2f(u.uTaille, canevas.width, canevas.height);
+    gl.uniform2f(u.uTailleA, A.l, A.h);
+    gl.uniform2f(u.uTailleN, N.l, N.h);
+    gl.uniform2f(u.uCentreA, ...images[etat.a].centre);
+    gl.uniform2f(u.uCentreN, ...images[etat.n].centre);
+    gl.uniform1f(u.uEchelleA, echelleAuTemps(now - etat.debutAncienne));
+    gl.uniform1f(u.uEchelleN, echelleAuTemps(now - debutVue));
+    gl.uniform1f(u.uProgres, etat.progres);
+    gl.uniform1f(u.uSansAncienne, etat.sansAncienne);
+    gl.uniform2f(u.uSouris, (souris?.[0] ?? -999) * ratio, (souris?.[1] ?? -999) * ratio);
+    gl.uniform1f(u.uLoupe, rayon * ratio);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 

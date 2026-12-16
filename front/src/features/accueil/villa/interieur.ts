@@ -1,6 +1,7 @@
 import * as T from "three";
 import { construire } from "./villa";
 import { borner } from "./visite";
+import { preparerScene } from "../preparer-scene";
 
 // Positions à hauteur du regard dans la villa, point visé et champ vertical en degrés.
 const stations = [
@@ -151,8 +152,10 @@ export function visiter(toile: HTMLCanvasElement) {
     avant = 0,
     salle = 0;
   const doux = matchMedia("(prefers-reduced-motion: reduce)");
+  let compilee = false,
+    detruite = false;
   function demander() {
-    if (!image && !document.hidden) image = requestAnimationFrame(dessiner);
+    if (compilee && !image && !document.hidden) image = requestAnimationFrame(dessiner);
   }
   function dessiner(t: number) {
     image = 0;
@@ -192,10 +195,17 @@ export function visiter(toile: HTMLCanvasElement) {
   tailleVue.observe(toile);
   document.addEventListener("visibilitychange", demander);
   placer(0);
+  const prete = preparerScene(rendu, scene, camera).then(() => {
+    if (detruite) return;
+    compilee = true;
+    demander();
+  });
   return {
+    prete,
     placer,
     regarder,
     detruire() {
+      detruite = true;
       cancelAnimationFrame(image);
       tailleVue.disconnect();
       document.removeEventListener("visibilitychange", demander);

@@ -84,6 +84,9 @@ export function Atelier() {
           const { creerScene } = await import("./scene");
           if (annule) return;
           moteur.current = creerScene(canvas, gl);
+          // L’image de repli reste affichée pendant la compilation des shaders.
+          await moteur.current.prete;
+          if (annule) return;
           avancer();
           orienter();
           disponible(true);

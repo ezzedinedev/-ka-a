@@ -36,8 +36,12 @@ export function Exploration({ slug }: { slug: string }) {
         if (!actif) return;
         const contexte = canvas.getContext("webgl2", { antialias: true, alpha: true });
         if (!contexte) return perte();
-        modele = creerMaquette(canvas, contexte);
-        changer(modele);
+        const pret = creerMaquette(canvas, contexte);
+        modele = pret;
+        // Le dessin reste affiché jusqu’à ce que les shaders soient compilés.
+        return pret.prete.then(() => {
+          if (actif) changer(pret);
+        });
       })
       .catch(perte);
     return () => {

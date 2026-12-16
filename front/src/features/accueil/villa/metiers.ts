@@ -88,6 +88,7 @@ export function creerMaquette(canvas: HTMLCanvasElement, contexte: WebGL2Renderi
       reglages = { ...reglages, angle: reglages.angle + pas };
       scene.orienter(reglages.angle, reglages.hauteur);
     },
+    prete: scene.prete,
     detruire: scene.detruire,
   };
 }

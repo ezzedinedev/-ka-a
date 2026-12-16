@@ -87,7 +87,9 @@ export function Demarche() {
               },
             });
             maquette.current.suivre(avancement(el));
-            setPret(true);
+            return maquette.current.prete.then(() => {
+              if (!annule) setPret(true);
+            });
           })
           .catch(() => {
             if (!annule) setPerdu(true);

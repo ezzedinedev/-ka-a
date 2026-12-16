@@ -14,6 +14,7 @@ import {
   CircleGeometry,
   Color,
   CylinderGeometry,
+  DataTexture,
   DirectionalLight,
   DoubleSide,
   Fog,
@@ -33,6 +34,7 @@ import {
   WebGLRenderer,
   type Texture,
 } from "three";
+import { preparerScene } from "./preparer-scene";
 
 export type Tirage = { url: (largeur: number) => string; largeur: number; hauteur: number };
 
@@ -194,6 +196,13 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
   // Un tableau occupe au plus la moitié de la largeur de l’écran : 1200 px suffisent, 828 sur mobile.
   const largeurTexture = canvas.clientWidth > 1000 ? 1200 : 828;
   const anisotropie = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  // Texture blanche d’attente : le programme « avec image » est compilé dès le départ,
+  // l’arrivée d’une photo change seulement de texture, sans nouvelle compilation.
+  const attente = garder(new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1));
+  attente.needsUpdate = true;
+  let compilee = false;
+  let signalerCompilee = () => {};
+  const compilation = new Promise<void>((tenir) => (signalerCompilee = tenir));
   const geoRepere = garder(new PlaneGeometry(0.035, 0.7));
   let premiere = false;
   let detruit = false;
@@ -225,7 +234,7 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
     groupe.add(cadre);
 
     const geoImage = garder(segment(R, H, l));
-    const image = garder(new MeshBasicMaterial({ color: "#dde2e9", side: BackSide }));
+    const image = garder(new MeshBasicMaterial({ color: "#dde2e9", map: attente, side: BackSide }));
     const plan = new Mesh(geoImage, image);
     plan.position.z = R;
     plan.userData.i = i;
@@ -236,7 +245,7 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
     reflet.position.copy(groupe.position);
     reflet.rotation.y = -a;
     salle.add(reflet);
-    const miroir = garder(new MeshBasicMaterial({ color: "#dde2e9", alphaMap: fondu, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide }));
+    const miroir = garder(new MeshBasicMaterial({ color: "#dde2e9", map: attente, alphaMap: fondu, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide }));
     const copie = new Mesh(geoImage, miroir);
     copie.position.z = R;
     copie.scale.y = -1;
@@ -275,13 +284,15 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
       for (const m of [image, miroir]) {
         m.map = tex;
         m.color.set("#ffffff");
-        m.needsUpdate = true;
       }
-      if (!premiere) {
-        premiere = true;
-        o.onPret();
-      }
-      demander();
+      void compilation.then(() => {
+        if (detruit) return;
+        if (!premiere) {
+          premiere = true;
+          o.onPret();
+        }
+        demander();
+      });
     });
 
     return { groupe, reflet, image, miroir, ombre: matOmbre, repere };
@@ -399,7 +410,7 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
     // Un peu au-dessus des tirages, le regard légèrement plongeant : on voit le sol de la salle.
     camera.position.set(parallaxe.cx * 0.45, 0.9 + parallaxe.cy * 0.2, distance - R);
     camera.lookAt(0, 0.05, -R);
-    renderer.render(scene, camera);
+    if (compilee) renderer.render(scene, camera);
   }
 
   /* ---------- Taille ---------- */
@@ -479,6 +490,12 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
   vue.observe(canvas);
 
   mesurer();
+  void preparerScene(renderer, scene, camera).then(() => {
+    if (detruit) return;
+    compilee = true;
+    signalerCompilee();
+    dessiner();
+  });
 
   return {
     suivre(p) {

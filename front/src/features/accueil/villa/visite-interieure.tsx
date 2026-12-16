@@ -30,8 +30,11 @@ export function VisiteInterieure({ fermer }: { fermer: () => void }) {
     import("./interieur")
       .then(({ visiter }) => {
         if (!actif) return;
-        scene = visiter(canvas);
-        charger(scene);
+        const visite = visiter(canvas);
+        scene = visite;
+        return visite.prete.then(() => {
+          if (actif) charger(visite);
+        });
       })
       .catch(perte);
     return () => {
