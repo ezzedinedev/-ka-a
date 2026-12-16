@@ -33,6 +33,7 @@ export function Atelier() {
   const [lecture, lire] = useState(false);
   const reprise = useRef(0);
   const [matiere, decrire] = useState<Matiere | null>(null);
+  const details = useRef<HTMLDivElement>(null);
   const [guide, ouvrir] = useState(false);
   const { vue, heure, construction, zoom } = etat;
   const plan = vue === "plan";
@@ -248,6 +249,16 @@ export function Atelier() {
     agrandir(!immersion);
   }
 
+  // La rangée des détails défile sur un panneau étroit : le détail choisi revient au centre.
+  useEffect(() => {
+    const boite = details.current;
+    const actif = boite?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!boite || !actif || boite.scrollWidth <= boite.clientWidth) return;
+    const gauche = actif.offsetLeft - boite.offsetLeft - (boite.clientWidth - actif.offsetWidth) / 2;
+    const doux = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    boite.scrollTo({ left: Math.max(0, gauche), behavior: doux ? "auto" : "smooth" });
+  }, [matiere, guide]);
+
   return (
     <section
       ref={bloc}
@@ -330,16 +341,13 @@ export function Atelier() {
               <div className={styles.explication} aria-live="polite">
                 {guide ? (
                   <>
-                    <label className={styles.choix}>
-                      Détail architectural
-                      <select value={matiere || "bois"} onChange={(e) => decrire(e.target.value as Matiere)}>
-                        {Object.entries(matieres).map(([cle, [nom]]) => (
-                          <option value={cle} key={cle}>
-                            {nom}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                    <div ref={details} className={styles.choix} role="group" aria-label="Détail architectural">
+                      {(Object.keys(matieres) as Matiere[]).map((cle) => (
+                        <button type="button" key={cle} aria-pressed={(matiere || "bois") === cle} onClick={() => decrire(cle)}>
+                          {matieres[cle][0]}
+                        </button>
+                      ))}
+                    </div>
                     <p>{matieres[matiere || "bois"][1]}</p>
                   </>
                 ) : (

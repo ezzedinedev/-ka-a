@@ -127,7 +127,6 @@
   border: 1px solid var(--bord);
 }
 .section button,
-.choix select,
 .section input {
   cursor: pointer;
 }
@@ -237,18 +236,43 @@
 }
 .choix {
   display: flex;
-  flex-direction: column;
-  font-size: 0.85rem;
-  color: var(--secondaire);
-  margin-bottom: 0.5rem;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  /* Le bord droit s’efface : on comprend que la rangée continue. */
+  mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), transparent);
+  padding-right: 1.5rem;
 }
-.choix select {
+.choix::-webkit-scrollbar {
+  display: none;
+}
+.choix button {
+  flex: none;
+  scroll-snap-align: start;
   min-height: 2.75rem;
+  padding-inline: 0.95rem;
+  border: 1px solid var(--bord);
+  border-radius: 99rem;
   background: var(--fond);
   color: var(--texte);
-  font-size: 1rem;
-  font-weight: 700;
-  border-bottom: 1px solid var(--bord);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s var(--ease-kaia),
+    border-color 0.2s var(--ease-kaia),
+    color 0.2s var(--ease-kaia);
+}
+.choix button:hover {
+  border-color: var(--accent);
+}
+.choix button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--fond);
 }
 .invitation {
   grid-area: action;
