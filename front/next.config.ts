@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
   // Développement seulement : laisse charger les scripts du serveur local à travers un tunnel ngrok.
   allowedDevOrigins: ["*.ngrok-free.dev", "*.ngrok-free.app", "*.ngrok.app"],
   partialPrefetching: true,
+  experimental: {
+    // Le CSS est écrit dans la page au lieu de trois fichiers à télécharger avant le premier affichage.
+    inlineCss: true,
+  },
   async redirects() {
     const origine = process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL) : undefined;
     const regles = [];
