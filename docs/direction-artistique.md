@@ -1,6 +1,6 @@
 # KAÏA — Du trait à la réalité
 
-**Proposition du 16 décembre 2026 · Site vitrine · Avant réalisation**
+**Proposition du 16 décembre 2026 · Site vitrine · Première prévisualisation locale**
 
 Le site est en production sur [cabinetkaia.com](https://cabinetkaia.com/). Ce document décrit une piste à essayer en prévisualisation. Il ne vaut pas autorisation de publier.
 
@@ -114,12 +114,37 @@ Les mesures [de l’audit précédent](audit-experience.md) ont été obtenues e
 
 ## 7. Ordre de travail
 
-- [ ] Capturer la version en ligne et relever les mesures de départ. Garder une copie de référence.
-- [ ] Préparer une prévisualisation locale séparée de la production.
-- [ ] Montrer ensemble le splash et le premier écran, avec une variante mobile et une version sans mouvement.
+- [x] Capturer la version en ligne et relever les mesures de départ. Garder une copie de référence.
+- [x] Préparer une prévisualisation locale séparée de la production.
+- [x] Montrer ensemble le splash et le premier écran, avec une variante mobile et une version sans mouvement.
 - [ ] Comparer le triptyque actuel et le prototype de la villa sur deux métiers. Vérifier au clavier, au toucher et sans WebGL.
 - [ ] Finaliser les huit vues si la lecture est claire et les performances préservées. Conserver le triptyque comme solution de repli.
 - [ ] Relire les écrans à 390, 1 024 et 1 440 px. Contrôler les contrastes, les cibles tactiles de 44 px, le focus, les liens directs, le mode doux et l’absence de débordement.
 - [ ] Tester la sortie du splash par clic, touche, geste et défilement. Vérifier le retour arrière, l’absence de JavaScript et le chargement lent.
 - [ ] Consigner les résultats, les captures et les écarts SEO éventuels. Préparer le retour à la version précédente.
 - [ ] Présenter la prévisualisation. Toute publication attend une instruction explicite « publie ».
+
+## 8. Première prévisualisation locale — 16 décembre 2026
+
+Le logo se dessine au centre et rejoint celui de la navigation. La séquence dure environ 1,75 s sur ordinateur et 0,81 s en version courte. Sur mobile, le premier ajustement de la taille de l’écran pouvait interrompre le tracé. La position de destination est désormais calculée après cet ajustement. Les gestes du visiteur interrompent toujours l’introduction.
+
+Pour revoir le mouvement, ouvrir l’accueil local avec `/?splash=full` ou `/?splash=short`. Le mode doux et l’économie de données restent prioritaires. L’adresse `/?splash=none` donne directement accès au premier écran.
+
+### Résultats du premier lot
+
+- Captures de référence de la page en ligne et comparaison entre deux compilations locales, avant et après modification. La référence locale correspond au commit `a8c32d2`.
+- Chromium à 390, 1 024 et 1 440 px. Le tracé est visible, puis le logo atteint les coordonnées et la largeur du logo de navigation. Contrôles complémentaires à 320 et 768 px.
+- Vérification des sorties par toucher, clic, molette et clavier, du retour dans le même onglet, des liens directs, du mode doux et de la page sans JavaScript. La version tactile a été testée en émulation.
+- Comparaison sans JavaScript des titres et paragraphes contrôlés, des liens, des textes alternatifs, des métadonnées, de l’adresse canonique et des données structurées de l’accueil. Aucun écart entre les deux compilations.
+- Les quatre vues, la pause, la reprise et le choix du profil ont été vérifiés. La loupe utilise l’image déjà décodée par le navigateur. La vignette conserve son propre fichier réduit.
+
+### Lighthouse mobile en local
+
+Médianes de trois passages valides par page et par version. Le SEO, l’accessibilité et les bonnes pratiques ont obtenu 100/100 sur les deux pages testées.
+
+| Page | Performance avant → après | Affichage du plus grand élément | Temps de blocage | Décalage visuel cumulé |
+| --- | --- | --- | --- | --- |
+| Accueil | 76 → 77 | 3,68 → 3,61 s | 546 → 462 ms | 0 → 0 |
+| Expertises | 80 → 73 | 3,91 → 3,95 s | 692 → 511 ms | 0,053 → 0,053 |
+
+Les résultats de la page Expertises, extérieure à ce premier lot, varient de 63 à 83 avant et de 70 à 80 après. Refaire la mesure à charge comparable avant de conclure sur cet écart. Les résultats locaux ne mesurent ni le classement dans les moteurs ni les conditions réelles des visiteurs.
