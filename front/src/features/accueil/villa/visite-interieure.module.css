@@ -88,6 +88,10 @@
   touch-action: none;
   cursor: grab;
 }
+.vue .transition {
+  opacity: 0;
+  pointer-events: none;
+}
 .vue canvas:active {
   cursor: grabbing;
 }

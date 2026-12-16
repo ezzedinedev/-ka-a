@@ -61,6 +61,48 @@ export function Expertises({ exemples }: { exemples: { slug: string; titre: stri
   const actif = liste[indice];
   const peut3d = useSceneDisponible();
   const [explorer, basculer] = useState(false);
+  const recommandation = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const bloc = recommandation.current;
+    const doux = matchMedia("(prefers-reduced-motion: reduce)");
+    if (!bloc || doux.matches || !("IntersectionObserver" in window)) return;
+
+    // Le profil se choisit en haut de page. Attendre que la réponse entre dans le champ de lecture.
+    let actif = true;
+    let passage: ReturnType<typeof import("motion/mini").animate> | undefined;
+    const observateur = new IntersectionObserver(
+      ([entree]) => {
+        if (!entree.isIntersecting) return;
+        observateur.disconnect();
+        const debut = performance.now();
+        import("motion/mini")
+          .then(({ animate }) => {
+            // Sur une connexion lente, ne plus déplacer un texte déjà en cours de lecture.
+            if (!actif || doux.matches || bloc.matches(":focus-within") || performance.now() - debut > 150) return;
+            passage = animate(
+              Array.from(bloc.children),
+              { opacity: [0.65, 1], transform: ["translateY(10px)", "translateY(0px)"] },
+              { duration: 0.38, delay: (i) => i * 0.055, ease: [0.16, 1, 0.3, 1] },
+            );
+          })
+          .catch(() => {
+            /* La recommandation est déjà lisible sans animation. */
+          });
+      },
+      { threshold: 0.15 },
+    );
+    const terminer = () => {
+      actif = false;
+      observateur.disconnect();
+      passage?.cancel();
+    };
+    observateur.observe(bloc);
+    doux.addEventListener("change", terminer);
+    return () => {
+      doux.removeEventListener("change", terminer);
+      terminer();
+    };
+  }, [profil]);
   const masque = useId();
   const rangee = useRef<HTMLDivElement>(null);
 
@@ -163,7 +205,7 @@ export function Expertises({ exemples }: { exemples: { slug: string; titre: stri
         </nav>
       </div>
       {piste && profil && (
-        <aside aria-label="Piste pour votre projet" className={styles.parcours}>
+        <aside ref={recommandation} aria-label="Piste pour votre projet" className={styles.parcours}>
           <h3>{piste.titre}</h3>
           {exemple && (
             <Link href={`/projets/${exemple.slug}`}>

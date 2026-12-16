@@ -8,6 +8,7 @@ type Moteur = ReturnType<typeof visiter>;
 export function VisiteInterieure({ fermer }: { fermer: () => void }) {
   const dialogue = useRef<HTMLDialogElement>(null);
   const toile = useRef<HTMLCanvasElement>(null);
+  const transition = useRef<HTMLCanvasElement>(null);
   const origine = useRef<{ x: number; y: number } | null>(null);
   const [moteur, charger] = useState<Moteur | null>(null);
   const [erreur, signaler] = useState(false);
@@ -47,7 +48,7 @@ export function VisiteInterieure({ fermer }: { fermer: () => void }) {
     };
   }, []);
   function aller(i: number) {
-    moteur?.placer(i);
+    moteur?.placer(i, transition.current);
     choisir(i);
   }
   return (
@@ -94,6 +95,7 @@ export function VisiteInterieure({ fermer }: { fermer: () => void }) {
             }}
             onLostPointerCapture={() => (origine.current = null)}
           />
+          <canvas ref={transition} className={styles.transition} aria-hidden="true" />
           {erreur ? (
             <p role="alert">La visite 3D est indisponible. Fermez la visite pour retrouver la maquette.</p>
           ) : (

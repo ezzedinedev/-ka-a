@@ -1,3 +1,4 @@
+import { animate } from "motion/mini";
 import * as T from "three";
 import { construire } from "./villa";
 import { borner } from "./visite";
@@ -178,7 +179,22 @@ export function visiter(toile: HTMLCanvasElement) {
     camera.updateProjectionMatrix();
     demander();
   }
-  function placer(i: number) {
+  let fondu: ReturnType<typeof animate> | undefined;
+  const terminerFondu = () => fondu?.cancel();
+  doux.addEventListener("change", terminerFondu);
+  function placer(i: number, transition?: HTMLCanvasElement | null) {
+    terminerFondu();
+    if (transition && i !== salle && !doux.matches) {
+      // Une seule copie de la vue sortante. Le GPU peut ensuite se consacrer à la nouvelle pièce.
+      const contexte = transition.getContext("2d");
+      if (contexte) {
+        transition.width = toile.width;
+        transition.height = toile.height;
+        rendu.render(scene, camera);
+        contexte.drawImage(toile, 0, 0);
+        fondu = animate(transition, { opacity: [1, 0] }, { duration: 0.38, ease: "easeInOut" });
+      }
+    }
     salle = i;
     const [x, y, z, a, b, c] = stations[i];
     camera.position.set(x, y, z);
@@ -206,6 +222,8 @@ export function visiter(toile: HTMLCanvasElement) {
     regarder,
     detruire() {
       detruite = true;
+      doux.removeEventListener("change", terminerFondu);
+      fondu?.cancel();
       cancelAnimationFrame(image);
       tailleVue.disconnect();
       document.removeEventListener("visibilitychange", demander);
