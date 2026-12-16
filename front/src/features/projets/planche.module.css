@@ -341,16 +341,17 @@
   transform: scale(0.96);
 }
 
-/* Les vignettes arrivent l'une après l'autre quand la planche entre à l'écran. */
+/* Les vignettes arrivent l'une après l'autre quand leur rangée entre à l'écran. Elles ont leur propre
+   déclencheur : l'image principale n'en porte plus (affichée d'emblée), et l'attendre les cachait pour de bon. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .vignettes li {
     transition:
       opacity 600ms var(--ease-kaia),
       translate 700ms var(--ease-kaia);
-    transition-delay: calc(500ms + var(--i) * 50ms);
+    transition-delay: calc(150ms + var(--i) * 50ms);
   }
 
-  :root:not([data-revele-secours]) .planche:has(.scene:not([data-vu])) .vignettes li {
+  :root:not([data-revele-secours]) .vignettes:not([data-vu]) li {
     opacity: 0;
     translate: 0 0.75rem;
   }

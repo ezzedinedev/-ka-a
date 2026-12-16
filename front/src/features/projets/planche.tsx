@@ -95,7 +95,7 @@ export function Planche({
       </PhotoProjet>
       <div className={styles.bande}>
         {etiquette && <p className={styles.etiquette}>{etiquette}</p>}
-        <ol className={styles.vignettes} aria-label={`Les ${vues.length} vues du projet`}>
+        <ol className={styles.vignettes} data-revele="liste" aria-label={`Les ${vues.length} vues du projet`}>
           {vues.map((v, i) => (
             <li key={`${i}-${v.nom}`} style={{ "--i": i } as CSSProperties}>
               <button
