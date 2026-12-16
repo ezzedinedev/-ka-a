@@ -67,6 +67,8 @@ export function Conviction({
     const raconter = (tl: gsap.core.Timeline) => {
       tl.fromTo(el, { "--coupe": "88%" }, { "--coupe": "10%", duration: 1 }, 0);
       tl.fromTo(el.querySelector("[data-aujourdhui]"), { scale: 1 }, { scale: 1.08, duration: 1 }, 0);
+      // La mention n'apparaît qu'une fois la vue proposée assez découverte pour la contenir : avant, elle était coupée au bord.
+      tl.fromTo(el.querySelector("[data-synthese]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12 }, 0.3);
       tl.fromTo(el.querySelector("[data-demain-image]"), { xPercent: 8, scale: 1.08 }, { xPercent: 0, scale: 1, duration: 1 }, 0);
       tl.fromTo(
         el.querySelectorAll<HTMLElement>("[data-demain]"),
@@ -123,7 +125,9 @@ export function Conviction({
               <div className={styles.calque} data-demain-image="">
                 <Image src={demain.image} alt={demain.alt} fill placeholder="blur" sizes="(min-width: 1440px) 1340px, 100vw" className={styles.photo} />
               </div>
-              <span className={styles.synthese}>Image de synthèse</span>
+              <span className={styles.synthese} data-synthese="">
+                Image de synthèse
+              </span>
             </div>
             <span className={styles.jointure} aria-hidden="true" />
             <span className={`${styles.temps} ${styles.tempsAujourdhui}`} aria-hidden="true">

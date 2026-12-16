@@ -126,6 +126,13 @@
   color: #fff;
 }
 
+/* Sur téléphone, l'encoche du haut couvre presque toute la largeur : la mention passe juste dessous. */
+@media (max-width: 1023px) {
+  .synthese {
+    top: 4.25rem;
+  }
+}
+
 .demain {
   position: absolute;
   inset: 0;
