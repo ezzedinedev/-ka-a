@@ -1,3 +1,4 @@
+import { PageStructuree } from "@/features/agence/page-structuree";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PiedDePage } from "@/components/pied-de-page/pied-de-page";
@@ -30,6 +31,7 @@ export default function ParlonsDeVotreProjet() {
         </Suspense>
       </main>
       <PiedDePage />
+      <PageStructuree chemin="/parlons-de-votre-projet" titre="Parlons de votre projet" />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { PageStructuree } from "@/features/agence/page-structuree";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties } from "react";
@@ -152,6 +153,7 @@ export default async function PageProjets() {
         </section>
       </main>
       <PiedDePage />
+      <PageStructuree chemin="/projets" titre="Nos projets" fiches={projets.filter((p) => p.aUneFiche)} />
       <Revelation key="/projets" />
     </>
   );

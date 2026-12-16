@@ -1,3 +1,4 @@
+import { PageStructuree } from "@/features/agence/page-structuree";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PiedDePage } from "@/components/pied-de-page/pied-de-page";
@@ -8,7 +9,7 @@ import { Orientation } from "@/features/expertises/orientation";
 import { IndexExpertises } from "@/features/expertises/index-expertises";
 import styles from "./page.module.css";
 import { lirePublications } from "@/features/contenus/publications";
-import { page } from "@/features/contenus/fusion";
+import { expertises, page } from "@/features/contenus/fusion";
 
 export const metadata: Metadata = {
   title: "Nos expertises en architecture et ingénierie · KAÏA",
@@ -22,7 +23,8 @@ export const metadata: Metadata = {
  * entrent au défilement. En mode doux, tout est posé d'emblée.
  */
 export default async function Expertises() {
-  const textes = page(await lirePublications(), "page-expertises");
+  const publications = await lirePublications();
+  const textes = page(publications, "page-expertises");
   return (
     <>
       <SiteNav current="/expertises" />
@@ -57,6 +59,7 @@ export default async function Expertises() {
         <Orientation titre={textes.hesitationTitre} texte={textes.hesitationTexte} />
       </main>
       <PiedDePage />
+      <PageStructuree chemin="/expertises" titre="Nos expertises" fiches={expertises(publications)} />
       <Revelation key="/expertises" />
     </>
   );
