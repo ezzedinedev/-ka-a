@@ -6,6 +6,8 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import type { Vue } from "./projets-data";
 import styles from "./visionneuse.module.css";
 
+const DUREE_VUE = 5200;
+
 type Props = {
   vues: readonly Vue[];
   depart: number;
@@ -79,7 +81,7 @@ export function Visionneuse({ vues, depart, fermer, indices = vues.map((_, i) =>
             choisir({ indice: suivante, sens: 1 });
             memoriser(null);
             if (rang + 2 === nombre) lire(false);
-          }, 5200)
+          }, DUREE_VUE)
         : undefined;
     return () => {
       clearTimeout(minuterie);
@@ -150,6 +152,16 @@ export function Visionneuse({ vues, depart, fermer, indices = vues.map((_, i) =>
         <div className={styles.entete}>
           <p className={styles.compte}>
             {etiquette(rang + 1)} / {etiquette(nombre)}
+            {lecture && prete === suivante && !doux && (
+              <motion.span
+                key={indice}
+                aria-hidden="true"
+                className={styles.progression}
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: DUREE_VUE / 1000, ease: "linear" }}
+              />
+            )}
           </p>
           {titre && <p className={styles.chapitre}>{titre}</p>}
           {nombre > 1 && (
@@ -239,12 +251,17 @@ export function Visionneuse({ vues, depart, fermer, indices = vues.map((_, i) =>
           </AnimatePresence>
         </div>
         <div className={styles.legende} aria-live={lecture ? "off" : "polite"} aria-atomic="true">
-          <h3>
+          <motion.h3
+            key={indice}
+            initial={sens && !doux ? { opacity: 0.6, y: 5 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: doux ? 0 : 0.26, ease: [0.16, 1, 0.3, 1] }}
+          >
             <span className="sr-only">
               {rang + 1} sur {nombre}.{" "}
             </span>
             {vue.nom}
-          </h3>
+          </motion.h3>
           <p>{vue.alt.replace(/^[^:]+:\s*/, "").replace(/^./, (c) => c.toUpperCase())}</p>
           <small>
             {photo ? "Photo du chantier" : "Image de synthèse"}
