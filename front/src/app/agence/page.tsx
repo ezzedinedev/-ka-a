@@ -53,17 +53,6 @@ function Titre({ texte }: { texte: string }) {
   ));
 }
 
-/** Un paragraphe qui s'allume mot à mot au rythme du défilement (FicheMotion, data-allume). */
-function Allume({ texte }: { texte: string }) {
-  const mots = texte.split(" ");
-  return mots.map((m, i) => (
-    <Fragment key={i}>
-      <span data-mot="">{m}</span>
-      {i < mots.length - 1 && " "}
-    </Fragment>
-  ));
-}
-
 /**
  * Le titre du premier écran, mot par mot : ses mots montent au chargement (globals.css, « mots »),
  * les deux pays, tenus chacun d'un seul bloc, s'écrivent en bleu.
@@ -87,8 +76,7 @@ function motsDuTitre(titre: string): [string, boolean][] {
  * 6. sur le terrain : des projets réels défilent à l'horizontale pendant qu'on descend ;
  * 7. le mot du PDG, sur marine ;
  * 8. les deux pays qui glissent en sens contraires, et la demande, qui s'ouvre comme un brise-soleil.
- * Textes : features/agence/agence-data.ts (à faire valider par KAÏA). Le parcours de M. Bonego
- * viendra dans la section 5 quand il l'aura transmis : rien n'y est écrit d'ici là.
+ * Textes : features/agence/agence-data.ts (à faire valider par KAÏA). Le parcours de M. Bonego reste à recevoir.
  * Mode doux : tout est lisible et fixe, aucun état de départ n'est écrit côté serveur.
  */
 export default async function Agence() {
@@ -197,6 +185,22 @@ export default async function Agence() {
                       <Fleche />
                     </span>
                   </Link>
+                  <a className={styles.lireMot} href="#mot-du-directeur">
+                    Lire le mot du PDG
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M10 3v14m-6-6 6 6 6-6" />
+                    </svg>
+                  </a>
                 </div>
               </div>
             </Cadre>
@@ -261,79 +265,77 @@ export default async function Agence() {
         )}
 
         {/* ---------- 7. Le mot du PDG ---------- */}
-        <section id="mot-du-directeur" aria-labelledby="mot-titre" className={styles.mot} data-feuille="">
+        <section id="mot-du-directeur" aria-labelledby="mot-titre" tabIndex={-1} className={styles.mot}>
           <div className={styles.motGrille}>
-            <div className={styles.motPortrait}>
-              <Cadre
-                className={styles.portrait}
-                fond="var(--color-marine)"
-                rayon="2rem"
-                revele
-                parallaxe
-                bas={<span className={styles.portraitRepere}>PDG</span>}
-              >
-                <Image
-                  src={portraitPublie?.image ?? portrait}
-                  alt={portraitPublie ? `Photo : ${portraitPublie.alt}` : `${pdg.nom}, président-directeur général de KAÏA, à son bureau.`}
-                  fill
-                  placeholder="blur"
-                  sizes="(min-width: 1024px) 38vw, 100vw"
-                  className={styles.portraitPhoto}
-                />
-              </Cadre>
+            <Cadre
+              className={styles.portrait}
+              fond="var(--color-marine)"
+              rayon="1.75rem"
+              revele
+              bas={
+                <h2 id="mot-titre" className={styles.portraitRepere}>
+                  Le mot du PDG
+                </h2>
+              }
+            >
+              <Image
+                src={portraitPublie?.image ?? portrait}
+                alt={portraitPublie ? `Photo : ${portraitPublie.alt}` : `${pdg.nom}, président-directeur général de KAÏA, à son bureau.`}
+                fill
+                placeholder={(portraitPublie?.image ?? portrait).blurDataURL ? "blur" : "empty"}
+                sizes="(min-width: 1600px) 600px, (min-width: 900px) 40vw, (min-width: 640px) 560px, 100vw"
+                className={styles.portraitPhoto}
+              />
+            </Cadre>
+            <div className={styles.signature}>
+              <p className={styles.nom}>{pdg.nomComplet}</p>
+              <p className={styles.fonction}>{pdg.fonction}</p>
+              <p className={styles.ordre}>{pdg.ordre}</p>
             </div>
-
-            <div className={styles.motTexte}>
-              <h2 id="mot-titre" className="sr-only">
-                Le mot du PDG
-              </h2>
-              <blockquote className={styles.citation}>
-                {pdg.mot.map((p, i) =>
-                  i === 0 ? (
-                    <p key={i} className={styles.motPremier} data-allume="">
-                      <span className={styles.guillemet} aria-hidden="true">
-                        «
-                      </span>
-                      <Allume texte={p} />
-                    </p>
-                  ) : (
-                    <p key={i} className={styles.motSuite}>
-                      {p}
-                    </p>
-                  ),
-                )}
-              </blockquote>
-
-              <div className={styles.signature} data-fiche="">
-                <p className={styles.nom} data-fait="">
-                  {pdg.nomComplet}
+            <blockquote className={styles.citation}>
+              {pdg.mot.map((p, i) => (
+                <p key={i}>
+                  {i === 0 && <span aria-hidden="true">« </span>}
+                  {p}
+                  {i === pdg.mot.length - 1 && <span aria-hidden="true"> »</span>}
                 </p>
-                <p className={styles.fonction} data-fait="">
-                  {pdg.fonction}
-                  <br />
-                  {pdg.ordre}
-                </p>
-                <span className={styles.filetClair} data-filet="" aria-hidden="true" />
-                <ul className={styles.domaines} aria-label="Ses domaines" data-fait="">
-                  {pdg.domaines.map((d) => (
-                    <li key={d}>{d}</li>
-                  ))}
-                </ul>
-                <ul className={styles.joindre} aria-label={`Joindre ${pdg.nom}`} data-fait="">
-                  <li>
-                    <a href={`mailto:${pdg.courriel}`} className={styles.lienClair}>
-                      {pdg.courriel}
+              ))}
+            </blockquote>
+            <div className={styles.profil}>
+              <ul className={styles.domaines} aria-label="Ses domaines">
+                {pdg.domaines.map((d) => (
+                  <li key={d}>{d}</li>
+                ))}
+              </ul>
+              <ul className={styles.joindre} aria-label={`Joindre ${pdg.nom}`}>
+                <li>
+                  <a href={`mailto:${pdg.courriel}`} className={styles.lienClair}>
+                    <svg
+                      aria-hidden="true"
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <rect x="2" y="4" width="20" height="16" rx="3" />
+                      <path d="m3 6 9 7 9-7" />
+                    </svg>
+                    {pdg.courriel}
+                  </a>
+                </li>
+                {pdg.telephones.map((t) => (
+                  <li key={t.lien}>
+                    <a href={t.lien} className={styles.lienClair}>
+                      <span>{t.pays}</span>
+                      {t.affiche}
                     </a>
                   </li>
-                  {pdg.telephones.map((t) => (
-                    <li key={t.lien}>
-                      <a href={t.lien} className={styles.lienClair} aria-label={`${t.affiche}, ${t.pays}`}>
-                        {t.affiche}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+                ))}
+              </ul>
             </div>
           </div>
         </section>

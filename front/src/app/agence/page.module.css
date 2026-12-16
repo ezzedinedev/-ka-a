@@ -205,8 +205,36 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.75rem;
+  align-items: center;
+  gap: 0.25rem 1.75rem;
   margin-top: 0.5rem;
+}
+
+.lireMot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+.lireMot:hover {
+  text-decoration-thickness: 2px;
+}
+.lireMot:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 0.25rem;
+}
+@media (max-width: 767px) {
+  .scene {
+    min-height: 39rem;
+  }
+  .sceneContenu {
+    gap: 0.875rem;
+  }
 }
 
 .actionBlanche {
@@ -389,158 +417,171 @@
   }
 }
 
-/* ---------- 5. Le mot du directeur ---------- */
-
+/* ---------- 7. Un portrait et une lettre, avec les contacts sous le portrait ---------- */
 .mot {
-  position: relative;
-  overflow: clip;
-  padding-block: 6rem;
   background: var(--color-marine);
-  color: #fff;
+  color: white;
+  padding-block: clamp(3rem, 6vw, 7rem);
+  overflow-wrap: anywhere;
 }
-
-.mot::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px) 0 0 / 5rem 5rem,
-    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px) 0 0 / 5rem 5rem;
-  pointer-events: none;
-}
-
 .motGrille {
-  position: relative;
+  max-width: 100rem;
+  margin-inline: auto;
   display: grid;
-  gap: 3rem;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "portrait" "signature" "citation" "profil";
+  gap: 1.75rem;
 }
-
-@media (min-width: 1024px) {
-  .mot {
-    padding-block: 8rem;
-  }
-
-  .motGrille {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    gap: clamp(3rem, 6vw, 7rem);
-    align-items: start;
-  }
-
-  .motPortrait {
-    position: sticky;
-    top: 6.5rem;
-  }
-}
-
 .portrait {
-  aspect-ratio: 4 / 5;
+  grid-area: portrait;
+  width: min(100%, 35rem);
+  aspect-ratio: 1.24;
+  justify-self: center;
+  align-self: start;
 }
-
 .portraitPhoto {
   object-fit: cover;
+  object-position: 32% 40%;
 }
-
 .portraitRepere {
-  display: inline-block;
-  padding: 0.5rem 0.25rem 0.25rem 0.5rem;
-  font-size: 0.8125rem;
+  font-size: 1rem;
   font-weight: 600;
-  color: #fff;
+  padding: 0.25rem 0 0 0.5rem;
 }
-
-.citation {
-  margin: 2rem 0 0;
-  display: grid;
-  gap: 1.25rem;
-}
-
-.motPremier {
-  font-size: clamp(1.5rem, 2.6vw, 2.5rem);
-  font-weight: 600;
-  line-height: 1.22;
-  letter-spacing: -0.035em;
-  color: #fff;
-  margin-bottom: 1rem;
-}
-
-.guillemet {
-  display: inline-block;
-  margin-right: 0.25em;
-  color: var(--color-kaia-vert);
-}
-
-.motSuite {
-  max-width: 58ch;
-  font-size: 1.0625rem;
-  line-height: 1.75;
-  color: rgb(255 255 255 / 0.74);
-}
-
 .signature {
-  display: grid;
-  gap: 0.75rem;
-  margin-top: 3rem;
+  grid-area: signature;
+  align-self: start;
 }
-
 .nom {
-  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+  font-size: clamp(2.45rem, 5.2vw, 5.25rem);
   font-weight: 700;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  text-wrap: balance;
 }
-
 .fonction {
-  font-size: 0.9375rem;
-  line-height: 1.6;
-  color: rgb(255 255 255 / 0.7);
+  font-size: clamp(1.0625rem, 1.45vw, 1.375rem);
+  font-weight: 600;
+  line-height: 1.4;
+  margin-top: 1rem;
 }
-
-.filetClair {
-  display: block;
-  height: 1px;
-  margin-block: 0.75rem;
-  background: rgb(255 255 255 / 0.18);
+.ordre {
+  font-size: 1rem;
+  margin-top: 0.3rem;
+  color: rgb(255 255 255 / 0.8);
 }
-
+.citation {
+  grid-area: citation;
+  align-self: start;
+  border-top: 1px solid rgb(255 255 255 / 0.25);
+  padding-top: clamp(1.5rem, 2.5vw, 3rem);
+  display: grid;
+  gap: 1.05rem;
+  font-size: clamp(1rem, 1.2vw, 1.1875rem);
+  line-height: 1.65;
+  color: rgb(255 255 255 / 0.87);
+  text-wrap: pretty;
+}
+.citation p {
+  max-width: 65ch;
+}
+.citation p:first-child {
+  font-size: clamp(1.375rem, 2vw, 2rem);
+  font-weight: 600;
+  color: white;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+  margin-bottom: 0.5rem;
+}
+.profil {
+  grid-area: profil;
+  align-self: start;
+}
 .domaines {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
   list-style: none;
+  gap: 0.15rem 0.65rem;
   margin: 0;
   padding: 0;
+  line-height: 1.6;
+  color: rgb(255 255 255 / 0.82);
+  font-size: 0.9375rem;
 }
-
-.domaines li {
-  padding: 0.5rem 0.9375rem;
-  border: 1px solid rgb(255 255 255 / 0.2);
-  border-radius: 999px;
-  font-size: 0.8125rem;
-  color: rgb(255 255 255 / 0.86);
+.domaines li:not(:last-child)::after {
+  content: "";
+  display: inline-block;
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 50%;
+  background: var(--color-kaia-vert);
+  margin-left: 0.65rem;
+  vertical-align: middle;
 }
-
 .joindre {
+  border-top: 1px solid rgb(255 255 255 / 0.25);
+  list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.75rem;
-  list-style: none;
-  margin: 0.75rem 0 0;
-  padding: 0;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
 }
-
+.joindre li:first-child {
+  width: 100%;
+}
 .lienClair {
   display: inline-flex;
   align-items: center;
+  gap: 0.625rem;
   min-height: 2.75rem;
+  font-size: clamp(0.9375rem, 1.12vw, 1.125rem);
   font-weight: 600;
-  color: #fff;
-  text-decoration: none;
-  background: linear-gradient(var(--color-kaia-vert), var(--color-kaia-vert)) left calc(100% - 0.5rem) / 0 2px no-repeat;
-  transition: background-size 600ms var(--ease-kaia);
+  font-variant-numeric: tabular-nums;
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 0.28em;
+  text-decoration-color: rgb(255 255 255 / 0.48);
 }
-
-.lienClair:hover,
+.lienClair svg {
+  flex: none;
+}
+.lienClair[href^="tel"] {
+  flex-direction: column;
+  align-items: start;
+  gap: 0.25rem;
+  text-decoration: none;
+}
+.lienClair span {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.8);
+}
+.lienClair:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: white;
+}
 .lienClair:focus-visible {
-  background-size: 100% 2px;
+  outline: 2px solid white;
+  outline-offset: 0.25rem;
+}
+@media (min-width: 640px) and (max-width: 899px) {
+  .motGrille {
+    max-width: 42rem;
+  }
+}
+@media (min-width: 900px) {
+  .motGrille {
+    grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+    grid-template-areas: "portrait signature" "portrait citation" "profil citation";
+    grid-template-rows: auto auto 1fr;
+    gap: clamp(1.75rem, 2.3vw, 2.5rem) clamp(3rem, 6vw, 6rem);
+  }
+  .portrait {
+    width: 100%;
+    aspect-ratio: 1;
+  }
 }
 
 /* ---------- 5. Les engagements (le reste : features/agence/engagements.module.css) ---------- */
