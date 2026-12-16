@@ -98,10 +98,31 @@ export function Batiment({ avance, className }: { avance?: number; className?: s
       <g>{fenetres}</g>
       <g stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round">
         {traits}
+        {!pilote && (
+          <>
+            <g className={styles.poteau} style={style({ a: 62, b: 72 })}>
+              <path d="M390 90V55H556V90M471 55v35M390 79h166" />
+            </g>
+            <g className={styles.dalle} style={style({ a: 69, b: 78 })}>
+              <path d="M379 54h188v-4H379z" />
+              {Array.from({ length: 14 }, (_, i) => (
+                <path key={i} d={`M${395 + i * 12} 54v6`} />
+              ))}
+            </g>
+            <g className={styles.dalle} style={style({ a: 55, b: 66 })}>
+              <path d="M58 152h224v8H58zM70 139h200M120 139v13m100-13v13" />
+            </g>
+            <g className={styles.poteau} style={style({ a: 44, b: 54 })}>
+              <path d="M181 300v-56h78v56M220 244v56M183 256h74M213 272v9m14-9v9" />
+            </g>
+            <path className={styles.dalle} style={style({ a: 51, b: 60 })} d="M156 244h128v-5H156z" />
+          </>
+        )}
       </g>
       {arbres.map(({ x, r }, i) => (
         <g key={x} className={styles.arbre} style={style({ a: 74 + i * 4, b: 86 + i * 4 })} data-fait={fait(74 + i * 4)}>
           <line x1={x} y1={SOL} x2={x} y2={SOL - 28} stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          {!pilote && <path d={`M${x} ${SOL - 28}v-${r * 1.5}m0 ${r * 0.8}l-10 -10m10 15l10 -10`} stroke="currentColor" strokeWidth="1.25" />}
           <circle cx={x} cy={SOL - 28 - r} r={r} stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
         </g>
       ))}

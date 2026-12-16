@@ -85,7 +85,10 @@ export async function PiedDePage() {
                 <span className={styles.icone}>
                   <IconeCourriel />
                 </span>
-                <span className={styles.contactTexte}>{coord.courriel}</span>
+                <span className={styles.contactTexte}>
+                  {coord.courriel.split("@")[0]}@<wbr />
+                  {coord.courriel.split("@")[1]}
+                </span>
               </a>
             </li>
             <li>

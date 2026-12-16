@@ -103,6 +103,7 @@
 /* ---------- Le chantier : la phrase et le bâtiment, sur le même sol ---------- */
 
 .chantier {
+  view-timeline: --facade block;
   display: grid;
   gap: 2.5rem;
   margin-top: 3.5rem;
@@ -215,7 +216,7 @@
     .arbre {
       animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
       animation-fill-mode: both;
-      animation-timeline: --pied;
+      animation-timeline: --facade;
       animation-range: entry calc(var(--a) * 1%) entry calc(var(--b) * 1%);
     }
 
@@ -223,6 +224,9 @@
       animation-name: f-pose;
     }
 
+    .sol {
+      animation-timeline: --pied;
+    }
     .sol,
     .dalle {
       animation-name: f-large;
@@ -301,8 +305,8 @@
 
 @media (min-width: 1024px) {
   .infos {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.2fr);
-    gap: 3rem;
+    grid-template-columns: minmax(19.5rem, 1.4fr) minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: clamp(1.25rem, calc(10vw - 5rem), 3rem);
     margin-top: 3.5rem;
   }
 }
@@ -363,6 +367,7 @@
 }
 
 .contactTexte {
+  overflow-wrap: anywhere;
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
   transition: background-size 320ms var(--ease-kaia);
 }
@@ -409,7 +414,7 @@
     background-size 320ms var(--ease-kaia);
 }
 
-.lien:hover {
+.lien:is(:hover, :focus-visible) {
   color: #fff;
   background-size: 100% 1px;
 }
@@ -559,5 +564,10 @@
   .liste {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 1.5rem;
+  }
+}
+@media (min-width: 640px) and (max-width: 760px), (min-width: 1024px) and (max-width: 1199px) {
+  .contacts {
+    font-size: 0.94rem;
   }
 }

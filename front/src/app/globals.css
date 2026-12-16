@@ -182,9 +182,7 @@ html {
 }
 
 /*
- * Passages entre pages (components/passage/passage.tsx). L'ancienne page s'efface en 160 ms ; la
- * nouvelle attend qu'elle soit partie, puis monte de 1,25rem en se précisant. La barre ne bouge pas.
- * Mode doux : un simple fondu, sans déplacement ni flou.
+ * Passages entre pages (components/passage/passage.tsx). La nouvelle page se dévoile sous la barre fixe.
  */
 ::view-transition {
   pointer-events: none;
@@ -204,13 +202,11 @@ html {
 }
 
 ::view-transition-old(.passage-page-sort) {
-  animation: 160ms ease-in both passage-efface;
+  animation: 320ms ease-out both passage-efface;
 }
 
 ::view-transition-new(.passage-page-entre) {
-  animation:
-    420ms var(--ease-kaia) 140ms both passage-apparait,
-    700ms var(--ease-kaia) 140ms both passage-monte;
+  animation: 390ms var(--ease-kaia) both passage-ouvre;
 }
 
 ::view-transition-old(.passage-ecran-sort) {
@@ -236,9 +232,14 @@ html {
   }
 }
 
-@keyframes passage-monte {
+@keyframes passage-ouvre {
   from {
-    translate: 0 1.25rem;
+    clip-path: inset(0 0 100% 0);
+    translate: 0 0.65rem;
+  }
+  to {
+    clip-path: inset(0);
+    translate: 0 0;
   }
 }
 
@@ -250,21 +251,16 @@ html {
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-new(*) {
-    animation: 200ms ease both passage-apparait-doux !important;
+    animation: none !important;
   }
 
   ::view-transition-old(*) {
-    animation: 120ms ease both passage-efface !important;
+    display: none;
+    animation: none !important;
   }
 
   ::view-transition-group(*) {
     animation-duration: 0s !important;
-  }
-}
-
-@keyframes passage-apparait-doux {
-  from {
-    opacity: 0;
   }
 }
 

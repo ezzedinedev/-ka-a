@@ -427,3 +427,29 @@
 :global(html[data-splash-ctrl]) .logo img {
   visibility: hidden;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .action,
+  .discret,
+  .onglet {
+    transition-property: color, background-color, scale;
+    transition-duration: 180ms;
+    transition-timing-function: var(--ease-kaia);
+  }
+  .action:active,
+  .discret:active,
+  .onglet:active {
+    scale: 0.97;
+    transition-duration: 90ms;
+  }
+  .action:is(:hover, :focus-visible) .pastille svg {
+    translate: 1px -1px;
+  }
+  .pastille svg {
+    transition: translate 260ms var(--ease-kaia);
+  }
+}
+@media (scripting: none) {
+  .barre {
+    position: absolute;
+  }
+}
