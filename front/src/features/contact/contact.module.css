@@ -81,6 +81,28 @@
   line-height: 1.6;
   color: var(--color-gris);
 }
+.raccourcis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin-top: 0.75rem;
+}
+.raccourcis a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-kaia-bleu);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.raccourcis a:hover {
+  text-decoration-thickness: 2px;
+}
+.sectionTitre {
+  scroll-margin-top: 6rem;
+}
 
 @keyframes c-entre {
   from {
@@ -243,7 +265,6 @@
 /* L'adresse est longue : un cran plus petite pour tenir sur une ligne. */
 .ligneCourriel {
   font-size: clamp(1.125rem, 2.2vw, 2.5rem);
-  overflow-wrap: normal;
 }
 
 .ligneLien:hover .ligneValeur {
@@ -350,13 +371,19 @@
   }
 
   .messageTete {
-    position: sticky;
-    top: 7rem;
     align-self: start;
   }
 }
 
+@media (min-width: 1024px) and (min-height: 850px) {
+  .messageTete {
+    position: sticky;
+    top: 2rem;
+  }
+}
+
 .messageCorps {
+  min-width: 0;
   padding: 1.5rem;
   border-radius: 1.75rem;
   background: #fff;
@@ -379,11 +406,29 @@
   border-radius: 1.5rem;
   background: var(--color-kaia-bleu);
   color: #fff;
-  transition: transform 300ms var(--ease-kaia);
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.projet:hover {
-  transform: translateY(-2px);
+.prestation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.prestation select {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.8rem;
+  background: #fff;
+  color: var(--color-marine);
+  font-size: 1rem;
+  cursor: pointer;
+}
+.projet :focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
 }
 
 .projetTexte {
@@ -392,6 +437,7 @@
 }
 
 .projetTitre {
+  scroll-margin-top: 6rem;
   font-size: 1.5rem;
   font-weight: 600;
   letter-spacing: -0.035em;
@@ -417,6 +463,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  cursor: pointer;
+  text-align: left;
   font-weight: 600;
 }
 
@@ -431,8 +479,38 @@
   transition: transform 320ms var(--ease-kaia);
 }
 
-.projet:hover .projetPastille {
+.projetAction:hover .projetPastille {
   transform: rotate(45deg);
+}
+@media (max-width: 1023.98px) {
+  .messageTete {
+    display: contents;
+  }
+  .message {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    padding-block: 3rem;
+  }
+  .projet {
+    order: 1;
+    margin-top: 0;
+  }
+  .hero {
+    padding-bottom: 3rem;
+    gap: 1.5rem;
+  }
+}
+@media (max-width: 400px) {
+  .raccourcis {
+    gap: 0 0.875rem;
+  }
+  .raccourcis a {
+    font-size: 0.875rem;
+  }
+  .messageCorps,
+  .projet {
+    padding: 1.25rem;
+  }
 }
 
 /* ---------- Pays ---------- */
@@ -479,7 +557,13 @@
     transition-duration: 1ms;
   }
 
-  .projet:hover {
+  .projetAction:hover .projetPastille {
     transform: none;
+  }
+}
+@media (scripting: none) {
+  .copier,
+  .prestation {
+    display: none;
   }
 }

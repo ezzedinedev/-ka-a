@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { IconeCourriel, IconeTelephone, IconeWhatsApp } from "@/components/icones/icones";
 import type { CSSProperties } from "react";
 import { Batiment } from "@/components/pied-de-page/batiment";
@@ -11,6 +10,7 @@ import { coordonnees, page } from "@/features/contenus/fusion";
 import { lirePublications } from "@/features/contenus/publications";
 import { Copier } from "@/features/contact/copier";
 import { FormulaireMessage } from "@/features/contact/message";
+import { PRESTATIONS } from "@/features/demande/options";
 import styles from "@/features/contact/contact.module.css";
 import { adresseAccueil, identiteAgence } from "@/features/agence/identite-site";
 
@@ -73,6 +73,10 @@ export default async function Contact() {
               <Mots texte="Contact" delai={80} />
             </h1>
             <p className={styles.chapeau}>{textes.chapeau}</p>
+            <nav className={styles.raccourcis} aria-label="Choisir un formulaire">
+              <a href="#message-titre">Laisser un message</a>
+              <a href="#projet-titre">Présenter un projet</a>
+            </nav>
           </div>
 
           <ul className={styles.lignes}>
@@ -96,7 +100,7 @@ export default async function Contact() {
                 <span className={styles.ligneTexte}>
                   <span className={styles.ligneNom}>Écrire</span>
                   <span className={`${styles.ligneValeur} ${styles.ligneCourriel}`}>
-                    {/* Coupure permise après « @ » seulement, jamais au milieu du domaine. */}
+                    {/* Privilégier une coupure après « @ » sur les écrans étroits. */}
                     {coord.courriel.split("@")[0]}@<wbr />
                     {coord.courriel.split("@")[1]}
                   </span>
@@ -125,25 +129,39 @@ export default async function Contact() {
 
         {/* ---------- Message ---------- */}
         <section aria-labelledby="message-titre" className={styles.message}>
-          <div className={styles.messageTete} data-revele="monte">
-            <h2 id="message-titre" className={styles.sectionTitre}>
-              Laissez-nous un message
-            </h2>
-            <p className={styles.sectionTexte}>{textes.messageTexte}</p>
-
-            <Link href="/parlons-de-votre-projet" className={styles.projet}>
+          <div className={styles.messageTete}>
+            <div data-revele="monte">
+              <h2 id="message-titre" tabIndex={-1} className={styles.sectionTitre}>
+                Laissez-nous un message
+              </h2>
+              <p className={styles.sectionTexte}>{textes.messageTexte}</p>
+            </div>
+            <form action="/parlons-de-votre-projet" method="get" className={styles.projet} aria-labelledby="projet-titre" data-revele="monte">
               <span className={styles.projetTexte}>
-                <span className={styles.projetTitre}>{textes.projetTitre}</span>
+                <span id="projet-titre" tabIndex={-1} className={styles.projetTitre}>
+                  {textes.projetTitre}
+                </span>
                 <span className={styles.projetSous}>{textes.projetTexte}</span>
               </span>
               <Batiment avance={100} className={styles.projetDessin} />
-              <span className={styles.projetAction}>
-                Parlons de votre projet
+              <label className={styles.prestation}>
+                Prestation souhaitée
+                <select name="prestation" defaultValue="">
+                  <option value="">À préciser plus tard</option>
+                  {PRESTATIONS.map(({ id, texte }) => (
+                    <option key={id} value={id}>
+                      {texte.charAt(0).toUpperCase() + texte.slice(1)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button type="submit" className={styles.projetAction}>
+                Présenter mon projet
                 <span className={styles.projetPastille}>
                   <Fleche />
                 </span>
-              </span>
-            </Link>
+              </button>
+            </form>
           </div>
 
           <div className={styles.messageCorps} data-revele="monte" style={{ "--d": "140ms" } as CSSProperties}>
