@@ -1,6 +1,8 @@
 /** Clés de stockage du splash. */
 export const SPLASH_SEEN_KEY = "kaia:vu"; // localStorage : le visiteur est déjà venu
 export const SPLASH_SESSION_KEY = "kaia:splash"; // sessionStorage : splash déjà vu dans cet onglet
+/** Au-delà (ms après le début de l’analyse de la page), le splash se retire sans attendre React. */
+export const RETARD_MAX = 4000;
 
 /**
  * Choisit le mode du splash et le pose sur <html data-splash>, avant le premier affichage.
@@ -30,5 +32,7 @@ function passer(){
   window.addEventListener(n,passer,{passive:true,signal:attente.signal})
 });
 window.__kaiaAttente=attente;
-setTimeout(function(){attente.abort()},2200)
+setTimeout(function(){attente.abort()},2200);
+// Réseau très lent : si React n'a pas pris la main, le splash se retire seul.
+setTimeout(function(){if(d.getAttribute("data-splash")!=="done"&&!d.hasAttribute("data-splash-ctrl"))passer()},${RETARD_MAX})
 })()`;

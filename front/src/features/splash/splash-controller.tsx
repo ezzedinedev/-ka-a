@@ -2,7 +2,7 @@
 
 import gsap from "gsap";
 import { useEffect } from "react";
-import { SPLASH_SEEN_KEY, SPLASH_SESSION_KEY } from "./splash-script";
+import { RETARD_MAX, SPLASH_SEEN_KEY, SPLASH_SESSION_KEY } from "./splash-script";
 
 declare global {
   interface Window {
@@ -52,7 +52,9 @@ export function SplashController() {
       }
       if (actif) document.getElementById("contenu")?.focus({ preventScroll: true });
     };
-    if (mode === "reduced" || mouvement.matches || location.hash || scrollY > 0 || temps > delai + 350) {
+    // React peut démarrer tard sur un réseau lent : la sortie joue quand même, sauf au-delà de
+    // RETARD_MAX, où le script en ligne a déjà retiré le splash.
+    if (mode === "reduced" || mouvement.matches || location.hash || scrollY > 0 || temps > RETARD_MAX) {
       terminer();
       return;
     }
@@ -62,7 +64,7 @@ export function SplashController() {
     for (const nom of ["wheel", "touchstart", "keydown", "scroll", "resize", "pagehide"]) window.addEventListener(nom, terminer, options);
     root.addEventListener("click", terminer, options);
     mouvement.addEventListener("change", terminer, options);
-    secours = window.setTimeout(terminer, Math.max(0, delai + 880 - temps));
+    secours = window.setTimeout(terminer, Math.max(0, delai - temps) + 880);
     depart = window.setTimeout(
       () =>
         ctx.add(() => {
