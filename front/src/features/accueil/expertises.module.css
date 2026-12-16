@@ -275,49 +275,104 @@
 .apercu {
   min-width: 0;
 }
-.outils,
+/* Choix de l’affichage, puis du métier à explorer. */
+.outils {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.bascule {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 3px;
+  border: 1px solid var(--color-filet);
+  border-radius: 99rem;
+  background: white;
+}
+.bascule button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding-inline: 1.1rem;
+  border-radius: 99rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-kaia-bleu);
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease-kaia),
+    color 0.2s var(--ease-kaia);
+}
+.bascule button:hover {
+  background: var(--color-papier);
+}
+.bascule button[aria-pressed="true"] {
+  color: white;
+  background: var(--color-kaia-bleu);
+}
+.metiers {
+  position: relative;
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  /* Le bord droit s’efface : on comprend que la rangée continue. */
+  mask-image: linear-gradient(90deg, #000 calc(100% - 2.5rem), transparent);
+  padding-right: 2rem;
+}
+.metiers::-webkit-scrollbar {
+  display: none;
+}
+.metiers button {
+  flex: none;
+  scroll-snap-align: start;
+  min-height: 44px;
+  padding-inline: 0.95rem;
+  border: 1px solid var(--color-filet);
+  border-radius: 99rem;
+  background: white;
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-marine);
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease-kaia),
+    border-color 0.2s var(--ease-kaia),
+    color 0.2s var(--ease-kaia);
+}
+.metiers button:hover {
+  border-color: var(--color-kaia-bleu);
+}
+.metiers button[aria-pressed="true"] {
+  color: white;
+  border-color: var(--color-kaia-bleu);
+  background: var(--color-kaia-bleu);
+}
 .rotation {
   display: flex;
   gap: 0.55rem;
   align-items: center;
 }
-.outils button,
-.rotation button,
-.outils select {
-  min-height: 44px;
-  border-radius: 99rem;
-  cursor: pointer;
+.rotation button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  color: var(--color-kaia-bleu);
-  font-size: 0.9rem;
-  font-weight: 700;
-  background: white;
-  border: 1px solid var(--color-filet);
-  padding-inline: 1rem;
-}
-.outils button {
-  flex: none;
-}
-.outils select {
-  flex: 1;
-  min-width: 0;
-  text-overflow: ellipsis;
-}
-.rotation button {
   width: 44px;
+  min-height: 44px;
   padding: 0;
+  border-radius: 99rem;
+  border: 1px solid var(--color-filet);
+  background: white;
+  color: var(--color-kaia-bleu);
+  cursor: pointer;
 }
-.outils button:hover,
-.rotation button:hover,
-.outils button[aria-expanded="false"] {
+.rotation button:hover {
   color: white;
   background: var(--color-kaia-bleu);
-}
-.outils button[aria-expanded="false"]:hover {
-  background: var(--color-kaia-bleu-nuit);
 }
 .maquette {
   position: relative;
@@ -347,9 +402,12 @@
 .maquette > span,
 .rotation {
   position: absolute;
+}
+.rotation {
   bottom: 0.7rem;
 }
 .maquette > span {
+  top: 0.85rem;
   left: 0.85rem;
   font-size: 0.75rem;
   background: white;
@@ -386,36 +444,43 @@
     display: none;
   }
 }
+/* Les variantes de la maquette : une barre segmentée qui lui appartient. */
 .variantes {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.2rem;
-  margin-block: -0.6rem;
+  gap: 2px;
+  padding: 3px;
+  margin-top: -0.35rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-radius: 99rem;
+  background: var(--color-papier);
+}
+.variantes::-webkit-scrollbar {
+  display: none;
 }
 .variantes button {
+  flex: 1 0 auto;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: 44px;
-  font-size: clamp(0.76rem, 1vw, 0.88rem);
+  padding-inline: 0.9rem;
+  border-radius: 99rem;
+  font-size: 0.86rem;
   font-weight: 600;
+  white-space: nowrap;
   color: var(--color-marine);
-  padding-inline: clamp(0.4rem, 1vw, 1rem);
-  border-radius: 2rem;
   cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease-kaia),
+    color 0.2s var(--ease-kaia);
 }
 .variantes button:hover {
-  background: var(--color-papier);
+  background: white;
 }
 .variantes button[aria-pressed="true"] {
   color: white;
   background: var(--color-kaia-bleu);
-}
-@media (max-width: 820px) {
-  .variantes {
-    margin-block: 0;
-  }
 }
 .parcours {
   display: flex;
@@ -462,5 +527,19 @@
     gap: 0.85rem;
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+/* Sur grand écran, la liste de droite choisit déjà le métier (survol, clavier) :
+   pas de seconde rangée, et des variantes à leur taille. */
+@media (min-width: 821px) {
+  .metiers {
+    display: none;
+  }
+  .variantes {
+    align-self: flex-start;
+    max-width: 100%;
+  }
+  .variantes button {
+    flex: none;
   }
 }

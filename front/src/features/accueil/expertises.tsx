@@ -3,7 +3,7 @@
 import { useProfil } from "./profil";
 import Image from "next/image";
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useExpertises, usePage } from "@/features/contenus/contexte";
 import dynamic from "next/dynamic";
 import { useSceneDisponible } from "./scene-disponible";
@@ -62,6 +62,16 @@ export function Expertises({ exemples }: { exemples: { slug: string; titre: stri
   const peut3d = useSceneDisponible();
   const [explorer, basculer] = useState(false);
   const masque = useId();
+  const rangee = useRef<HTMLDivElement>(null);
+
+  // La pastille du métier choisi reste visible dans la rangée, sans faire défiler la page.
+  useEffect(() => {
+    const boite = rangee.current;
+    const pastille = boite?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!boite || !pastille) return;
+    const gauche = pastille.offsetLeft - (boite.clientWidth - pastille.offsetWidth) / 2;
+    boite.scrollTo({ left: gauche, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [indice, explorer]);
 
   return (
     <section aria-labelledby="expertises-titre" className={styles.section}>
@@ -72,20 +82,25 @@ export function Expertises({ exemples }: { exemples: { slug: string; titre: stri
       <div className={styles.composition}>
         <figure className={styles.apercu}>
           <div className={styles.outils}>
-            <button type="button" onClick={() => basculer(!explorer)} aria-expanded={explorer}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
-                <path d={explorer ? "M2 4h20v16H2zM2 16l5-6 5 5 3-3 7 7M16 8h1" : "M12 1.8 22 7v10l-10 5.2L2 17V7zM2 7l10 5.2L22 7M12 12v10"} />
-              </svg>
-              {explorer ? "Photos" : peut3d ? "Explorer en 3D" : "Explorer les plans"}
-            </button>
+            <div className={styles.bascule} role="group" aria-label="Affichage des métiers">
+              <button type="button" aria-pressed={!explorer} onClick={() => basculer(false)}>
+                Photos
+              </button>
+              <button type="button" aria-pressed={explorer} onClick={() => basculer(true)}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 1.8 22 7v10l-10 5.2L2 17V7zM2 7l10 5.2L22 7M12 12v10" />
+                </svg>
+                {peut3d ? "Maquette 3D" : "Plans"}
+              </button>
+            </div>
             {explorer && (
-              <select aria-label="Métier à explorer" value={indice} onChange={(e) => choisir(Number(e.target.value))}>
+              <div className={styles.metiers} role="group" aria-label="Métier à explorer" ref={rangee}>
                 {liste.map((m, i) => (
-                  <option key={m.slug} value={i}>
+                  <button type="button" key={m.slug} aria-pressed={i === indice} onClick={() => choisir(i)}>
                     {m.court}
-                  </option>
+                  </button>
                 ))}
-              </select>
+              </div>
             )}
           </div>
           {explorer ? (
