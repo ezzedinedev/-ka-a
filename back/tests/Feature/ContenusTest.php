@@ -33,6 +33,19 @@ class ContenusTest extends TestCase
         $this->getJson('/api/v1/contenus')->assertJsonMissing(['titre' => 'Brouillon suivant']);
     }
 
+    public function test_le_regard_sur_epp_reste_prive_jusqua_la_validation_de_la_direction(): void
+    {
+        $url = self::URL.'/regard-epp';
+        $this->actingAs(User::factory()->create(['role' => 'administration']));
+        $this->putJson($url, ['version' => 0, 'texte' => ' '])->assertUnprocessable()->assertJsonValidationErrors('texte');
+        $this->putJson($url, ['version' => 0, 'texte' => 'Commentaire de test'])->assertOk();
+        $this->getJson('/api/v1/contenus')->assertJsonMissingPath('contenus.regard-epp');
+        $this->postJson($url.'/publication', ['version' => 1])->assertForbidden();
+        $this->actingAs(User::factory()->create(['role' => 'direction']));
+        $this->postJson($url.'/publication', ['version' => 1])->assertOk();
+        $this->getJson('/api/v1/contenus')->assertJsonPath('contenus.regard-epp.texte', 'Commentaire de test');
+    }
+
     public function test_les_portails_ne_peuvent_ni_lire_ni_modifier_les_brouillons(): void
     {
         foreach (['client', 'entreprise'] as $role) {

@@ -76,6 +76,13 @@ export const catalogue: Rubrique[] = [
     initial: { titre: e.titre, texte: e.texte },
   })),
   {
+    cle: "regard-epp",
+    section: "L’agence",
+    nom: "Le regard de l’architecte sur l’EPP d’Abia Koumassi",
+    page: "/projets/epp-abia-koumassi#regard",
+    initial: { texte: "" },
+  },
+  {
     cle: "directeur",
     section: "L’agence",
     nom: "Le mot du PDG",

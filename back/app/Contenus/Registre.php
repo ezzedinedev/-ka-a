@@ -275,6 +275,13 @@ final class Registre
                     'suite' => self::texte('Phrase d’accompagnement', 400),
                 ],
             ],
+            'regard-epp' => [
+                'section' => 'L’agence',
+                'libelle' => 'Le regard de l’architecte sur l’EPP d’Abia Koumassi',
+                'champs' => [
+                    'texte' => self::texte('Commentaire du PDG', 2500, 'Insérez uniquement les propos validés par le PDG sur cette rénovation.'),
+                ],
+            ],
             'directeur' => [
                 'section' => 'L’agence',
                 'libelle' => 'Le mot du PDG',
