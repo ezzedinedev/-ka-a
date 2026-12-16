@@ -1,6 +1,5 @@
 import { InlineScript } from "@/components/inline-script";
 import { SPLASH_LOGO_SVG } from "./logo-svg";
-import { SplashController } from "./splash-controller";
 import { SPLASH_SCRIPT } from "./splash-script";
 import styles from "./splash.module.css";
 
@@ -36,7 +35,6 @@ export function Splash() {
             <path d="M3 10h14m-6-6 6 6-6 6" />
           </svg>
         </button>
-        <SplashController />
       </div>
     </>
   );

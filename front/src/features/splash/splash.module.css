@@ -195,6 +195,10 @@
 :global(html[data-splash-sortie]) .logo [data-sp] {
   animation: none;
 }
+/* La sortie (splash-script.ts) déplace le logo depuis son coin haut gauche vers celui de la navigation. */
+:global(html[data-splash-sortie]) .logo {
+  transform-origin: 0 0;
+}
 :global(html[data-splash-sortie]) .logo [data-sp="pointe"],
 :global(html[data-splash-sortie]) .logo [data-sp="crayon"] {
   visibility: hidden;
