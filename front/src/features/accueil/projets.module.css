@@ -121,7 +121,12 @@
   position: absolute;
   inset: 0;
   background: var(--color-kaia-bleu);
-  animation: p-balaye 2.4s var(--ease-kaia) infinite;
+  translate: -100% 0;
+}
+
+/* Trois passages, seulement quand l'indice est affiché : pas de boucle qui tourne pour rien. */
+.section[data-pret] .indice:not([data-cache]) .indiceTrait::after {
+  animation: p-balaye 2.4s var(--ease-kaia) 2.4s 3;
 }
 
 @keyframes p-balaye {
@@ -470,8 +475,10 @@
     }
   }
 
-  .indiceTrait::after {
+  .indiceTrait::after,
+  .section[data-pret] .indice:not([data-cache]) .indiceTrait::after {
     animation: none;
+    translate: 0 0;
   }
 
   .toile {
