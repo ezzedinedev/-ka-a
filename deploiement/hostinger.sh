@@ -52,7 +52,21 @@ ln -sfn "$AUTONOME/.next/static" "$WEB/_next/static"
 for d in images videos marque icones; do ln -sfn "$AUTONOME/public/$d" "$WEB/$d"; done
 ln -sfn "$AUTONOME/public/projets" "$WEB/_fichiers-projets"
 cp "$RACINE/deploiement/racine.htaccess" "$WEB/.htaccess"
+# Clé IndexNow (publique par nature) : prouve aux moteurs que les annonces viennent du site.
+CLE="$(cat "$RACINE/deploiement/indexnow.txt")"
+cp "$RACINE/deploiement/indexnow.txt" "$WEB/$CLE.txt"
 
 cd "$RACINE/front"
 mkdir -p tmp && touch tmp/restart.txt
+
+echo "== IndexNow"
+# Une fois le site relancé, les pages du sitemap sont annoncées à Bing, Yandex et aux autres
+# moteurs du protocole. Un échec n'empêche pas le déploiement.
+for _ in $(seq 1 20); do curl -fsS -o /dev/null "https://cabinetkaia.com/?reveil=1" && break; sleep 3; done
+ADRESSES="$(curl -fsS https://cabinetkaia.com/sitemap.xml | grep -o '<loc>[^<]*</loc>' | sed 's#</\?loc>##g' | sed 's/.*/"&"/' | paste -sd, -)" || ADRESSES=""
+if [ -n "$ADRESSES" ]; then
+  curl -sS -o /dev/null -w "IndexNow : HTTP %{http_code}\n" -X POST "https://api.indexnow.org/indexnow" \
+    -H "Content-Type: application/json; charset=utf-8" \
+    -d "{\"host\":\"cabinetkaia.com\",\"key\":\"$CLE\",\"keyLocation\":\"https://cabinetkaia.com/$CLE.txt\",\"urlList\":[$ADRESSES]}" || true
+fi
 echo "Déploiement terminé."
