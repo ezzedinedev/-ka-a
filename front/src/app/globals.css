@@ -201,6 +201,27 @@ html {
   animation: none;
 }
 
+/* La couverture garde ses proportions quand elle passe de la grille au grand cadre. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(.photo-projet) {
+    z-index: 2;
+    animation-duration: 460ms;
+    animation-timing-function: var(--ease-kaia);
+  }
+
+  ::view-transition-image-pair(.photo-projet) {
+    overflow: clip;
+    border-radius: 1.5rem;
+  }
+
+  ::view-transition-old(.photo-projet),
+  ::view-transition-new(.photo-projet) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
 ::view-transition-old(.passage-page-sort) {
   animation: 320ms ease-out both passage-efface;
 }

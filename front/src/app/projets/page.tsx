@@ -1,6 +1,7 @@
 import { PageStructuree } from "@/features/agence/page-structuree";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LienFiche } from "@/features/projets/navigation-projet";
 import type { CSSProperties } from "react";
 import { PiedDePage } from "@/components/pied-de-page/pied-de-page";
 import { Mots } from "@/components/revelation/mots";
@@ -96,19 +97,19 @@ export default async function PageProjets() {
             couverture={vedette.couverture}
             titre={vedette.titre}
             idTitre="vedette-titre"
-            href={`/projets/${vedette.slug}`}
+            slug={vedette.slug}
             etiquette={`${vedette.etat} · ${vedette.pays}`}
           />
 
           <div className={styles.vedetteBas}>
             <div className={styles.vedetteTexte} data-revele="monte">
               <p className={styles.description}>{vedette.description}</p>
-              <Link href={`/projets/${vedette.slug}`} className={styles.action}>
+              <LienFiche slug={vedette.slug} className={styles.action}>
                 Découvrir le projet
                 <span className={styles.pastille}>
                   <Fleche />
                 </span>
-              </Link>
+              </LienFiche>
             </div>
             <dl className={styles.fiche}>
               {vedette.fiche.map((f, i) => (

@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { LienFiche } from "./navigation-projet";
+import { PhotoProjet } from "./photo-projet";
 import { useState, type CSSProperties } from "react";
 import type { Vue } from "./projets-data";
 import styles from "./planche.module.css";
@@ -26,14 +27,14 @@ export function Planche({
   couverture,
   titre,
   idTitre,
-  href,
+  slug,
   etiquette,
 }: {
   vues: readonly Vue[];
   couverture: number;
   titre: string;
   idTitre: string;
-  href: string;
+  slug: string;
   etiquette?: string;
 }) {
   const [active, setActive] = useState(couverture);
@@ -50,47 +51,48 @@ export function Planche({
   return (
     <div className={styles.planche}>
       {/* En tête de page : l'image paraît d'emblée, sans attendre le révélateur (affichage principal). */}
-      <div className={styles.scene}>
-        <div className={styles.image}>
-          {vues.map((v, i) =>
-            chargees.has(i) ? (
-              <Image
-                key={`${i}-${v.nom}`}
-                src={v.image}
-                alt={i === active ? v.alt : ""}
-                aria-hidden={i === active ? undefined : true}
-                fill
-                placeholder="blur"
-                priority={i === couverture}
-                fetchPriority={i === couverture ? "high" : undefined}
-                sizes="(min-width: 1024px) 94vw, 100vw"
-                className={styles.calque}
-                data-actif={i === active || undefined}
-                data-precedent={i === precedente || undefined}
-                data-anime={precedente !== null || undefined}
-              />
-            ) : null,
-          )}
+      <PhotoProjet slug={slug}>
+        <div className={styles.scene}>
+          <div className={styles.image}>
+            {vues.map((v, i) =>
+              chargees.has(i) ? (
+                <Image
+                  key={`${i}-${v.nom}`}
+                  src={v.image}
+                  alt={i === active ? v.alt : ""}
+                  aria-hidden={i === active ? undefined : true}
+                  fill
+                  placeholder="blur"
+                  priority={i === couverture}
+                  fetchPriority={i === couverture ? "high" : undefined}
+                  sizes="(min-width: 1024px) 94vw, 100vw"
+                  className={styles.calque}
+                  data-actif={i === active || undefined}
+                  data-precedent={i === precedente || undefined}
+                  data-anime={precedente !== null || undefined}
+                />
+              ) : null,
+            )}
+          </div>
+          <span className={styles.synthese}>Image de synthèse</span>
+          <div className={styles.cartel}>
+            <h2 id={idTitre} className={styles.titre}>
+              {titre}
+            </h2>
+            <p className={styles.vue} aria-live="polite">
+              <span className={styles.vueNumero}>
+                {String(active + 1).padStart(2, "0")} / {String(vues.length).padStart(2, "0")}
+              </span>
+              {vues[active].nom}
+            </p>
+          </div>
+          <div className={styles.coin}>
+            <LienFiche slug={slug} className={styles.rond} aria-label={`Voir la fiche du projet : ${titre}`}>
+              <Fleche />
+            </LienFiche>
+          </div>
         </div>
-        <span className={styles.synthese}>Image de synthèse</span>
-        <div className={styles.cartel}>
-          <h2 id={idTitre} className={styles.titre}>
-            {titre}
-          </h2>
-          <p className={styles.vue} aria-live="polite">
-            <span className={styles.vueNumero}>
-              {String(active + 1).padStart(2, "0")} / {String(vues.length).padStart(2, "0")}
-            </span>
-            {vues[active].nom}
-          </p>
-        </div>
-        <div className={styles.coin}>
-          <Link href={href} className={styles.rond} aria-label={`Voir la fiche du projet : ${titre}`}>
-            <Fleche />
-          </Link>
-        </div>
-      </div>
-
+      </PhotoProjet>
       <div className={styles.bande}>
         {etiquette && <p className={styles.etiquette}>{etiquette}</p>}
         <ol className={styles.vignettes} aria-label={`Les ${vues.length} vues du projet`}>

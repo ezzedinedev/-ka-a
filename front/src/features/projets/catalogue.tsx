@@ -2,7 +2,8 @@
 
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
 import Image, { type StaticImageData } from "next/image";
-import Link from "next/link";
+import { LienFiche } from "./navigation-projet";
+import { PhotoProjet } from "./photo-projet";
 import { useEffect, useRef, useState } from "react";
 import { Cadre } from "@/components/cadre/cadre";
 import styles from "./catalogue.module.css";
@@ -36,24 +37,26 @@ function Fleche() {
 function Contenu({ c, numero, sizes }: { c: Carte; numero: number; sizes: string }) {
   return (
     <>
-      <Cadre
-        className={styles.visuel}
-        rayon="1.5rem"
-        revele
-        parallaxe
-        curseur={c.lien ? "Voir le projet" : undefined}
-        haut={<span className={styles.categorie}>{c.categorie}</span>}
-        bas={
-          c.lien ? (
-            <span className={styles.rond} aria-hidden="true">
-              <Fleche />
-            </span>
-          ) : undefined
-        }
-      >
-        <Image src={c.image} alt={c.alt} fill placeholder="blur" sizes={sizes} className={styles.photo} />
-        <span className={styles.synthese}>{c.photos ? "Photo du chantier" : "Image de synthèse"}</span>
-      </Cadre>
+      <PhotoProjet slug={c.slug}>
+        <Cadre
+          className={styles.visuel}
+          rayon="1.5rem"
+          revele
+          parallaxe
+          curseur={c.lien ? "Voir le projet" : undefined}
+          haut={<span className={styles.categorie}>{c.categorie}</span>}
+          bas={
+            c.lien ? (
+              <span className={styles.rond} aria-hidden="true">
+                <Fleche />
+              </span>
+            ) : undefined
+          }
+        >
+          <Image src={c.image} alt={c.alt} fill placeholder="blur" sizes={sizes} className={styles.photo} />
+          <span className={styles.synthese}>{c.photos ? "Photo du chantier" : "Image de synthèse"}</span>
+        </Cadre>
+      </PhotoProjet>
       <span className={styles.legende}>
         <span className={styles.numero} aria-hidden="true">
           {String(numero).padStart(2, "0")}
@@ -163,9 +166,9 @@ export function Catalogue({ cartes, familles }: { cartes: readonly Carte[]; fami
                 transition={transition}
               >
                 {c.lien ? (
-                  <Link href={`/projets/${c.slug}`} className={styles.carte}>
+                  <LienFiche slug={c.slug} className={styles.carte}>
                     <Contenu c={c} numero={i + 1} sizes={sizes} />
-                  </Link>
+                  </LienFiche>
                 ) : (
                   <div className={styles.carte}>
                     <Contenu c={c} numero={i + 1} sizes={sizes} />

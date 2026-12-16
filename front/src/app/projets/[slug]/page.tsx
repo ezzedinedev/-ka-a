@@ -2,6 +2,8 @@ import { resume } from "@/lib/resume";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { RetourCatalogue } from "@/features/projets/navigation-projet";
+import { PhotoProjet } from "@/features/projets/photo-projet";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { notFound } from "next/navigation";
@@ -162,37 +164,47 @@ export default async function PageProjet({ params }: PageProps<"/projets/[slug]"
         {/* ---------- Premier écran : la vue de couverture en plein cadre ---------- */}
         <section aria-labelledby="projet-titre" className={styles.hero}>
           <div className={styles.heroTete}>
-            <Link href="/projets" className={styles.retour}>
+            <RetourCatalogue slug={p.slug} className={styles.retour}>
               <span className={styles.retourRond} aria-hidden="true">
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                   <path d="M11.5 7h-9M6.5 3 2.5 7l4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </span>
               Nos projets
-            </Link>
+            </RetourCatalogue>
             <p className={styles.etat}>
               {p.etat && <span className={styles.etatPoint}>{p.etat}</span>}
               {p.pays && <span>{p.pays}</span>}
             </p>
           </div>
 
-          <div className={styles.scene} data-recul="image">
-            <div className={styles.sceneImage}>
-              <Image src={couverture.image} alt={couverture.alt} fill priority fetchPriority="high" placeholder="blur" sizes="100vw" className={styles.photo} />
+          <PhotoProjet slug={p.slug}>
+            <div className={styles.scene} data-recul="image">
+              <div className={styles.sceneImage}>
+                <Image
+                  src={couverture.image}
+                  alt={couverture.alt}
+                  fill
+                  priority
+                  fetchPriority="high"
+                  placeholder="blur"
+                  sizes="100vw"
+                  className={styles.photo}
+                />
+              </div>
+              {!p.photos && <span className={styles.synthese}>Image de synthèse</span>}
+              <div className={styles.cartel}>
+                <h1 id="projet-titre" className={styles.titre}>
+                  <Mots texte={p.titre} delai={420} />
+                </h1>
+              </div>
+              <div className={styles.coin}>
+                <a href="#visite" className={styles.rond} aria-label={`Voir les ${p.vues.length} ${mot} du projet`}>
+                  <Fleche taille={22} bas />
+                </a>
+              </div>
             </div>
-            {!p.photos && <span className={styles.synthese}>Image de synthèse</span>}
-            <div className={styles.cartel}>
-              <h1 id="projet-titre" className={styles.titre}>
-                <Mots texte={p.titre} delai={420} />
-              </h1>
-            </div>
-            <div className={styles.coin}>
-              <a href="#visite" className={styles.rond} aria-label={`Voir les ${p.vues.length} ${mot} du projet`}>
-                <Fleche taille={22} bas />
-              </a>
-            </div>
-          </div>
-
+          </PhotoProjet>
           <div className={styles.heroBas}>
             <p className={styles.chapeau}>{p.description}</p>
             <a href="#visite" className={styles.action}>
