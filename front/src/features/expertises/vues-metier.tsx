@@ -15,10 +15,12 @@ type Props = {
   children: ReactNode;
   compteur?: ReactNode;
   fleche?: ReactNode;
+  /** Vignette visible dès l'ouverture : elle s'affiche sans attendre le script d'apparition (LCP). */
+  immediat?: boolean;
 };
 
 /** Les trois vues illustrent un métier. Le croquis et le volume ne sont pas les plans du bâtiment photographié. */
-export function VuesMetier({ slug, titre, children, compteur, fleche }: Props) {
+export function VuesMetier({ slug, titre, children, compteur, fleche, immediat = false }: Props) {
   const [mode, choisir] = useState<Mode>("Photo");
   const [apercu, survoler] = useState<Mode | null>(null);
   const vue = apercu ?? mode;
@@ -66,7 +68,7 @@ export function VuesMetier({ slug, titre, children, compteur, fleche }: Props) {
           rayon={grand ? "1.75rem" : "1.25rem"}
           haut={compteur}
           bas={fleche}
-          revele={!grand}
+          revele={!grand && !immediat}
           parallaxe={!grand}
         >
           {children}

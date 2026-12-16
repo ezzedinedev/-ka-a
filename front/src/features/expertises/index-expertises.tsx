@@ -73,8 +73,8 @@ export function IndexExpertises() {
     <div className={styles.index} onPointerMove={suivre} onPointerLeave={lacher}>
       <ol className={styles.liste}>
         {liste.map((e, i) => (
-          <li key={e.slug} id={e.slug} className={styles.item} data-revele="monte" style={{ "--d": `${Math.min(i, 5) * 70}ms` } as CSSProperties}>
-            <VuesMetier slug={e.slug} titre={e.court}>
+          <li key={e.slug} id={e.slug} className={styles.item} data-revele={i === 0 ? undefined : "monte"} style={{ "--d": `${Math.min(i, 5) * 70}ms` } as CSSProperties}>
+            <VuesMetier slug={e.slug} titre={e.court} immediat={i === 0}>
               <Image
                 src={e.image}
                 alt={e.alt}
