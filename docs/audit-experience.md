@@ -51,3 +51,48 @@ Le rapport initial de l’accueil indiquait 47 en performance et 5,2 s pour le p
 Les huit dessins du guide représentent un bâtiment fictif sous plusieurs angles d’étude. Ils servent à expliquer les métiers de l’agence.
 
 La villa est une maquette originale construite en code. Son éclairage illustre le trajet du soleil et ne tient compte d’aucune parcelle réelle. Les plans servent à comprendre les volumes. Une étude d’ensoleillement ou la représentation d’une réalisation de KAÏA demanderait des données de projet validées.
+
+## Vitrine et parcours de projet · 16 décembre 2026
+
+### Ce que peut faire le visiteur
+
+- Sur l’accueil, « Explorer en 3D » ouvre une maquette d’étude générique. Les huit métiers donnent huit lectures du même bâtiment. On peut notamment retirer la toiture, suivre trois phases des travaux, isoler un niveau ou comparer les volumes et les plans. Une variante choisie reste active tant que l’exploration reste ouverte. Les photographies et les liens directs restent le premier accès.
+- Le visiteur peut tourner la villa au doigt, à la souris ou avec les boutons. La scène des métiers charge son propre rendu à la demande, en réutilisant la géométrie de la villa. Les vues fixes prennent le relais en mode doux ou si WebGL échoue. Sans JavaScript, les huit liens restent visibles.
+- La démarche se déroule en cinq étapes. La scène mobile occupe l’espace entre l’introduction et les explications. Sur un écran de moins de 44 rem de haut, les cinq étapes se lisent sous forme de liste. Les touches fléchées, Début et Fin complètent les boutons.
+- La visionneuse conserve le filtre de la galerie, avec zoom, miniatures et navigation au clavier ou par glissement. Les paires avant/après proviennent des chantiers documentés. Sans script, chaque paire donne accès aux deux photos. Le lecteur vidéo charge son affiche à l’ouverture.
+- La page Agence rapproche le portrait, le nom complet, les propos existants et les coordonnées du dirigeant. Le projet commenté par le PDG reste en attente de sa contribution.
+- La page Contact oriente vers un message ou vers une demande de projet. La prestation choisie suit le visiteur jusqu’au formulaire, où elle reste modifiable. Sur mobile, les trois étapes permettent de se déplacer entre les groupes de champs.
+- Les transitions des pages publiques laissent la navigation en place. La façade du pied de page se construit quand le dessin apparaît. Les liens restent utilisables pendant toute la séquence.
+
+### Contrôles
+
+La compilation de production locale, TypeScript et ESLint passent. Laravel valide 62 tests et 392 assertions. Le parcours Contact a été vérifié jusqu’à la saisie, sans envoyer de demande réelle.
+
+Les contrôles Playwright sous Chromium couvrent 390, 1 024 et 1 440 px, avec des essais complémentaires à 360 et 768 px pour la démarche. Les huit pages du tableau ont aussi été vérifiées en mode doux et sans JavaScript aux trois largeurs principales. Aucun débordement horizontal ni erreur de console n’a été relevé dans ces parcours. Le retour depuis une fiche métier ramène à la section Expertises. La touche Échap ferme la visionneuse et le focus revient au bouton d’ouverture.
+
+Les 34 adresses du plan du site répondent en local. Chaque page rend un titre, un H1 unique et un chemin canonique cohérent. Les 31 blocs JSON-LD présents se lisent correctement. Les index Expertises et Projets ainsi que le formulaire de demande restent sans bloc JSON-LD spécifique. Sur l’accueil, la comparaison avant/après sans script conserve les métadonnées, les données structurées, les alternatives d’images et les destinations existantes. Un lien supplémentaire vers les projets accompagne la visite.
+
+### Lighthouse mobile
+
+Les résultats concernent le serveur Next de production local sous Chromium avec simulation mobile. Les chiffres varient selon la charge et l’état du serveur. Ils ne mesurent ni le classement dans les moteurs de recherche ni les performances réelles des visiteurs.
+
+Les huit pages ont obtenu 100/100 en accessibilité, en bonnes pratiques et en SEO lors des contrôles finaux. Le tableau présente les mesures après correction. Les plages regroupent les passages comparables.
+
+| Page | Performance sur 100 | Affichage du plus grand élément |
+| --- | --- | --- |
+| Accueil | 78 à 86 | 1,6 à 3,6 s |
+| Expertises | 89 | 1,3 s |
+| Projets | 82 à 96 | 1,7 s |
+| Agence | 93 | 1,7 s |
+| Contact | 94 | 1,4 s |
+| Demande de projet | 96 | 1,3 s |
+| EPP d’Abia Koumassi | 86 | 1,5 s |
+| Chefferie d’Abia Koumassi | 62, 88 et 92 | 5,5 puis 1,7 et 1,7 s |
+
+La première mesure de la chefferie reste lente. Les trois passages correspondent au même code avec un nouveau navigateur à chaque fois. La médiane de 88 masque le premier chargement. Vérifier en priorité les temps de réponse du serveur d’images et le délai d’affichage de la couverture sur téléphone réel. Le chargement de l’affiche du film est désormais différé. L’onglet réseau confirme une seule requête pour la couverture au chargement sur les deux chantiers. Les films s’ouvrent et se mettent en pause à la fermeture.
+
+### Critique visuelle et limites
+
+Évaluation interne après relecture des captures — 8/10. La coupe des étages et la progression du chantier expliquent clairement les interventions. Sur téléphone, la légende, le sélecteur et les actions occupent une place importante. La maquette reste donc facultative. Le rendu des matériaux et le détail des protections solaires sont illustratifs. Les maquettes d’étude ne documentent aucune réalisation réelle.
+
+La finition a dégagé le texte devant la grue, séparé les coordonnées des liens à 1 024 px, renforcé le contraste dans les récits des chantiers et rendu la couverture immédiatement visible. Les vérifications restent limitées à Chromium et à l’émulation mobile. Prévoir un essai sur Safari iOS et sur un téléphone Android avec une connexion mobile. Aucune mesure de production n’a été effectuée dans ce lot.
