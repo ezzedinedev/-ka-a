@@ -121,6 +121,31 @@
   object-fit: cover;
 }
 
+/* Téléphone et tablette : la photo ouvre la ligne, le texte prend toute la largeur dessous. */
+@media (max-width: 1023px) {
+  .ligne {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "vignette vignette"
+      "num num"
+      "corps rond";
+    row-gap: 0;
+    padding: 1.75rem 0 2.25rem;
+  }
+
+  .vignette {
+    margin: 0 0 1.25rem;
+  }
+
+  .num {
+    padding: 0 0 0.375rem;
+  }
+
+  .rond {
+    margin: 0 0 0 1rem;
+  }
+}
+
 .synthese {
   position: absolute;
   z-index: 2;
