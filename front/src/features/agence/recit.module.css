@@ -5,7 +5,75 @@
 }
 
 .scene {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--color-papier);
+}
+.sceneCadre {
   display: none;
+}
+.sommaire {
+  display: flex;
+  gap: clamp(0.6rem, 1.35vw, 1.4rem);
+  padding-block: 0.6rem;
+}
+.sommaire a {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  min-height: 44px;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: clamp(0.84rem, 1.2vw, 1.1rem);
+  color: var(--color-gris);
+  letter-spacing: -0.025em;
+}
+.sommaire a:is(:hover, :focus-visible, [aria-current]) {
+  color: var(--color-kaia-bleu);
+}
+.bande {
+  height: 3px;
+  background: var(--color-filet);
+  overflow: hidden;
+}
+.bande::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--color-kaia-bleu);
+  transform: scaleX(var(--progression, 0));
+  transform-origin: left;
+}
+.chapitre {
+  scroll-margin-top: 9rem;
+}
+.chapitre:focus-visible {
+  outline-offset: 6px;
+}
+@media (max-width: 1023px) {
+  :global(header[data-defile]:not([data-cache])) ~ main .scene {
+    top: 4.25rem;
+  }
+  .scene {
+    margin-bottom: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bande::after {
+    display: none;
+  }
+  [aria-current] .bande {
+    background: var(--color-kaia-bleu);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene {
+    transition: top 320ms var(--ease-kaia);
+  }
+  .sommaire a {
+    transition: color 180ms ease;
+  }
 }
 
 .chapitres {
@@ -89,7 +157,14 @@
   }
 
   .sceneCadre {
-    height: 100%;
+    display: block;
+    height: calc(100% - 4.25rem);
+  }
+  .chapitre {
+    scroll-margin-top: 6.5rem;
+  }
+  .sommaire {
+    padding-bottom: 0.25rem;
   }
 
   .vue {
@@ -175,5 +250,27 @@
 
   .compteurChiffre {
     animation: none;
+  }
+}
+@media (scripting: none) {
+  .scene {
+    display: none;
+  }
+  .recit {
+    display: block;
+  }
+  .chapitres {
+    gap: 3rem;
+  }
+  .chapitre {
+    min-height: auto;
+    opacity: 1;
+  }
+  .vueMobile {
+    display: block;
+    max-width: 42rem;
+  }
+  .grandNumero {
+    color: var(--color-kaia-bleu);
   }
 }

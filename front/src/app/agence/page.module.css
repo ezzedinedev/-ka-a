@@ -737,3 +737,47 @@
     transition: none;
   }
 }
+/* Le portrait reste fixe, le nom puis les paragraphes viennent rejoindre son cadre. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .signature,
+    .citation p {
+      animation: lecture linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+    .citation {
+      position: relative;
+      border-top: 0;
+    }
+    .citation::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 1px;
+      background: rgb(255 255 255 / 0.48);
+      transform-origin: left;
+      animation: souligner linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+    @keyframes lecture {
+      from {
+        translate: 0 1.25rem;
+        opacity: 0.76;
+      }
+      to {
+        translate: 0 0;
+        opacity: 1;
+      }
+    }
+    @keyframes souligner {
+      from {
+        scale: 0 1;
+      }
+      to {
+        scale: 1 1;
+      }
+    }
+  }
+}

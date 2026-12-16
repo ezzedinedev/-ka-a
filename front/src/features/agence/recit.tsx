@@ -18,21 +18,45 @@ type Chapitre = { repere: string; titre: string; texte: string; image: StaticIma
 export function Recit({ chapitres }: { chapitres: readonly Chapitre[] }) {
   const [actif, setActif] = useState(0);
   const liste = useRef<HTMLOListElement>(null);
-
+  const navigation = useRef<HTMLElement>(null);
+  // Le même repère de lecture pilote la photographie, le numéro et la progression du chapitre.
   useEffect(() => {
-    const el = liste.current;
-    if (!el) return;
-    const observateur = new IntersectionObserver(
-      (entrees) => {
-        for (const entree of entrees) {
-          if (entree.isIntersecting) setActif(Number((entree.target as HTMLElement).dataset.indice));
-        }
-      },
-      { rootMargin: "-48% 0px -48% 0px" },
-    );
-    el.querySelectorAll("[data-indice]").forEach((c) => observateur.observe(c));
-    return () => observateur.disconnect();
-  }, []);
+    const racine = liste.current;
+    const sommaire = navigation.current;
+    if (!racine || !sommaire) return;
+    const articles = Array.from(racine.querySelectorAll<HTMLElement>("[data-indice]"));
+    const liens = sommaire.querySelectorAll("a");
+    let image = 0;
+    const lire = () => {
+      image = 0;
+      const milieu = innerHeight * 0.5;
+      const cadres = articles.map((article) => article.getBoundingClientRect());
+      let indice = 0;
+      cadres.forEach(({ top }, i) => {
+        if (top <= milieu) indice = i;
+      });
+      cadres.forEach(({ top, height }, i) => {
+        const fin = cadres[i + 1]?.top ?? top + height;
+        const part = Math.min(1, Math.max(0, (milieu - top) / Math.max(1, fin - top)));
+        liens[i].style.setProperty("--progression", part.toFixed(3));
+      });
+      setActif(indice);
+    };
+    const demander = () => {
+      if (!image) image = requestAnimationFrame(lire);
+    };
+    const taille = new ResizeObserver(demander);
+    taille.observe(racine);
+    window.addEventListener("scroll", demander, { passive: true });
+    window.addEventListener("resize", demander);
+    lire();
+    return () => {
+      taille.disconnect();
+      cancelAnimationFrame(image);
+      window.removeEventListener("scroll", demander);
+      window.removeEventListener("resize", demander);
+    };
+  }, [chapitres]);
 
   const courant = chapitres[actif];
 
@@ -54,16 +78,36 @@ export function Recit({ chapitres }: { chapitres: readonly Chapitre[] }) {
           bas={courant?.synthese ? <span className={styles.synthese}>Image de synthèse</span> : undefined}
         >
           {chapitres.map((c, i) => (
-            <div key={c.titre} className={styles.vue} data-montre={i <= actif ? "" : undefined} style={{ zIndex: i }}>
-              <Image src={c.image} alt={c.alt} fill placeholder="blur" sizes="(min-width: 1024px) 46vw, 1px" className={styles.photo} />
+            <div key={c.titre} aria-hidden={i !== actif} className={styles.vue} data-montre={i <= actif ? "" : undefined} style={{ zIndex: i }}>
+              <Image src={c.image} alt={c.alt} fill placeholder="blur" sizes="(min-width: 1600px) 60vw, 95vw" className={styles.photo} />
             </div>
           ))}
         </Cadre>
+        <nav ref={navigation} aria-label="Chapitres de notre histoire" className={styles.sommaire}>
+          {chapitres.map((c, i) => (
+            <a
+              key={i}
+              href={`#histoire-${i + 1}`}
+              aria-current={actif === i ? "location" : undefined}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                const chapitre = liste.current?.querySelector<HTMLElement>(`[data-indice="${i}"]`);
+                if (!chapitre) return;
+                e.preventDefault();
+                chapitre.focus({ preventScroll: true });
+                chapitre.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+              }}
+            >
+              <span className={styles.bande} aria-hidden="true" />
+              {c.repere}
+            </a>
+          ))}
+        </nav>
       </div>
 
       <ol ref={liste} className={styles.chapitres}>
         {chapitres.map((c, i) => (
-          <li key={c.titre} className={styles.chapitre} data-indice={i} data-actif={i === actif ? "" : undefined}>
+          <li key={c.titre} id={`histoire-${i + 1}`} tabIndex={-1} className={styles.chapitre} data-indice={i} data-actif={i === actif ? "" : undefined}>
             <Cadre
               className={styles.vueMobile}
               fond="var(--color-papier)"
@@ -71,7 +115,7 @@ export function Recit({ chapitres }: { chapitres: readonly Chapitre[] }) {
               revele
               bas={c.synthese ? <span className={styles.synthese}>Image de synthèse</span> : undefined}
             >
-              <Image src={c.image} alt={c.alt} fill placeholder="blur" sizes="(max-width: 1023px) 92vw, 1px" className={styles.photoMobile} />
+              <Image src={c.image} alt={c.alt} fill placeholder="blur" sizes="(max-width: 1023px) 92vw, 672px" className={styles.photoMobile} />
             </Cadre>
             <span className={styles.grandNumero} aria-hidden="true">
               {String(i + 1).padStart(2, "0")}
