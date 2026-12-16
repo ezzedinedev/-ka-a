@@ -221,11 +221,18 @@ const DESSINS: Record<string, Trait[]> = {
   ],
 };
 
-export function Croquis({ slug, className }: { slug: string; className?: string }) {
+export function Croquis({ slug, className, immediat = false }: { slug: string; className?: string; immediat?: boolean }) {
   const traits = DESSINS[slug];
   if (!traits) return null;
   return (
-    <svg viewBox="0 0 480 360" className={`${styles.croquis} ${className ?? ""}`} data-revele="croquis" aria-hidden="true" fill="none">
+    <svg
+      viewBox="0 0 480 360"
+      className={`${styles.croquis} ${className ?? ""}`}
+      data-revele={immediat ? undefined : "croquis"}
+      data-vu={immediat ? "" : undefined}
+      aria-hidden="true"
+      fill="none"
+    >
       {traits.map(([d, ton = "trait"], i) => (
         <path key={i} d={d} pathLength={1} className={styles[ton]} style={{ "--i": i, "--n": traits.length } as CSSProperties} />
       ))}

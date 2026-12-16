@@ -4,7 +4,7 @@ import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } fro
 import Image from "next/image";
 import Link from "next/link";
 import { useState, type CSSProperties, type PointerEvent } from "react";
-import { Cadre } from "@/components/cadre/cadre";
+import { VuesMetier } from "./vues-metier";
 import styles from "./index-expertises.module.css";
 import { useExpertises } from "@/features/contenus/contexte";
 
@@ -74,6 +74,20 @@ export function IndexExpertises() {
       <ol className={styles.liste}>
         {liste.map((e, i) => (
           <li key={e.slug} id={e.slug} className={styles.item} data-revele="monte" style={{ "--d": `${Math.min(i, 5) * 70}ms` } as CSSProperties}>
+            <VuesMetier slug={e.slug} titre={e.court}>
+              <Image
+                src={e.image}
+                alt={e.alt}
+                fill
+                loading={i === 0 ? "eager" : "lazy"}
+                fetchPriority={i === 0 ? "high" : undefined}
+                placeholder="blur"
+                sizes="(min-width: 768px) 46vw, 92vw"
+                className={styles.photo}
+                style={{ objectPosition: e.position }}
+              />
+              {e.synthese && <span className={styles.synthese}>Image de synthèse</span>}
+            </VuesMetier>
             <Link
               href={`/expertises/${e.slug}`}
               className={styles.ligne}
@@ -92,31 +106,17 @@ export function IndexExpertises() {
               <span className={styles.rond} aria-hidden="true">
                 <Fleche />
               </span>
-              <Cadre className={styles.vignette} rayon="1.25rem" revele parallaxe>
-                <Image
-                  src={e.image}
-                  alt={e.alt}
-                  fill
-                  loading={i === 0 ? "eager" : "lazy"}
-                  fetchPriority={i === 0 ? "high" : undefined}
-                  placeholder="blur"
-                  sizes="(min-width: 768px) 46vw, 92vw"
-                  className={styles.photo}
-                  style={{ objectPosition: e.position }}
-                />
-                {e.synthese && <span className={styles.synthese}>Image de synthèse</span>}
-              </Cadre>
             </Link>
           </li>
         ))}
       </ol>
 
-      <aside className={styles.apercu} aria-hidden="true">
-        <motion.div className={styles.incline} style={{ rotateX, rotateY, transformPerspective: 1400 }}>
-          <Cadre
-            className={styles.ecran}
-            rayon="1.75rem"
-            haut={
+      <aside className={styles.apercu} aria-label="Aperçu du métier">
+        <motion.div className={styles.incline} style={reduit ? {} : { rotateX, rotateY, transformPerspective: 1400 }}>
+          <VuesMetier
+            slug={actif.slug}
+            titre={actif.court}
+            compteur={
               <span className={styles.compteur}>
                 <span key={etat.actif} className={styles.compteurChiffre}>
                   {numero(etat.actif)}
@@ -124,7 +124,7 @@ export function IndexExpertises() {
                 <span className={styles.compteurTotal}>/ {String(liste.length).padStart(2, "0")}</span>
               </span>
             }
-            bas={
+            fleche={
               <span className={styles.rondPlein}>
                 <Fleche />
               </span>
@@ -138,7 +138,7 @@ export function IndexExpertises() {
             ))}
             <span key={`b${etat.actif}`} className={styles.balayage} />
             {actif.synthese && <span className={styles.synthese}>Image de synthèse</span>}
-          </Cadre>
+          </VuesMetier>
         </motion.div>
 
         <div key={etat.actif} className={styles.legende}>

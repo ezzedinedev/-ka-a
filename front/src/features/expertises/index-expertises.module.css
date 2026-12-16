@@ -111,10 +111,8 @@
     rotate 500ms var(--ease-kaia);
 }
 
-.vignette {
-  grid-area: vignette;
+.petitCadre {
   aspect-ratio: 16 / 10;
-  margin-top: 1.25rem;
 }
 
 .photo {
@@ -123,14 +121,16 @@
 
 /* Téléphone et tablette : la photo ouvre la ligne, le texte prend toute la largeur dessous. */
 @media (max-width: 1023px) {
+  .item {
+    border-top: 1px solid var(--color-filet);
+    padding-top: 1.75rem;
+  }
   .ligne {
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "vignette vignette"
-      "num num"
-      "corps rond";
+    grid-template-areas: "num num" "corps rond";
     row-gap: 0;
-    padding: 1.75rem 0 2.25rem;
+    border-top: 0;
+    padding: 0 0 2.25rem;
   }
 
   .vignette {
@@ -515,4 +515,97 @@
 
 .ecran .synthese {
   z-index: 5;
+}
+/* Le sélecteur reste hors du dessin, même sur un petit écran. */
+.ouvrir {
+  display: block;
+  touch-action: pan-y pinch-zoom;
+}
+.dessin {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  background: var(--color-papier);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.dessin[data-volume] {
+  background: var(--color-kaia-bleu);
+}
+.dessin > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 1rem 0 1.8rem;
+}
+.typeDessin {
+  position: absolute;
+  bottom: 0.6rem;
+  left: 1.1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-gris);
+}
+.dessin[data-volume] .typeDessin {
+  color: white;
+}
+.vues {
+  width: fit-content;
+  display: flex;
+  margin: 0.85rem auto 0;
+  background: var(--color-papier);
+  padding: 0.2rem;
+  border-radius: 99rem;
+}
+.vues button {
+  isolation: isolate;
+  position: relative;
+  min-height: 44px;
+  padding-inline: clamp(0.75rem, 3vw, 1.2rem);
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: inherit;
+  color: var(--color-marine);
+  cursor: pointer;
+}
+.vues button[data-apercu] {
+  color: white;
+  background: var(--color-kaia-bleu);
+}
+.vues button span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-kaia-bleu);
+  z-index: -1;
+}
+.vues button:focus-visible {
+  outline: 2px solid var(--color-kaia-bleu);
+  outline-offset: 3px;
+}
+@media (scripting: none) {
+  .vues {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  .apercu {
+    gap: 1rem;
+  }
+  .ecran {
+    height: clamp(14rem, 40svh, 32rem);
+  }
+  .dessin > svg {
+    padding-block: 2rem 2.5rem;
+  }
+  .typeDessin {
+    bottom: 1rem;
+  }
+}
+@media (max-width: 360px) {
+  .vues button {
+    padding-inline: 0.65rem;
+  }
 }
