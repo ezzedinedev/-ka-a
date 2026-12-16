@@ -353,42 +353,28 @@
   text-wrap: pretty;
 }
 
-/* Entrée : la photo se découvre de bas en haut en se resserrant, le titre monte, l'action se pose. */
+/* La couverture est visible au premier affichage. L’encoche vient se poser sur la photo. */
 @media (prefers-reduced-motion: no-preference) {
   .heroTete {
-    animation: x-net 800ms var(--ease-kaia) both;
-  }
-
-  .sceneImage {
-    animation: x-cadre 1400ms var(--ease-kaia) 120ms both;
+    animation: x-net 300ms var(--ease-kaia) both;
   }
 
   .photo {
-    animation: x-photo 2200ms var(--ease-kaia) 120ms both;
+    animation: x-photo 490ms var(--ease-kaia) both;
   }
 
   .coin > * {
-    animation: x-pose 600ms var(--ease-kaia) 1100ms both;
+    animation: x-pose 320ms var(--ease-kaia) 100ms both;
   }
 
   .heroBas {
-    animation: x-net 900ms var(--ease-kaia) 900ms both;
-  }
-}
-
-@keyframes x-cadre {
-  from {
-    clip-path: inset(100% 0 0 0);
-  }
-
-  to {
-    clip-path: inset(0);
+    animation: x-net 330ms var(--ease-kaia) 80ms both;
   }
 }
 
 @keyframes x-photo {
   from {
-    scale: 1.2;
+    scale: 1.04;
   }
 }
 
@@ -413,7 +399,7 @@
       top: -12% !important;
       height: 112% !important;
       animation:
-        x-photo 2200ms var(--ease-kaia) 120ms both,
+        x-photo 490ms var(--ease-kaia) both,
         x-recul linear both;
       animation-timeline: auto, --scene;
       animation-range:
