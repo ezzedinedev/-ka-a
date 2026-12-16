@@ -10,7 +10,7 @@ export const PAGES = {
     demarcheChapeau: "De la première étude à la vie du bâtiment, une même équipe vous accompagne à chaque étape.",
   },
   "page-agence": {
-    titre: "Architecture et ingénierie, en Côte d’Ivoire et au Burkina Faso.",
+    titre: "Architecture et ingénierie, en Côte d’Ivoire, au Burkina Faso et ailleurs.",
     histoireTitre: "D’une idée à deux pays",
     metiersTitre: "Huit métiers, un seul interlocuteur",
     metiersChapeau: "Chacun a sa page : ce qu’il couvre, et comment il s’articule avec les autres.",

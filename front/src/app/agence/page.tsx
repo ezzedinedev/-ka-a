@@ -170,8 +170,16 @@ export default async function Agence() {
                   {TITRE.map(([mot, accent], i) => (
                     <Fragment key={i}>
                       <span className="mots-mot">
-                        <span className={accent ? styles.accent : undefined} style={{ "--i": i, "--d": "280ms" } as CSSProperties}>
-                          {mot}
+                        <span style={{ "--i": i, "--d": "280ms" } as CSSProperties}>
+                          {accent ? (
+                            <>
+                              {/* Le nom du pays en bleu, la ponctuation qui le suit en blanc. */}
+                              <span className={styles.accent}>{mot.replace(/[.,;:!?]+$/, "")}</span>
+                              {mot.match(/[.,;:!?]+$/)?.[0]}
+                            </>
+                          ) : (
+                            mot
+                          )}
                         </span>
                       </span>
                       {i < TITRE.length - 1 && " "}
