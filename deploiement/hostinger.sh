@@ -29,6 +29,10 @@ if [ -f "$RACINE/site.tar.gz" ]; then
   rm -rf .next/standalone.neuf
   mkdir -p .next/standalone.neuf
   tar -xzf "$RACINE/site.tar.gz" -C .next/standalone.neuf
+  # Archive légère (KAIA_LEGER=1) : les photos et vidéos déjà installées sont reprises.
+  if [ ! -d .next/standalone.neuf/public ] && [ -d .next/standalone/public ]; then
+    cp -r .next/standalone/public .next/standalone.neuf/public
+  fi
   rm -rf .next/standalone.ancien
   [ -d .next/standalone ] && mv .next/standalone .next/standalone.ancien
   mv .next/standalone.neuf .next/standalone

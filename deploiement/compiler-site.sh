@@ -4,6 +4,7 @@
 # Pourquoi : le serveur mutualisé (base EL8, glibc 2.28) ne peut pas charger le compilateur
 # natif de Next (Turbopack, SWC) ni celui de Tailwind ; le résultat compilé, lui, y tourne.
 # Usage, depuis la racine du dépôt : bash deploiement/compiler-site.sh [archive]
+# KAIA_LEGER=1 : archive sans public/ (photos, vidéos), le serveur garde celui déjà installé.
 set -euo pipefail
 export MSYS_NO_PATHCONV=1
 
@@ -20,7 +21,7 @@ tar --exclude=node_modules --exclude=.next --exclude=tsconfig.tsbuildinfo --excl
 monte="$travail"
 command -v cygpath >/dev/null && monte="$(cygpath -m "$travail")"
 
-docker run --rm -v kaia-npm:/root/.npm -v "$monte:/front" -w /front node:22-bookworm bash -c '
+docker run --rm -e KAIA_LEGER="${KAIA_LEGER:-0}" -v kaia-npm:/root/.npm -v "$monte:/front" -w /front node:22-bookworm bash -c '
   set -euo pipefail
   npm ci --no-audit --no-fund
   KAIA_SORTIE=autonome NEXT_PUBLIC_API_URL=/ NEXT_PUBLIC_SITE_URL=https://cabinetkaia.com \
@@ -28,7 +29,11 @@ docker run --rm -v kaia-npm:/root/.npm -v "$monte:/front" -w /front node:22-book
   cp -r public .next/standalone/public
   mkdir -p .next/standalone/.next
   cp -r .next/static .next/standalone/.next/static
-  tar -czf /front/site.tar.gz -C .next/standalone .
+  if [ "$KAIA_LEGER" = 1 ]; then
+    tar -czf /front/site.tar.gz --exclude=./public -C .next/standalone .
+  else
+    tar -czf /front/site.tar.gz -C .next/standalone .
+  fi
 '
 mv "$travail/site.tar.gz" "$sortie"
 echo "Prêt : $sortie ($(du -h "$sortie" | cut -f1))"
