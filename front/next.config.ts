@@ -1,6 +1,40 @@
 import path from "node:path";
 import type { NextConfig } from "next";
 
+/*
+ * Politique de sécurité des pages. Les scripts en ligne de Next (données des pages, splash, thème)
+ * changent à chaque page : sans rendu dynamique, ni nonce ni empreinte ne peuvent les couvrir,
+ * d'où 'unsafe-inline' pour les scripts. Tout le reste ne vient que du site lui-même ;
+ * l'API est servie sous le même domaine (/api).
+ */
+const enDev = process.env.NODE_ENV !== "production";
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${enDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "media-src 'self' blob:",
+  "font-src 'self'",
+  `connect-src 'self'${enDev ? " ws: http://127.0.0.1:8100 http://localhost:8100" : ""}`,
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  ...(enDev ? [] : ["upgrade-insecure-requests"]),
+].join("; ");
+
+const entetesSecurite = [
+  { key: "Content-Security-Policy", value: csp },
+  // Un an, sans les sous-domaines : la messagerie et les autres services du domaine ne dépendent pas de ce site.
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+];
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   // Hébergement Hostinger : un serveur Node autonome (KAIA_SORTIE=autonome), lancé par LiteSpeed via serveur.cjs.
@@ -8,6 +42,10 @@ const nextConfig: NextConfig = {
   // Développement seulement : laisse charger les scripts du serveur local à travers un tunnel ngrok.
   allowedDevOrigins: ["*.ngrok-free.dev", "*.ngrok-free.app", "*.ngrok.app"],
   partialPrefetching: true,
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: "/:chemin*", headers: entetesSecurite }];
+  },
   experimental: {
     // Le CSS est écrit dans la page au lieu de trois fichiers à télécharger avant le premier affichage.
     inlineCss: true,
