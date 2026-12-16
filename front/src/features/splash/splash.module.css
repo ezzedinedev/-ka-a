@@ -4,7 +4,8 @@
 }
 :global(html[data-splash="full"]) .splash,
 :global(html[data-splash="short"]) .splash {
-  --taille: min(48vw, 19rem, 39svh);
+  --rythme: 1;
+  --taille: min(32vw, 17rem, 34svh);
   position: fixed;
   inset: 0;
   display: block;
@@ -13,74 +14,90 @@
   animation: sp-secours 150ms ease 2000ms forwards;
 }
 :global(html[data-splash="short"]) .splash {
-  animation-delay: 800ms;
+  --taille: min(42vw, 11rem, 34svh);
+  --rythme: 0.38;
+  animation-delay: 1050ms;
 }
-.feuille {
+.feuille,
+.panneaux,
+.projection {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.panneaux {
   display: grid;
-  place-items: center;
+  grid-template-columns: 3fr 4fr 3fr;
+}
+.panneaux span {
   background: white;
-  clip-path: inset(0);
+  margin-inline: -1px;
+  transform-origin: 0 50%;
 }
-.guides {
-  width: var(--taille);
-  aspect-ratio: 1293 / 1102;
-  position: relative;
+.panneaux span:last-child {
+  transform-origin: 100% 50%;
+  --angle: -90deg;
 }
-.guides span {
-  position: absolute;
-  background: var(--color-kaia-bleu);
-  opacity: 0.2;
+
+.projection {
+  color: var(--color-kaia-bleu);
+  opacity: 0.32;
 }
-.guides span:nth-child(-n + 2) {
-  height: 1px;
-  inset: 0 -50vw auto;
-  animation: projection-x 760ms var(--ease-kaia) both;
+.projection path {
+  stroke-dasharray: 1;
+  animation: tracer 450ms var(--ease-kaia) both;
 }
-.guides span:nth-child(2) {
-  top: 100%;
-  animation-delay: 90ms;
+.projection g:nth-child(2) path {
+  animation-duration: 750ms;
+  animation-delay: 80ms;
 }
-.guides span:nth-child(n + 3) {
-  width: 1px;
-  inset: -50vh auto -50vh 0;
-  animation: projection-y 760ms var(--ease-kaia) both;
+.projection g:nth-child(2) path:nth-child(n + 3) {
+  opacity: 0.72;
+  animation-delay: 180ms;
 }
-.guides span:nth-child(4) {
-  left: 100%;
-  animation-delay: 90ms;
+@keyframes tracer {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
-.guides::after,
-.guides::before {
-  position: absolute;
-  content: "";
-  width: 9px;
-  height: 9px;
-  background: var(--color-kaia-bleu);
-  border: 2px solid white;
-  border-radius: 50%;
-  top: -4px;
-  left: -4px;
+
+:global(html[data-splash="full"][data-splash-sortie]) .panneaux span {
+  animation: ouvrir 365ms cubic-bezier(0.55, 0, 0.32, 1) 280ms both;
 }
-.guides::after {
-  top: calc(100% - 4px);
-  left: calc(100% - 4px);
+:global(html[data-splash="full"][data-splash-sortie]) .panneaux span:nth-child(2) {
+  animation-delay: 190ms;
 }
-:global(html[data-splash-sortie]) .guides {
+@keyframes ouvrir {
+  from {
+    transform: perspective(135vw) rotateY(0deg);
+  }
+  to {
+    transform: perspective(135vw) rotateY(var(--angle, 90deg));
+  }
+}
+:global(html[data-splash-sortie]) .projection {
   opacity: 0;
-  transition: opacity 180ms;
+  transition: opacity 140ms ease;
 }
-@keyframes projection-x {
+:global(html[data-splash="short"]) .projection {
+  display: none;
+}
+:global(html[data-splash="short"][data-splash-sortie]) .feuille {
+  animation: fente 215ms cubic-bezier(0.55, 0, 0.32, 1) 175ms both;
+}
+@keyframes fente {
   from {
-    transform: scaleX(0);
+    clip-path: polygon(0 0, 50% 0, 50% 100%, 50% 100%, 50% 0, 100% 0, 100% 100%, 0 100%);
+  }
+  to {
+    clip-path: polygon(0 0, 0 0, 0 100%, 100% 100%, 100% 0, 100% 0, 100% 100%, 0 100%);
   }
 }
-@keyframes projection-y {
-  from {
-    transform: scaleY(0);
-  }
-}
+
 .scene {
   position: absolute;
   inset: 0;
@@ -118,7 +135,7 @@
   border: 0;
   cursor: pointer;
   text-decoration: underline;
-  text-decoration-color: transparent;
+  text-decoration-color: var(--color-filet);
   text-underline-offset: 0.35em;
   transition:
     color 160ms ease,
@@ -130,65 +147,55 @@
   text-decoration-color: currentColor;
 }
 
-/* ---------- Mode full : la construction ---------- */
+/* ---------- Le même tracé aux deux vitesses ---------- */
 
 /* La pointe : un tiret de longueur nulle à bout rond, déplacé le long du trait de la maison. */
-:global(html[data-splash="full"]) .logo [data-sp="pointe"] {
+.logo [data-sp="pointe"] {
   animation:
-    sp-pointe 409ms 53ms both,
-    sp-pointe-opacite 568ms linear both;
+    sp-pointe calc(409ms * var(--rythme)) calc(53ms * var(--rythme)) both,
+    sp-pointe-opacite calc(568ms * var(--rythme)) linear both;
 }
 
 /* Le crayon : un trait fin qui dessine la maison d'un seul geste. */
-:global(html[data-splash="full"]) .logo [data-sp="crayon"] {
+.logo [data-sp="crayon"] {
   stroke-dasharray: 1 1;
   animation:
-    sp-trace 409ms 53ms both,
-    sp-efface 158ms ease 502ms both;
+    sp-trace calc(409ms * var(--rythme)) calc(53ms * var(--rythme)) both,
+    sp-efface calc(158ms * var(--rythme)) ease calc(502ms * var(--rythme)) both;
 }
 
 /* Le masque suit le crayon : la maison officielle apparaît, sans être redessinée. */
-:global(html[data-splash="full"]) .logo [data-sp="masque"] {
+.logo [data-sp="masque"] {
   stroke-dasharray: 1 1;
-  animation: sp-trace 409ms 106ms both;
+  animation: sp-trace calc(409ms * var(--rythme)) calc(106ms * var(--rythme)) both;
 }
 
-:global(html[data-splash="full"]) .logo [data-sp="trait"] {
+.logo [data-sp="trait"] {
   stroke-dasharray: 1 1;
-  animation: sp-trait 238ms cubic-bezier(0.65, 0, 0.35, 1) calc(370ms + var(--i) * 7ms) both;
+  animation: sp-trait calc(238ms * var(--rythme)) cubic-bezier(0.65, 0, 0.35, 1) calc((370ms + var(--i) * 7ms) * var(--rythme)) both;
 }
 
 /* Les lettres montent depuis la ligne de sol (découpées par sp-c-sol). */
-:global(html[data-splash="full"]) .logo [data-sp="lettre"] {
-  animation: sp-monte 370ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(462ms + var(--i) * 40ms) both;
+.logo [data-sp="lettre"] {
+  animation: sp-monte calc(370ms * var(--rythme)) cubic-bezier(0.2, 0.8, 0.2, 1) calc((462ms + var(--i) * 40ms) * var(--rythme)) both;
 }
 
-:global(html[data-splash="full"]) .logo [data-sp="tige"] {
+.logo [data-sp="tige"] {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: sp-pousse 198ms cubic-bezier(0.2, 0.8, 0.2, 1) 660ms both;
+  animation: sp-pousse calc(198ms * var(--rythme)) cubic-bezier(0.2, 0.8, 0.2, 1) calc(660ms * var(--rythme)) both;
 }
 
 /* Feuilles : chacune s'ouvre autour de sa base, en haut de la tige (coordonnées du logo). */
-:global(html[data-splash="full"]) .logo [data-sp="feuille"] {
+.logo [data-sp="feuille"] {
   transform-origin: calc(1045px + var(--i) * 35px) 885px;
-  animation: sp-feuille 211ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(779ms + var(--i) * 33ms) both;
+  animation: sp-feuille calc(211ms * var(--rythme)) var(--ease-kaia) calc((779ms + var(--i) * 33ms) * var(--rythme)) both;
 }
 
-:global(html[data-splash="full"]) .logo [data-sp="oiseau"] {
+.logo [data-sp="oiseau"] {
   transform-box: fill-box;
   transform-origin: 50% 50%;
-  animation: sp-oiseau 343ms cubic-bezier(0.16, 1, 0.3, 1) 693ms both;
-}
-
-/* Le crayon et sa pointe n'existent que pendant la construction. */
-:global(html:not([data-splash="full"])) .logo [data-sp="pointe"],
-:global(html:not([data-splash="full"])) .logo [data-sp="crayon"] {
-  visibility: hidden;
-}
-
-:global(html[data-splash="short"]) .logo {
-  animation: sp-arrive 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: sp-oiseau calc(343ms * var(--rythme)) cubic-bezier(0.16, 1, 0.3, 1) calc(693ms * var(--rythme)) both;
 }
 
 :global(html[data-splash-sortie]) .logo,
@@ -313,17 +320,6 @@
   from {
     opacity: 0;
     transform: translate(260px, -200px) rotate(-12deg) scale(0.9);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes sp-arrive {
-  from {
-    opacity: 0;
-    transform: scale(0.97);
   }
   to {
     opacity: 1;

@@ -14,7 +14,7 @@ export const SPLASH_SESSION_KEY = "kaia:splash"; // sessionStorage : splash déj
  * ?splash=full|short|reduced|none force un mode (démonstration et vérifications).
  * Sans stockage accessible (navigation privée stricte) : pas de splash.
  *
- * Déroulé : le logo se dessine en CSS (splash.module.css), puis la feuille se retire vers la gauche
+ * Déroulé : le logo se dessine en CSS (splash.module.css), puis les panneaux s’ouvrent
  * pendant que le logo rejoint celui de la navigation (Web Animations). Un geste (clic, molette,
  * toucher, touche, défilement) passe l'introduction tout de suite.
  */
@@ -37,23 +37,31 @@ function finir(){
 }
 function sortir(){
   if(fini)return;
-  var r=racine(),logo=r&&r.querySelector("[data-splash-logo]"),feuille=r&&r.querySelector("[data-feuille-ouverture]"),
+  var r=racine(),logo=r&&r.querySelector("[data-splash-logo]"),
   passer=r&&r.querySelector("[data-splash-passer]"),marque=document.querySelector("[data-logo-site] img");
-  if(!logo||!feuille||!marque||!logo.animate||scrollY>0||matchMedia("(prefers-reduced-motion: reduce)").matches)return finir();
+  if(!logo||!marque||!logo.animate||scrollY>0||matchMedia("(prefers-reduced-motion: reduce)").matches)return finir();
   d.setAttribute("data-splash-ctrl","");d.setAttribute("data-splash-sortie","");
+  // Seule la trajectoire finale dépend de la taille de l’écran. Le premier ajustement
+  // du viewport mobile pendant le tracé ne doit pas annuler l’introduction.
+  addEventListener("resize",finir,{passive:true,signal:ecoutes.signal});
   var a=logo.getBoundingClientRect(),b=marque.getBoundingClientRect();
   if(!a.width||!b.width)return finir();
-  var o={duration:complet?670:400,easing:"cubic-bezier(.65,0,.35,1)",fill:"forwards"};
+  var o={duration:complet?670:400,fill:"forwards"};
   if(passer)passer.animate([{opacity:1},{opacity:0}],{duration:120,fill:"forwards"});
-  feuille.animate([{clipPath:"inset(0% 0% 0% 0%)"},{clipPath:"inset(0% 100% 0% 0%)"}],o);
-  logo.animate([{transform:"none"},{transform:"translate("+(b.left-a.left)+"px,"+(b.top-a.top)+"px) scale("+b.width/a.width+")"}],o).onfinish=finir;
+  // À l’ouverture du panneau gauche, la marque a déjà dépassé le titre.
+  var cible="translate("+(b.left-a.left)+"px,"+(b.top-a.top)+"px) scale("+b.width/a.width+")";
+  logo.animate([{transform:"none",easing:"cubic-bezier(.55,0,.26,1)"},{transform:cible,offset:.78},{transform:cible}],o).onfinish=finir;
   minuteur=setTimeout(finir,o.duration+400);
 }
 if(m!=="full"&&m!=="short")return finir();
-["click","wheel","touchstart","keydown","scroll","resize","pagehide"].forEach(function(n){
+["click","wheel","touchstart","keydown","scroll","pagehide"].forEach(function(n){
   addEventListener(n,finir,{passive:true,signal:ecoutes.signal})
 });
 // Le dessin commence au premier affichage, une fois la feuille de style chargée.
-function armer(){requestAnimationFrame(function(){minuteur=setTimeout(sortir,complet?1140:230)})}
+function armer(){requestAnimationFrame(function(){
+  if(fini)return;
+  var debut=racine()?.getAnimations?.()[0]?.currentTime||0;
+  minuteur=setTimeout(sortir,Math.max(0,(complet?1080:410)-debut));
+})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",armer,{once:true});else armer();
 })()`;
