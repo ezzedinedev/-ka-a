@@ -8,6 +8,7 @@ export function HeroPicture({ preload = false, className = "" }: { preload?: boo
       src={villas}
       alt="Image de synthèse : deux villas contemporaines jumelées, façades ocre et beige, brise-soleil ajourés et balcon vitré."
       fill
+      placeholder="blur"
       sizes="(min-width: 1024px) calc(56vw - 5.5rem), calc(100vw - 2.5rem)"
       preload={preload}
       fetchPriority={preload ? "high" : undefined}

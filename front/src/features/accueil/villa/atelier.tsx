@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import villaDemonstration from "../../../../public/images/accueil/villa-demonstration.webp";
 import { VisiteInterieure } from "./visite-interieure";
 import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
@@ -281,8 +282,10 @@ export function Atelier() {
         <div className={styles.espace}>
           <div className={styles.modele}>
             <Image
-              src="/images/accueil/villa-demonstration.webp"
+              src={villaDemonstration}
               fill
+              placeholder="blur"
+              style={{ objectFit: "contain" }}
               sizes="(max-width: 950px) 100vw, 66vw"
               fetchPriority="low"
               className={styles.apercu}

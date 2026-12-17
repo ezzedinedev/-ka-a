@@ -34,6 +34,7 @@ export function Manifeste() {
                   alt=""
                   src={image}
                   fill
+                  placeholder="blur"
                   sizes="(max-width: 640px) 33vw, (min-width: 1600px) 490px, 30vw"
                   style={{ objectPosition: cadrage }}
                   fetchPriority="low"

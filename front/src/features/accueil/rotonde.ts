@@ -36,7 +36,7 @@ import {
 } from "three";
 import { preparerScene } from "./preparer-scene";
 
-export type Tirage = { url: (largeur: number) => string; largeur: number; hauteur: number };
+export type Tirage = { url: (largeur: number) => string; largeur: number; hauteur: number; flou?: string };
 
 export type OptionsRotonde = {
   tirages: readonly Tirage[];
@@ -237,6 +237,18 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
     cadre.userData.i = i;
     groupe.add(cadre);
 
+    // Un rendu plus large que le cadre est recadré au centre, comme une photo « couvrante ».
+    const cadrer = (tex: Texture) => {
+      const vrai = t.largeur / t.hauteur;
+      if (vrai > formats[i]) {
+        tex.repeat.x = formats[i] / vrai;
+        tex.offset.x = (1 - tex.repeat.x) / 2;
+      } else if (vrai < formats[i]) {
+        tex.repeat.y = vrai / formats[i];
+        tex.offset.y = (1 - tex.repeat.y) / 2;
+      }
+    };
+
     const geoImage = garder(segment(R, H, l));
     const image = garder(new MeshBasicMaterial({ color: "#dde2e9", map: attente, side: BackSide }));
     const plan = new Mesh(geoImage, image);
@@ -271,24 +283,8 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
     trait.renderOrder = 4;
     groupe.add(trait);
 
-    chargeur.load(t.url(largeurTexture), (tex: Texture) => {
-      if (detruit) return tex.dispose();
-      garder(tex);
-      tex.colorSpace = SRGBColorSpace;
-      tex.anisotropy = anisotropie;
-      // Un rendu plus large que le cadre est recadré au centre, comme une photo « couvrante ».
-      const vrai = t.largeur / t.hauteur;
-      if (vrai > formats[i]) {
-        tex.repeat.x = formats[i] / vrai;
-        tex.offset.x = (1 - tex.repeat.x) / 2;
-      } else if (vrai < formats[i]) {
-        tex.repeat.y = vrai / formats[i];
-        tex.offset.y = (1 - tex.repeat.y) / 2;
-      }
-      for (const m of [image, miroir]) {
-        m.map = tex;
-        m.color.set("#ffffff");
-      }
+    // La salle apparaît dès qu'un tirage a une image, même floue : jamais de salle vide qui attend.
+    const montrer = () =>
       void compilation.then(() => {
         if (detruit) return;
         if (!premiere) {
@@ -297,6 +293,34 @@ export function creerRotonde(canvas: HTMLCanvasElement, o: OptionsRotonde): Roto
         }
         demander();
       });
+
+    // Aperçu flou (quelques pixels, déjà dans la page) en attendant le vrai rendu : pas de case grise.
+    let arrivee = false;
+    if (t.flou)
+      chargeur.load(t.flou, (apercu: Texture) => {
+        if (detruit || arrivee) return apercu.dispose();
+        garder(apercu);
+        apercu.colorSpace = SRGBColorSpace;
+        cadrer(apercu);
+        for (const m of [image, miroir]) {
+          m.map = apercu;
+          m.color.set("#ffffff");
+        }
+        montrer();
+      });
+
+    chargeur.load(t.url(largeurTexture), (tex: Texture) => {
+      if (detruit) return tex.dispose();
+      arrivee = true;
+      garder(tex);
+      tex.colorSpace = SRGBColorSpace;
+      tex.anisotropy = anisotropie;
+      cadrer(tex);
+      for (const m of [image, miroir]) {
+        m.map = tex;
+        m.color.set("#ffffff");
+      }
+      montrer();
     });
 
     return { groupe, reflet, image, miroir, ombre: matOmbre, repere };

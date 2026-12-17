@@ -98,6 +98,7 @@ export function Projets({
                 url: (w) => `/_next/image?url=${encodeURIComponent(v.image.src)}&w=${w}&q=75`,
                 largeur: v.image.width,
                 hauteur: v.image.height,
+                flou: v.image.blurDataURL,
               })),
               doux,
               onActive: setActive,
@@ -236,7 +237,7 @@ export function Projets({
           {VUES.map((v, i) => (
             <li key={v.nom} className={styles.fiche}>
               <div className={styles.ficheImage}>
-                <Image src={v.image} alt={v.alt} fill sizes="(min-width: 1024px) 40vw, 84vw" className="object-cover" />
+                <Image src={v.image} alt={v.alt} fill placeholder="blur" sizes="(min-width: 1024px) 40vw, 84vw" className="object-cover" />
                 <span className={`verre ${styles.ficheMention}`}>Image de synthèse</span>
               </div>
               <p className={styles.ficheNumero}>
