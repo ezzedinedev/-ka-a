@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\Role;
 use App\Models\User;
+use App\Support\JournalSecurite;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -38,6 +39,7 @@ class CompteController
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages(['email' => 'Un compte utilise déjà cette adresse.']);
         }
+        JournalSecurite::noter('compte créé', ['par' => $request->user()->getAuthIdentifier(), 'utilisateur' => $user->id, 'role' => $role->value]);
         try {
             $envoyee = Password::sendResetLink(['email' => $user->email]) === Password::RESET_LINK_SENT;
         } catch (TransportExceptionInterface $exception) {

@@ -73,6 +73,15 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Événements de sécurité (App\Support\JournalSecurite), gardés trois mois.
+        'securite' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/securite.log'),
+            'level' => 'info',
+            'max_files' => env('LOG_SECURITE_DAYS', 90),
+            'replace_placeholders' => true,
+        ],
+
         'monthly' => [
             'driver' => 'monthly',
             'path' => storage_path('logs/laravel.log'),

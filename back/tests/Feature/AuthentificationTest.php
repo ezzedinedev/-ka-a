@@ -41,6 +41,32 @@ class AuthentificationTest extends TestCase
         $this->postJson('/api/v1/session', ['email' => 'inconnu@example.test', 'password' => 'incorrect'])->assertTooManyRequests();
     }
 
+    public function test_un_compte_est_freine_meme_quand_les_essais_viennent_de_plusieurs_adresses_ip(): void
+    {
+        $journal = storage_path('logs/securite-test-'.uniqid().'.log');
+        config(['logging.channels.securite' => ['driver' => 'single', 'path' => $journal, 'level' => 'info']]);
+        $user = User::factory()->create();
+
+        for ($i = 0; $i < 20; $i++) {
+            $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.'.intdiv($i, 5)])
+                ->postJson('/api/v1/session', ['email' => $user->email, 'password' => 'incorrect'])->assertUnprocessable();
+        }
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.1.1'])
+            ->postJson('/api/v1/session', ['email' => $user->email, 'password' => 'incorrect'])->assertTooManyRequests();
+        // Un autre compte depuis une autre adresse n'est pas touché.
+        $autre = User::factory()->create();
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.2.1'])
+            ->postJson('/api/v1/session', ['email' => $autre->email, 'password' => 'password'])->assertOk();
+
+        $lignes = file_get_contents($journal);
+        unlink($journal);
+        $this->assertSame(20, substr_count($lignes, 'connexion refusée'));
+        $this->assertStringContainsString('blocage', $lignes);
+        $this->assertStringContainsString('"ip":"10.0.1.1"', $lignes);
+        $this->assertStringContainsString('connexion {"utilisateur":'.$autre->id, $lignes);
+        $this->assertStringNotContainsString('incorrect', $lignes);
+    }
+
     public function test_reinitialisation_est_discrete_et_le_jeton_est_a_usage_unique(): void
     {
         Notification::fake();

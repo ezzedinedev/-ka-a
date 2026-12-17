@@ -3,10 +3,15 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Support\JournalSecurite;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Sanctum\Sanctum;
@@ -34,20 +39,43 @@ class AppServiceProvider extends ServiceProvider
     {
         Sanctum::getAccessTokenFromRequestUsing(fn () => null);
 
+        // Frein des tentatives : par compte depuis une même adresse IP (5 par minute), par compte
+        // toutes adresses confondues (20 par heure, contre les essais répartis sur plusieurs IP) et
+        // par adresse IP (30 par minute, 300 par heure, larges car beaucoup d'abonnés mobiles
+        // partagent la même IP). Chaque limite a sa propre clé : ThrottleRequests les compte à part.
         foreach (['connexion', 'mot-de-passe'] as $nom) {
-            RateLimiter::for($nom, function (Request $request) {
-                $email = $request->input('email');
-                $cle = hash('sha256', is_string($email) ? mb_strtolower(trim($email)) : '');
-                $reponse = fn (Request $request, array $headers) => response()->json([
-                    'message' => 'Trop de tentatives. Patientez une minute avant de réessayer.',
-                ], 429, $headers);
+            RateLimiter::for($nom, function (Request $request) use ($nom) {
+                $email = JournalSecurite::adresse($request->input('email'));
+                $compte = hash('sha256', $email ?? '');
+                $ip = (string) $request->ip();
+                $reponse = function (Request $request, array $headers) use ($nom, $email) {
+                    JournalSecurite::noter('blocage', ['formulaire' => $nom, 'email' => $email], 'warning');
+                    $minutes = max(1, (int) ceil(((int) ($headers['Retry-After'] ?? 60)) / 60));
+
+                    return response()->json([
+                        'message' => "Trop de tentatives. Réessayez dans {$minutes} min.",
+                    ], 429, $headers);
+                };
 
                 return [
-                    Limit::perMinute(5)->by('compte-'.$cle)->response($reponse),
-                    Limit::perMinute(30)->by('ip-'.$request->ip())->response($reponse),
+                    Limit::perMinute(5)->by("compte-ip|{$compte}|{$ip}")->response($reponse),
+                    Limit::perHour(20)->by("compte|{$compte}")->response($reponse),
+                    Limit::perMinute(30)->by("ip-minute|{$ip}")->response($reponse),
+                    Limit::perHour(300)->by("ip-heure|{$ip}")->response($reponse),
                 ];
             });
         }
+
+        Event::listen(Failed::class, fn (Failed $e) => JournalSecurite::noter('connexion refusée', [
+            'email' => JournalSecurite::adresse($e->credentials['email'] ?? null),
+            'compte_existant' => $e->user !== null,
+        ], 'warning'));
+        Event::listen(Login::class, fn (Login $e) => JournalSecurite::noter('connexion', [
+            'utilisateur' => $e->user->getAuthIdentifier(),
+        ]));
+        Event::listen(PasswordReset::class, fn (PasswordReset $e) => JournalSecurite::noter('mot de passe redéfini', [
+            'utilisateur' => $e->user->getAuthIdentifier(),
+        ]));
 
         ResetPassword::toMailUsing(function (User $user, string $token): MailMessage {
             $lien = rtrim((string) config('kaia.url_front'), '/').'/espace-client/reinitialiser?'.http_build_query([
