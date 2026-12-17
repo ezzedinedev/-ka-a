@@ -41,7 +41,9 @@ export default async function MentionsLegales() {
             <dd>
               <a href={"mailto:" + coord.courriel}>{coord.courriel}</a>
               <br />
-              <a href={coord.telephone.lien}>{coord.telephone.affiche}</a>
+              <a href={coord.telephone.lien}>{coord.telephone.affiche}</a> ({coord.paysPrincipal})
+              <br />
+              <a href={coord.autre.lien}>{coord.autre.affiche}</a> ({coord.autre.pays})
             </dd>
           </div>
         </dl>

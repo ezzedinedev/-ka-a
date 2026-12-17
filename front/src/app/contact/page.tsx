@@ -56,6 +56,15 @@ export default async function Contact() {
           contactType: "customer service",
           telephone: coord.telephone.lien.replace("tel:", ""),
           email: coord.courriel,
+          areaServed: coord.paysPrincipal,
+          availableLanguage: "fr",
+        },
+        {
+          "@type": "ContactPoint",
+          contactType: "customer service",
+          telephone: coord.autre.lien.replace("tel:", ""),
+          email: coord.courriel,
+          areaServed: coord.autre.pays,
           availableLanguage: "fr",
         },
       ],
@@ -86,11 +95,23 @@ export default async function Contact() {
                   <IconeTelephone />
                 </span>
                 <span className={styles.ligneTexte}>
-                  <span className={styles.ligneNom}>Appeler</span>
+                  <span className={styles.ligneNom}>Appeler · {coord.paysPrincipal}</span>
                   <span className={styles.ligneValeur}>{coord.telephone.affiche}</span>
                 </span>
               </a>
               <Copier valeur={coord.telephone.affiche.replace(/\s/g, "")} nom="le numéro" />
+            </li>
+            <li className={styles.ligne}>
+              <a href={coord.autre.lien} className={styles.ligneLien}>
+                <span className={styles.ligneIcone}>
+                  <IconeTelephone />
+                </span>
+                <span className={styles.ligneTexte}>
+                  <span className={styles.ligneNom}>Appeler · {coord.autre.pays}</span>
+                  <span className={styles.ligneValeur}>{coord.autre.affiche}</span>
+                </span>
+              </a>
+              <Copier valeur={coord.autre.affiche.replace(/\s/g, "")} nom="le numéro" />
             </li>
             <li className={styles.ligne}>
               <a href={`mailto:${coord.courriel}`} className={styles.ligneLien}>
@@ -108,22 +129,27 @@ export default async function Contact() {
               </a>
               <Copier valeur={coord.courriel} nom="l’adresse e-mail" />
             </li>
-            <li className={styles.ligne}>
-              <a href={coord.whatsapp} target="_blank" rel="noopener noreferrer" className={styles.ligneLien}>
-                <span className={`${styles.ligneIcone} ${styles.ligneIconeMarque}`}>
-                  <IconeWhatsApp />
-                </span>
-                <span className={styles.ligneTexte}>
-                  <span className={styles.ligneNom}>Discuter</span>
-                  <span className={styles.ligneValeur}>
-                    WhatsApp<span className="sr-only"> (nouvel onglet)</span>
+            {[
+              { lien: coord.whatsapp, pays: coord.paysPrincipal },
+              { lien: coord.autre.whatsapp, pays: coord.autre.pays },
+            ].map((w) => (
+              <li key={w.lien} className={styles.ligne}>
+                <a href={w.lien} target="_blank" rel="noopener noreferrer" className={styles.ligneLien}>
+                  <span className={`${styles.ligneIcone} ${styles.ligneIconeMarque}`}>
+                    <IconeWhatsApp />
                   </span>
-                </span>
-                <span className={styles.ligneFleche} aria-hidden="true">
-                  <Fleche />
-                </span>
-              </a>
-            </li>
+                  <span className={styles.ligneTexte}>
+                    <span className={styles.ligneNom}>Discuter · {w.pays}</span>
+                    <span className={styles.ligneValeur}>
+                      WhatsApp<span className="sr-only"> (nouvel onglet)</span>
+                    </span>
+                  </span>
+                  <span className={styles.ligneFleche} aria-hidden="true">
+                    <Fleche />
+                  </span>
+                </a>
+              </li>
+            ))}
           </ul>
         </section>
 

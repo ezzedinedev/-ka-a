@@ -39,6 +39,9 @@ export type Coordonnees = {
   slogan: string;
   telephone: { affiche: string; lien: string };
   whatsapp: string;
+  /** Pays du numéro principal, puis le second numéro (ivoirien), fixés dans le code. */
+  paysPrincipal: string;
+  autre: { pays: string; affiche: string; lien: string; whatsapp: string };
   courriel: string;
   pays: string;
 };
@@ -55,6 +58,8 @@ export function coordonnees(publications: Publications): Coordonnees {
     slogan: c.slogan,
     telephone: { affiche: c.telephone, lien: "tel:+" + chiffres(c.telephone) },
     whatsapp: "https://wa.me/" + chiffres(c.whatsapp),
+    paysPrincipal: COORDONNEES.paysPrincipal,
+    autre: COORDONNEES.autre,
     courriel: c.courriel,
     pays: COORDONNEES.pays,
   };

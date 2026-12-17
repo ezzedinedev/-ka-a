@@ -81,6 +81,14 @@ export async function PiedDePage() {
               </a>
             </li>
             <li>
+              <a href={coord.autre.lien} className={styles.contact}>
+                <span className={styles.icone}>
+                  <IconeTelephone />
+                </span>
+                <span className={styles.contactTexte}>{coord.autre.affiche}</span>
+              </a>
+            </li>
+            <li>
               <a href={`mailto:${coord.courriel}`} className={styles.contact}>
                 <span className={styles.icone}>
                   <IconeCourriel />

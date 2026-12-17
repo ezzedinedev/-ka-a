@@ -208,7 +208,7 @@ final class Registre
                 'section' => 'Coordonnées',
                 'libelle' => 'Coordonnées de l’agence',
                 'champs' => [
-                    'telephone' => ['type' => 'telephone', 'libelle' => 'Téléphone', 'aide' => 'Au format international, par exemple +225 07 11 93 72 17.', 'max' => 24],
+                    'telephone' => ['type' => 'telephone', 'libelle' => 'Téléphone', 'aide' => 'Au format international, par exemple +226 75 54 78 38.', 'max' => 24],
                     'whatsapp' => ['type' => 'telephone', 'libelle' => 'Numéro WhatsApp', 'aide' => 'Le numéro auquel mène le bouton WhatsApp.', 'max' => 24],
                     'courriel' => ['type' => 'courriel', 'libelle' => 'Adresse e-mail', 'max' => 180],
                     'slogan' => self::ligne('Devise', 120),
