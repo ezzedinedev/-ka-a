@@ -107,7 +107,7 @@ export function Planche({
                 onFocus={() => choisir(i)}
                 onClick={() => choisir(i)}
               >
-                <Image src={v.image} alt="" fill sizes="8rem" className={styles.vignetteImage} />
+                <Image src={v.image} alt="" fill placeholder="blur" sizes="8rem" className={styles.vignetteImage} />
               </button>
             </li>
           ))}
