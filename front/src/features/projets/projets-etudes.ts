@@ -213,9 +213,10 @@ export const PROJETS_ETUDES: readonly Projet[] = [
       { titre: "Le petit bâtiment à deux portes", avant: 3, apres: 13 },
       { titre: "La cour", avant: 4, apres: 14 },
     ],
-    // Le film du chantier (dossier « Vidéo », 4 min 29 s), coupé à partir de 0:31 à la demande de KAÏA,
-    // soit 3 min 58 s, puis compressé pour le web dans public/videos.
-    film: { fichier: "epp-abia-koumassi.mp4", extrait: "epp-abia-koumassi-extrait.mp4", duree: 238, affiche: 16 },
+    // Le film du chantier (dossier « Vidéo », 4 min 29 s), gardé de 0:31 à 3:15,8 à la demande de KAÏA :
+    // il s’arrête sur le panneau de l’école, avant l’inauguration (le 17/12/2026), soit 2 min 45 s,
+    // puis compressé pour le web dans public/videos.
+    film: { fichier: "epp-abia-koumassi-chantier.mp4", extrait: "epp-abia-koumassi-extrait.mp4", duree: 165, affiche: 16 },
   },
   {
     slug: "hotel-akwaba",
