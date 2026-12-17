@@ -495,7 +495,8 @@ export const PROJETS_ETUDES: readonly Projet[] = [
     ],
     categorie: "Villa",
     famille: "habitat",
-    fiche: [],
+    // Lieu donné par l’architecte de KAÏA le 17/12/2026.
+    fiche: [{ terme: "Lieu", valeur: "Ouagadougou" }],
     vues: vues("villa-rouge-et-sable", [
       ["Depuis la rue", "la villa vue de la rue, volumes sable et rouge."],
       ["La façade sur rue", "la façade sur rue, porte de garage et fenêtres soulignées de rouge."],
@@ -508,6 +509,8 @@ export const PROJETS_ETUDES: readonly Projet[] = [
       ["Le patio", "le patio, pas japonais dans le gazon et table sous le parasol."],
     ]),
     couverture: 2,
+    pays: "Burkina Faso",
+    lieu: "Ouagadougou, Burkina Faso",
     aUneFiche: true,
   },
   {
@@ -521,7 +524,8 @@ export const PROJETS_ETUDES: readonly Projet[] = [
     ],
     categorie: "Villa",
     famille: "habitat",
-    fiche: [],
+    // Lieu donné par l’architecte de KAÏA le 17/12/2026.
+    fiche: [{ terme: "Lieu", valeur: "Ouagadougou" }],
     vues: vues("villa-brun-et-taupe", [
       ["La villa depuis la rue", "la villa vue de la rue, volumes brun et taupe, clôture basse éclairée."],
       ["Une variante de teintes", "la même vue, avec une clôture et un garage blancs."],
@@ -542,6 +546,8 @@ export const PROJETS_ETUDES: readonly Projet[] = [
       ["La parcelle vue du ciel", "la parcelle vue du ciel, la villa, les dépendances et les jardins."],
     ]),
     couverture: 0,
+    pays: "Burkina Faso",
+    lieu: "Ouagadougou, Burkina Faso",
     aUneFiche: true,
   },
   {
@@ -555,7 +561,8 @@ export const PROJETS_ETUDES: readonly Projet[] = [
     ],
     categorie: "Immeuble",
     famille: "habitat",
-    fiche: [],
+    // Lieu donné par l’architecte de KAÏA le 17/12/2026.
+    fiche: [{ terme: "Lieu", valeur: "Ouagadougou" }],
     vues: vues("immeuble-r2", [
       ["L’angle de la rue", "l’immeuble vu de l’angle de la rue, trois niveaux vitrés sous une pergola."],
       ["La façade", "la façade de l’immeuble, jardinières à chaque niveau."],
@@ -563,6 +570,8 @@ export const PROJETS_ETUDES: readonly Projet[] = [
       ["En fin de journée", "l’immeuble en fin de journée, intérieurs éclairés."],
     ]),
     couverture: 0,
+    pays: "Burkina Faso",
+    lieu: "Ouagadougou, Burkina Faso",
     aUneFiche: true,
   },
   {
