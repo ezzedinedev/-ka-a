@@ -34,6 +34,9 @@ if [ -f "$RACINE/site.tar.gz" ]; then
     cp -r .next/standalone/public .next/standalone.neuf/public
     mkdir -p .next/standalone.neuf/.next/static/media
     cp -rn .next/standalone/.next/static/media/. .next/standalone.neuf/.next/static/media/
+    # Les films sont dans git : un film nouveau ou remplacé vient du dépôt.
+    mkdir -p .next/standalone.neuf/public/videos
+    cp -u public/videos/*.mp4 .next/standalone.neuf/public/videos/
   fi
   rm -rf .next/standalone.ancien
   [ -d .next/standalone ] && mv .next/standalone .next/standalone.ancien
